@@ -176,8 +176,9 @@
 }
 
 @media (max-width: 1080px) {
+  /* minmax(0, …): as abas do bloco rolam por dentro em vez de alargar a página no celular. */
   .hoje__colunas {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

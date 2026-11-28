@@ -8,7 +8,7 @@ const RECURSOS = [
   ['Clientes e pets', 'Cadastro com ou sem conta, consentimento registrado e histórico de cada pet.'],
   ['Pagamentos', 'PIX, cartão e boleto pelo app, com aviso na hora em que o pagamento entra.'],
   ['Equipe e perfis', 'Cada funcionário vê só o que o perfil dele permite.'],
-  ['Página da clínica', 'Um endereço jaguarapet.com.br/e/sua-clinica para pôr na bio do Instagram.'],
+  ['Página da empresa', 'Um endereço jaguarapet.com.br/e/sua-empresa para pôr na bio do Instagram, com serviços, produtos e avaliações.'],
 ];
 
 const PLANOS = [
@@ -23,7 +23,7 @@ const PERGUNTAS = [
     'Meus clientes precisam ter o app?',
     'Não. Você pode atender clientes sem conta; quem tem o app ganha lembretes, carteira e agendamento online.',
   ],
-  ['Posso testar antes?', 'Sim. A demonstração cria uma clínica de exemplo só para você, sem cadastro.'],
+  ['Posso testar antes?', 'Sim. A demonstração cria uma clínica, pet shop, hotel, creche ou casa de cuidado de exemplo só para você, sem cadastro.'],
   ['E acima de 30 usuários?', 'Fale com a gente: o plano é sob consulta.'],
 ];
 
@@ -36,7 +36,7 @@ export function Empresas() {
           <p className="site-sobretitulo">Jaguara Enterprise</p>
           <h1>A agenda que enche sozinha e o cliente que não falta.</h1>
           <p className="site-heroi__texto">
-            Sistema para clínicas veterinárias e pet shops, ligado ao app que o seu cliente usa.
+            Sistema para clínicas veterinárias, pet shops, hotéis, creches e casas de cuidado, ligado ao app que o seu cliente usa.
           </p>
           <div className="site-heroi__acoes">
             <a className="site-botao site-botao--grande" href={`${urlEnterprise()}/demonstracao`}>
@@ -46,14 +46,14 @@ export function Empresas() {
               Cadastrar minha empresa
             </a>
           </div>
-          <p className="site-heroi__nota">A demonstração cria uma clínica de exemplo, sem cadastro e sem cartão.</p>
+          <p className="site-heroi__nota">A demonstração cria um negócio de exemplo do seu tipo, sem cadastro e sem cartão.</p>
         </div>
       </section>
 
       <section className="site-secao" aria-labelledby="titulo-recursos">
         <div className="site-secao__conteudo">
           <p className="site-sobretitulo">O que vem no Enterprise</p>
-          <h2 id="titulo-recursos">Feito para o dia de uma clínica de verdade</h2>
+          <h2 id="titulo-recursos">Feito para o dia de quem cuida de pets de verdade</h2>
           <div className="site-grade">
             {RECURSOS.map(([titulo, texto]) => (
               <article key={titulo} className="site-cartao">

@@ -1,0 +1,122 @@
+/* Hospedagem e creche: o passo a passo no topo e os cartões de cada diária, turma e baia. */
+.estadias__passos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estadias__passo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-sm);
+  width: 100%;
+  height: 100%;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 14px;
+  background: var(--cor-cartao);
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.estadias__passo:hover {
+  border-color: var(--cor-destaque);
+}
+
+.estadias__passo:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.estadias__passo > span {
+  display: grid;
+  gap: 2px;
+}
+
+.estadias__passo strong {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+}
+
+.estadias__passo .icone {
+  flex: none;
+  color: var(--cor-texto-secundario);
+}
+
+.estadias__passo[data-feito='true'] .icone {
+  color: var(--cor-sucesso, var(--cor-secundaria));
+}
+
+.estadias__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--espaco-md);
+  align-items: start;
+}
+
+.estadias__cartao {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.estadias__cartao:hover {
+  border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--cor-sombra) 50%, transparent);
+}
+
+.estadias__cartao:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.estadias__cartao[data-inativo='true'] {
+  opacity: 0.65;
+}
+
+.estadias__etiqueta {
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px var(--espaco-sm);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+.estadias__preco {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.estadias__preco strong {
+  color: var(--cor-texto);
+  font-size: 1.15rem;
+}
+
+.estadias__linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-xs);
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.estadias__linha .icone {
+  flex: none;
+  margin-top: 1px;
+}
+
+.estadias__linha[data-falta='true'] {
+  color: var(--cor-erro);
+  font-weight: 600;
+}

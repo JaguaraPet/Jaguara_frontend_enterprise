@@ -144,9 +144,10 @@
 
 .agenda__lista {
   display: grid;
-  gap: var(--espaco-sm);
-  margin: 0;
-  padding: 0;
+  gap: 6px;
+  /* Folga em volta: o cartão sobe e ganha sombra no hover sem ser cortado pela coluna. */
+  margin: -4px -4px 0;
+  padding: 4px 4px var(--espaco-xs);
   list-style: none;
   grid-template-columns: minmax(0, 1fr);
   /* Cada cartão com a altura do próprio conteúdo: a coluna tem altura fixa e rola para baixo. */
@@ -162,12 +163,11 @@
 .agenda__item {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto auto auto 1fr;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
-  /* Mesma altura mínima para todos; cresce só quando o texto precisa de mais linhas. */
-  min-height: 132px;
-  padding: var(--espaco-sm) var(--espaco-sm) var(--espaco-sm);
+  /* Cartão baixo (pedido de 25/11): hora, serviço, pet e tutor, profissional; cabem vários por tela. */
+  padding: 6px var(--espaco-sm);
+  line-height: 1.3;
   border: 1px solid var(--cor-cartao-borda);
   border-radius: 12px;
   background: var(--cor-elevado);
@@ -176,10 +176,18 @@
 
 .agenda__linha {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px var(--espaco-xs);
+  gap: var(--espaco-xs);
+  min-height: 30px;
+}
+
+.agenda__linha .agenda__hora {
+  margin-right: auto;
+}
+
+.agenda__linha .agenda__marca ~ .agenda__acao,
+.agenda__linha .agenda__hora + .agenda__marca {
+  margin-right: 0;
 }
 
 .agenda__hora {
@@ -189,11 +197,67 @@
   color: var(--cor-texto);
 }
 
-/* Tudo legível: o texto quebra a linha em vez de ser cortado com reticências. */
+/* Uma linha por informação, cortada com reticências; o nome inteiro aparece ao passar o mouse. */
 .agenda__servico,
-.agenda__pet,
 .agenda__detalhe {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda__detalhe {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.agenda__detalhe .icone {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.agenda__detalhe--pet {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+/* Situação no cartão da semana: só o ícone colorido (o nome aparece ao passar o mouse). */
+.agenda__marca {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: auto;
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  color: var(--cor-texto-secundario);
+}
+
+.agenda__marca--confirmado,
+.agenda__marca--realizado {
+  background: var(--cor-suave-sucesso);
+  color: var(--cor-sucesso);
+}
+
+.agenda__marca--nao_compareceu {
+  background: var(--cor-suave-erro);
+  color: var(--cor-erro);
+}
+
+.agenda__ver-dia {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.agenda__ver-dia:hover {
+  color: var(--cor-destaque);
+  text-decoration: underline;
 }
 
 .agenda__pet {
@@ -256,11 +320,13 @@
 .agenda__acao {
   position: relative;
   z-index: 1;
-  align-self: end;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
+  /* Alvo confortável para clicar (30 px), mesmo no cartão baixo. */
+  min-height: 30px;
+  padding: 0 var(--espaco-md);
+  font-size: 13px;
   border-radius: 999px;
   background: var(--cor-primaria);
   color: var(--cor-sobre-primaria);
@@ -415,3 +481,402 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Visão Dia: a tabela ocupa a tela e rola por dentro; a linha inteira mostra o status pela cor. */
+.agenda__visao {
+  flex-wrap: nowrap;
+}
+
+.agenda__dia-lista td {
+  vertical-align: middle;
+}
+
+.agenda__dia-lista .agenda__hora {
+  white-space: nowrap;
+}
+
+.agenda__ate {
+  color: var(--cor-texto-secundario);
+  font-weight: 400;
+}
+
+.agenda__abrir-linha {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.agenda__abrir-linha:hover {
+  color: var(--cor-destaque);
+  text-decoration: underline;
+}
+
+.agenda__linha-dia--cancelado td {
+  color: var(--cor-texto-secundario);
+}
+
+.agenda__linha-dia--cancelado td:nth-child(3) {
+  text-decoration: line-through;
+}
+
+.agenda__dia-lista .agenda__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.agenda__vazio--dia {
+  padding: var(--espaco-lg);
+  border: 1px dashed var(--cor-cartao-borda);
+  border-radius: 14px;
+  text-align: center;
+}
+
+/* Coluna do dia estreita (tela menor ou escala alta): o Registrar vira só o ícone. */
+.agenda__dia {
+  container-type: inline-size;
+}
+
+/* Com espaço, o botão é só o texto; o ícone aparece sozinho quando a coluna aperta. */
+.agenda__acao {
+  gap: 4px;
+}
+
+.agenda__acao > svg {
+  display: none;
+}
+
+/*
+ * Coluna espremida (quando o dia ao lado está aberto, ou em tela estreita): o ícone de pago some
+ * (continua no detalhe) e o botão encolhe, para a hora, a situação e o botão caberem sem corte.
+ */
+@container (max-width: 130px) {
+  .agenda__linha {
+    gap: 4px;
+  }
+
+  .agenda__marca--pago {
+    display: none;
+  }
+
+  .agenda__acao.agenda__acao {
+    width: 28px;
+    min-height: 28px;
+  }
+}
+
+@container (max-width: 170px) {
+  .agenda__acao-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .agenda__acao {
+    width: 30px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  .agenda__acao > svg {
+    display: block;
+  }
+}
+
+/* Remarcado pela clínica, esperando o tutor aceitar no app. */
+.agenda__marca--aguardando,
+.agenda__status--aguardando {
+  background: var(--cor-suave-alerta);
+  color: var(--cor-alerta);
+}
+
+/*
+ * Semana: passar o mouse (ou o foco do teclado) num dia alarga a coluna dele, que ganha destaque, e
+ * o texto dos cartões vai aparecendo conforme a coluna cresce (sem quebrar linha de repente, o que
+ * fazia a coluna inteira pular). A coluna aberta vem da marca data-aberto (posta pelo mouse e
+ * mantida no vão entre as colunas), para a semana não fechar e reabrir ao passar de um dia para o
+ * outro. Ao entrar, espera um instante; ao sair da semana, volta logo. Quem pede menos movimento vê
+ * sem animação.
+ */
+@media (min-width: 1024px) and (hover: hover) {
+  /* As sete colunas escritas uma a uma (não com repeat): o navegador só anima entre listas da
+     mesma forma, e com repeat a primeira coluna aberta pulava sem animação. */
+  .agenda__dias {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    transition: grid-template-columns 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Pelo teclado, espera um instante; pelo mouse, quem espera é o código (140 ms parado no dia). */
+  .agenda__dias:not([data-aberto]):has(> .agenda__dia:focus-within) {
+    transition-delay: 90ms;
+  }
+
+  .agenda__dia {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.3s ease,
+      background-color 0.25s ease;
+  }
+
+  .agenda__dia:focus-within,
+  .agenda__dias[data-aberto="1"] > .agenda__dia:nth-child(1),
+  .agenda__dias[data-aberto="2"] > .agenda__dia:nth-child(2),
+  .agenda__dias[data-aberto="3"] > .agenda__dia:nth-child(3),
+  .agenda__dias[data-aberto="4"] > .agenda__dia:nth-child(4),
+  .agenda__dias[data-aberto="5"] > .agenda__dia:nth-child(5),
+  .agenda__dias[data-aberto="6"] > .agenda__dia:nth-child(6),
+  .agenda__dias[data-aberto="7"] > .agenda__dia:nth-child(7) {
+    border-color: color-mix(in srgb, var(--cor-primaria) 45%, var(--cor-cartao-borda));
+    box-shadow: 0 16px 32px -24px color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+  }
+
+  .agenda__dias[data-aberto] > .agenda__dia--hoje:hover,
+  .agenda__dia--hoje:focus-within {
+    border-color: var(--cor-primaria);
+    box-shadow:
+      0 0 0 1px var(--cor-primaria),
+      0 16px 32px -24px color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+  }
+
+  .agenda__dias:is([data-aberto="1"], :not([data-aberto]):has(> .agenda__dia:nth-child(1):focus-within)) {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .agenda__dias:is([data-aberto="2"], :not([data-aberto]):has(> .agenda__dia:nth-child(2):focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .agenda__dias:is([data-aberto="3"], :not([data-aberto]):has(> .agenda__dia:nth-child(3):focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .agenda__dias:is([data-aberto="4"], :not([data-aberto]):has(> .agenda__dia:nth-child(4):focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .agenda__dias:is([data-aberto="5"], :not([data-aberto]):has(> .agenda__dia:nth-child(5):focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .agenda__dias:is([data-aberto="6"], :not([data-aberto]):has(> .agenda__dia:nth-child(6):focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+
+  .agenda__dias:is([data-aberto="7"], :not([data-aberto]):has(> .agenda__dia:nth-child(7):focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr);
+  }
+
+  .agenda__item {
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .agenda__item:hover {
+    z-index: 1;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--cor-sombra) 60%, transparent);
+  }
+
+  .agenda__item:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 0.08s;
+  }
+}
+
+/* Ao trocar de semana (ou de dia), os cartões novos entram com um leve deslizar. */
+/* Só "backwards": depois de entrar, a animação sai de cena e não atrapalha o hover. */
+.agenda__item {
+  animation: agenda-item-entra 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.agenda__lista > .agenda__item:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.agenda__lista > .agenda__item:nth-child(n + 3) {
+  animation-delay: 60ms;
+}
+
+@keyframes agenda-item-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agenda__dias,
+  .agenda__dia,
+  .agenda__item {
+    transition: none;
+  }
+
+  .agenda__item {
+    animation: none;
+  }
+
+  .agenda__item:hover,
+  .agenda__item:active {
+    transform: none;
+  }
+}
+
+/* Visão Dia: a linha inteira é clicável e abre o compromisso. */
+.agenda__linha-dia {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.agenda__linha-dia:hover td {
+  background: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+}
+
+/* Legenda dos ícones: botão no topo que abre uma caixa por cima da agenda. */
+.agenda__legenda {
+  position: relative;
+}
+
+.agenda__legenda summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  min-height: 36px;
+  padding: 0 var(--espaco-md);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-destaque) 11%, transparent);
+  color: var(--cor-destaque);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.agenda__legenda summary::-webkit-details-marker {
+  display: none;
+}
+
+.agenda__legenda summary:hover {
+  background: color-mix(in srgb, var(--cor-destaque) 20%, transparent);
+}
+
+.agenda__legenda summary:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.agenda__legenda-caixa {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(380px, 86vw);
+  padding: var(--espaco-md) var(--espaco-lg);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 16px;
+  background: var(--cor-elevado);
+  box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--cor-sombra) 60%, transparent);
+  animation: agenda-legenda-entra 0.18s ease-out;
+}
+
+.agenda__legenda-titulo {
+  margin: 0 0 var(--espaco-sm);
+  font-weight: 700;
+}
+
+.agenda__legenda ul {
+  display: grid;
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--fonte-legenda);
+}
+
+.agenda__legenda li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: var(--espaco-sm);
+  align-items: start;
+}
+
+.agenda__legenda .agenda__marca {
+  margin: 0;
+}
+
+.agenda__marca--acao {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+
+.agenda__marca--acao-ver {
+  background: transparent;
+  color: var(--cor-secundaria);
+  box-shadow: inset 0 0 0 1.5px var(--cor-secundaria);
+}
+
+.agenda__marca--pago {
+  background: var(--cor-suave-sucesso);
+  color: var(--cor-sucesso);
+}
+
+.agenda__marca--cancelado {
+  background: var(--cor-superficie);
+}
+
+.agenda__marca--detalhe {
+  background: transparent;
+}
+
+@keyframes agenda-legenda-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agenda__legenda-caixa {
+    animation: none;
+  }
+}
+
+/* No detalhe, a marca do cartão vem com o que ela quer dizer. */
+.detalhe-agendamento__marca {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--espaco-sm);
+}
+
+.detalhe-agendamento__marca .agenda__marca {
+  flex-shrink: 0;
+  margin: 1px 0 0;
+}
+
+.agenda__marca--a_pagar { background: var(--cor-suave-alerta); color: var(--cor-alerta); }
+.agenda__marca--hospedado { background: var(--cor-suave-sucesso); color: var(--cor-sucesso); }
+.agenda__diaria { font-weight: 500; color: var(--cor-texto-secundario); }
+
+/* Conta e estadia no detalhe do compromisso. */
+.conta-estadia { display: grid; gap: var(--espaco-md); margin-top: var(--espaco-md); }
+.conta-estadia__bloco { display: grid; gap: var(--espaco-sm); padding-top: var(--espaco-md); border-top: 1px solid var(--cor-borda); }
+.conta-estadia__bloco h3, .conta-estadia__bloco h4 { margin: 0; font: var(--fonte-corpo); font-weight: 700; }
+.conta-estadia__bloco h4 { font-size: 14px; color: var(--cor-texto-secundario); }
+.conta-estadia__linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-sm); margin: 0; }
+.conta-estadia__dica { font: var(--fonte-legenda); color: var(--cor-texto-secundario); }
+.conta-estadia__diario { display: grid; gap: var(--espaco-sm); margin: 0; padding: 0; list-style: none; max-height: 240px; overflow-y: auto; }
+.conta-estadia__diario li { padding: var(--espaco-sm) var(--espaco-md); border-radius: 12px; background: var(--cor-cartao); }
+.conta-estadia__diario p { margin: 2px 0 0; }
+.conta-estadia__diario img { display: block; max-width: 220px; margin-top: var(--espaco-xs); border-radius: 10px; }
+.conta-estadia__quando { font: var(--fonte-legenda); font-size: 12px; color: var(--cor-texto-secundario); }
+.conta-estadia__escrever { display: grid; gap: var(--espaco-sm); }

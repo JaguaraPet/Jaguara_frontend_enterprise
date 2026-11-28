@@ -56,8 +56,12 @@ export function NovoPetCliente({ empresaId, aoCadastrar, aoErro, aoCancelar }: P
       api.GET('/especies'),
     ]).then(([c, e]) => {
       if (!ativo) return;
-      // Só quem já consentiu e não tem conta no app (com conta, o próprio tutor cadastra o pet).
-      setClientes((c.data ?? []).filter((x) => x.ativo !== false && !x.possuiConta && x.consentimento === 'VIGENTE'));
+      // Todos os clientes ativos, em ordem de nome. Quem usa o app recebe o pet na própria conta.
+      setClientes(
+        (c.data ?? [])
+          .filter((x) => x.ativo !== false)
+          .sort((a, b) => (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR')),
+      );
       setEspecies(e.data ?? []);
     });
     return () => {
@@ -65,6 +69,7 @@ export function NovoPetCliente({ empresaId, aoCadastrar, aoErro, aoCancelar }: P
     };
   }, [empresaId]);
 
+  const escolhido = clientes.find((c) => c.id === clienteId);
   const etapasNovo = meio === 'ASSINATURA_PRESENCIAL' ? ['Tutor', 'Consentimento', 'Pet'] : ['Tutor', 'Consentimento'];
 
   async function criarPet(cliente: { id: string; nome: string }) {
@@ -166,7 +171,7 @@ export function NovoPetCliente({ empresaId, aoCadastrar, aoErro, aoCancelar }: P
   );
 
   return (
-    <Cartao titulo="Tutor e pet" subtitulo="Para clientes que não usam o app. O pet passa para o tutor quando ele criar a conta.">
+    <Cartao titulo="Tutor e pet" subtitulo="Escolha um cliente da empresa ou cadastre um tutor novo. Quem usa o app recebe o pet na própria conta, com um aviso; sem app, o pet passa para o tutor quando ele criar a conta.">
       <div className="filtros__chips" role="group" aria-label="O tutor já é cliente?">
         <button
           type="button"
@@ -192,19 +197,29 @@ export function NovoPetCliente({ empresaId, aoCadastrar, aoErro, aoCancelar }: P
       {modo === 'existente' ? (
         <form className="admin__formulario" onSubmit={(e) => void cadastrarComExistente(e)} aria-label="Pet de tutor já cadastrado">
           {clientes.length === 0 ? (
-            <p className="pagina__descricao">Nenhum cliente com o termo aceito ainda. Use "Novo tutor".</p>
+            <p className="pagina__descricao">Nenhum cliente cadastrado ainda. Use "Novo tutor".</p>
           ) : (
             <label className="admin__selecao">
               Tutor
               <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} required>
-                <option value="">Escolha</option>
-                {clientes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
+                <option value="">Escolha o tutor</option>
+                {clientes.map((c) => {
+                  // Sem conta, o pet só entra depois do termo aceito (LGPD).
+                  const semTermo = !c.possuiConta && c.consentimento !== 'VIGENTE';
+                  return (
+                    <option key={c.id} value={c.id} disabled={semTermo}>
+                      {c.nome}
+                      {c.possuiConta ? ' · usa o app' : semTermo ? ' · aguardando o termo' : ''}
+                    </option>
+                  );
+                })}
               </select>
             </label>
+          )}
+          {escolhido?.possuiConta && (
+            <p className="pagina__descricao">
+              {escolhido.nome} usa o app: o pet entra na conta dele, que recebe um aviso e pode completar os dados.
+            </p>
           )}
           {camposDoPet}
           <div className="admin__acoes">

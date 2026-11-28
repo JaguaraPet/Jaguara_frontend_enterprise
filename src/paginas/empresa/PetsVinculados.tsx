@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Campo } from '../../componentes';
+import { Alerta, Campo, Icone } from '../../componentes';
+import type { NomeIcone } from '../../componentes';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/logs.css';
-import { MOTIVO, SECAO } from './pets';
+import { SECAO } from './pets';
 import './pets.css';
 
 type Pet = components['schemas']['PetVinculado'];
@@ -18,6 +19,20 @@ const FILTRO_MOTIVO: Record<Motivo | '', string> = {
   COMPARTILHAMENTO: 'Compartilhados',
   AGENDAMENTO: 'Com agendamento',
   CLIENTE: 'Clientes',
+};
+
+/** Por que o pet aparece aqui, em etiqueta curta no cartão. */
+const MOTIVO_CURTO: Record<Motivo, string> = {
+  COMPARTILHAMENTO: 'Compartilhado',
+  AGENDAMENTO: 'Agendamento',
+  CLIENTE: 'Cliente',
+};
+
+/** Ícone de cada vínculo, ao lado do nome dele. */
+const ICONE_MOTIVO: Record<Motivo, NomeIcone> = {
+  COMPARTILHAMENTO: 'shield-account-outline',
+  AGENDAMENTO: 'calendar-month-outline',
+  CLIENTE: 'storefront-outline',
 };
 
 /** Pets vinculados à empresa (UC-20, RN24): só os compartilhados, agendados ou de clientes. */
@@ -57,7 +72,10 @@ export function PetsVinculados() {
         p.especie.toLowerCase().includes(termo) ||
         (p.tutorNome ?? '').toLowerCase().includes(termo)),
   );
-  const paginas = usePaginacao(visiveis, 24);
+  const paginas = usePaginacao(
+    [...visiveis].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    48,
+  );
 
   return (
     <div className="pagina pagina--tela">
@@ -101,22 +119,45 @@ export function PetsVinculados() {
         <ul className="pets__lista preenche preenche--rola">
           {paginas.itens.map((p) => (
             <li key={p.id}>
-              <Link to={`/pets/${p.id}`} className="pets__cartao">
-                <strong>{p.nome}</strong>
-                {p.tutorNome && <span className="pets__tutor">Tutor: {p.tutorNome}</span>}
-                <span>
-                  {p.especie} · {p.raca}
-                  {p.idade !== undefined ? ` · ${p.idade} ${p.idade === 1 ? 'ano' : 'anos'}` : ''}
-                </span>
-                <span className="pets__etiquetas">
-                  {p.motivos.map((m) => (
-                    <span key={m} className="pets__etiqueta">
-                      {MOTIVO[m] ?? m}
+              <Link
+                to={`/pets/${p.id}`}
+                className="pets__cartao"
+              >
+                {p.fotoUrl ? (
+                  <img className="pets__avatar" src={p.fotoUrl} alt="" />
+                ) : (
+                  <span className="pets__avatar pets__avatar--vazio" aria-hidden="true">
+                    <Icone nome="paw" tamanho={20} />
+                  </span>
+                )}
+                <span className="pets__dados">
+                  <span className="pets__titulo">
+                    <strong className="pets__nome">{p.nome}</strong>
+                    <span className={`pets__sexo pets__sexo--${p.sexo === 'FEMEA' ? 'femea' : 'macho'}`}>
+                      <Icone nome={p.sexo === 'FEMEA' ? 'gender-female' : 'gender-male'} tamanho={14} />
+                      {p.sexo === 'FEMEA' ? 'Fêmea' : 'Macho'}
                     </span>
-                  ))}
-                </span>
-                <span className="pets__secoes">
-                  {p.secoes.length === 0 ? 'Só o perfil básico' : `Liberado: ${p.secoes.map((s) => SECAO[s] ?? s).join(', ')}`}
+                  </span>
+                  <span className="pets__linha">
+                    {p.especie} · {p.raca}
+                    {p.idade !== undefined ? ` · ${p.idade === 0 ? 'menos de 1 ano' : `${p.idade} ${p.idade === 1 ? 'ano' : 'anos'}`}` : ''}
+                  </span>
+                  {p.tutorNome && (
+                    <span className="pets__linha pets__linha--tutor">
+                      <Icone nome="account-outline" tamanho={14} /> {p.tutorNome}
+                    </span>
+                  )}
+                  <span className="pets__linha pets__linha--secoes">
+                    {p.secoes.length === 0 ? 'Só o perfil básico' : `Vê: ${p.secoes.map((s) => SECAO[s] ?? s).join(', ')}`}
+                  </span>
+                  <span className="pets__motivos">
+                    {p.motivos.map((m) => (
+                      <span key={m} className="pets__motivo">
+                        <Icone nome={ICONE_MOTIVO[m]} tamanho={13} />
+                        {MOTIVO_CURTO[m]}
+                      </span>
+                    ))}
+                  </span>
                 </span>
               </Link>
             </li>

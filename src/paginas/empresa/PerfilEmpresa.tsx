@@ -22,11 +22,12 @@ const FORMAS: { valor: Forma; rotulo: string }[] = [
   { valor: 'BOLETO', rotulo: 'Boleto' },
 ];
 
-type Parte = 'pagina' | 'contato' | 'regras';
+type Parte = 'pagina' | 'contato' | 'regras' | 'entrega';
 const PARTES: { chave: Parte; rotulo: string }[] = [
   { chave: 'pagina', rotulo: 'Sua página' },
   { chave: 'contato', rotulo: 'Contato e horário' },
   { chave: 'regras', rotulo: 'Pagamento e cancelamento' },
+  { chave: 'entrega', rotulo: 'Produtos e entrega' },
 ];
 
 /**
@@ -109,6 +110,9 @@ export function PerfilEmpresa() {
         horarioFuncionamento: perfil.horarioFuncionamento,
         formasPagamento: perfil.formasPagamento as Forma[],
         politicaCancelamento: perfil.politicaCancelamento,
+        pagamentoAntecipado: perfil.pagamentoAntecipado ?? false,
+        fazEntrega: perfil.fazEntrega ?? false,
+        regrasEntrega: perfil.regrasEntrega ?? null,
       },
     });
     setSalvando(false);
@@ -262,6 +266,27 @@ export function PerfilEmpresa() {
               </label>
             ))}
           </fieldset>
+          <fieldset className="perfil-empresa__formas">
+            <legend>Quando o tutor paga pelo app</legend>
+            <label>
+              <input
+                type="radio"
+                name="momento-pagamento"
+                checked={!perfil.pagamentoAntecipado}
+                onChange={() => mudar('pagamentoAntecipado', false)}
+              />
+              Quando quiser: antes, no dia ou depois (e os adicionais do atendimento depois)
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="momento-pagamento"
+                checked={!!perfil.pagamentoAntecipado}
+                onChange={() => mudar('pagamentoAntecipado', true)}
+              />
+              Antecipado: o app pede o pagamento antes do horário, e a agenda marca quem ainda não pagou
+            </label>
+          </fieldset>
           <label className="admin__selecao">
             Política de cancelamento
             <textarea
@@ -274,7 +299,31 @@ export function PerfilEmpresa() {
           </label>
         </section>
 
-        <div>
+        <section className="perfil-empresa__bloco" aria-labelledby="titulo-entrega" hidden={parte !== 'entrega'}>
+          <h2 id="titulo-entrega">Produtos e entrega</h2>
+          <p className="pagina__descricao">
+            Os tutores clientes veem os produtos no app e reservam para retirar na loja. Se a própria loja entrega, eles também podem
+            pedir a entrega; o Jaguara não faz entregas.
+          </p>
+          <label className="catalogo__ativo">
+            <input type="checkbox" checked={!!perfil.fazEntrega} onChange={(e) => mudar('fazEntrega', e.target.checked)} />
+            A loja entrega os produtos
+          </label>
+          {perfil.fazEntrega && (
+            <label className="admin__selecao">
+              Regras da entrega (bairros, taxa, prazo)
+              <textarea
+                rows={3}
+                maxLength={500}
+                placeholder="Ex.: entregamos em Pinheiros e Vila Madalena; grátis acima de R$ 150, abaixo disso R$ 12; pedidos até 15h saem no dia."
+                value={perfil.regrasEntrega ?? ''}
+                onChange={(e) => mudar('regrasEntrega', e.target.value)}
+              />
+            </label>
+          )}
+        </section>
+
+        <div className="admin__acoes">
           <Botao type="submit" carregando={salvando}>
             Salvar perfil
           </Botao>

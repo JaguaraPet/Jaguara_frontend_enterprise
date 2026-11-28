@@ -65,8 +65,10 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText('Thor')).toBeInTheDocument();
-    expect(screen.getByText('Compartilhado pelo tutor')).toBeInTheDocument();
-    expect(screen.getByText('Liberado: Vacinas, Alergias')).toBeInTheDocument();
+    // No cartão: por que o pet aparece (com nome), o sexo e o que o tutor liberou.
+    expect(screen.getByText('Compartilhado')).toBeInTheDocument();
+    expect(screen.getAllByText('Macho').length).toBeGreaterThan(0);
+    expect(screen.getByText('Vê: Vacinas, Alergias')).toBeInTheDocument();
     expect(screen.getByText('Só o perfil básico')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Buscar por pet, raça ou tutor'), 'mia');
     expect(screen.queryByText('Thor')).not.toBeInTheDocument();
@@ -111,6 +113,71 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
     expect(screen.queryByText('Linha do tempo')).not.toBeInTheDocument();
   });
 
+  it('deve mostrar o dia a dia que o tutor liberou, só para ver, numa aba própria', async () => {
+    entrar();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((entrada: Request) =>
+        new URL(entrada.url).pathname.endsWith('/linha-do-tempo')
+          ? json({ title: 'Acesso negado' }, 403)
+          : json({
+              ...thor,
+              secoes: ['vacinas', 'peso', 'rotinas', 'sintomas', 'cio'],
+              cio: { ciclos: [{ inicio: '2026-06-01', fim: '2026-06-12' }, { inicio: '2025-12-03', fim: '2025-12-14' }], resumo: { emAndamento: false, mediaDuracaoDias: 12, mediaIntervaloDias: 180, proximoPelaMedia: '2026-11-28' } },
+              vacinas: [],
+              pesos: [
+                { data: '2026-10-26', pesoKg: 28.9 },
+                { data: '2026-11-26', pesoKg: 29.5 },
+              ],
+              rotinas: [{ titulo: 'Passeio', tipo: 'PASSEIO', regra: 'Todo dia · 07:00 e 19:00' }],
+              passeiosDaSemana: { passeios: 3, metros: 4200, segundos: 5400 },
+              sintomas: [{ dataHora: '2026-11-25T15:00:00Z', titulo: 'Vômito (forte)', intensidade: 'FORTE', descricao: 'Depois do almoço' }],
+            }),
+      ),
+    );
+    abrirPerfil();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Dia a dia' }));
+    // O peso atual em destaque e a variação desde a pesagem anterior.
+    expect(screen.getAllByText('29,5 kg').length).toBeGreaterThan(0);
+    expect(screen.getByText('+0,6 kg desde 26/10/2026')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Curva de peso: 28,9 kg em 26/10/2026 e 29,5 kg em 26/11/2026, em 2 pesagens.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Passeio')).toBeInTheDocument();
+    expect(screen.getByText(/Todo dia · 07:00 e 19:00/)).toBeInTheDocument();
+    expect(screen.getByText('Vômito (forte)')).toBeInTheDocument();
+    expect(screen.getByText('Passeios nos últimos 7 dias: 3, 4,2 km em 90 min.')).toBeInTheDocument();
+    expect(screen.getByText('Dura em média 12 dias, um ciclo a cada 180 dias')).toBeInTheDocument();
+    expect(screen.getByText(/por volta de 28\/11\/2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Depois do almoço/)).toBeInTheDocument();
+    // Sem o escopo da alimentação, o cartão não aparece; e não há botão para mudar nada, só para ver tudo.
+    expect(screen.queryByText('Alimentação')).not.toBeInTheDocument();
+    const botoes = within(screen.getByRole('tabpanel')).queryAllByRole('button');
+    expect(botoes.every((b) => /^Ver o histórico completo/.test(b.getAttribute('aria-label') ?? ''))).toBe(true);
+
+    // O cartão do peso abre o histórico completo, com filtros e a tabela das pesagens.
+    await userEvent.click(screen.getByRole('button', { name: 'Ver o histórico completo: Peso' }));
+    const janela = await screen.findByRole('dialog');
+    expect(within(janela).getByText('Histórico de peso · Thor')).toBeInTheDocument();
+    expect(await within(janela).findByRole('cell', { name: '29,5 kg' })).toBeInTheDocument();
+    expect(within(janela).getByRole('cell', { name: '+0,6 kg' })).toBeInTheDocument();
+    await userEvent.click(within(janela).getByRole('button', { name: 'Clínica' }));
+    expect(within(janela).getByText('Nenhuma pesagem neste filtro.')).toBeInTheDocument();
+  });
+
+  it('não deve mostrar a aba Dia a dia sem peso, alimentação ou rotinas liberados', async () => {
+    entrar();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((entrada: Request) =>
+        new URL(entrada.url).pathname.endsWith('/linha-do-tempo') ? json([]) : json({ ...thor, vacinas: [] }),
+      ),
+    );
+    abrirPerfil();
+    expect(await screen.findByRole('tab', { name: /Linha do tempo/ })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Dia a dia' })).not.toBeInTheDocument();
+  });
+
   it('CT-37-02: deve mostrar a recusa ao registrar alergia sem edição clínica', async () => {
     entrar();
     vi.stubGlobal(
@@ -124,8 +191,10 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
       }),
     );
     abrirPerfil();
-    expect(await screen.findByText('Linha do tempo')).toBeInTheDocument();
+    // Saúde e linha do tempo ficam em abas.
+    await userEvent.click(await screen.findByRole('tab', { name: 'Linha do tempo (1)' }));
     expect(screen.getByText(/Vacina V10/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Saúde' }));
     await userEvent.click(screen.getByRole('button', { name: 'Registrar alergia' }));
     const janela = await screen.findByRole('dialog');
     await userEvent.type(within(janela).getByLabelText('Descrição'), 'Frango');

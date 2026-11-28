@@ -4,6 +4,8 @@ import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
 import { Abas } from '../../componentes/Abas';
+import { BotoesExportar } from '../../componentes/BotoesExportar';
+import type { Celula } from '../../componentes/exportar';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
@@ -11,6 +13,7 @@ import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
 import '../admin/logs.css';
 import './indicadores.css';
+import { AbasDoGrupo } from './AbasDoGrupo';
 
 type Atendimentos = components['schemas']['RelatorioAtendimentos'];
 type Financeiro = components['schemas']['RelatorioFinanceiro'];
@@ -34,6 +37,7 @@ const METODO: Record<string, string> = {
   CARTAO_CREDITO: 'Cartão de crédito',
   CARTAO_DEBITO: 'Cartão de débito',
   BOLETO: 'Boleto',
+  DINHEIRO: 'Dinheiro',
 };
 
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -147,7 +151,8 @@ export function Relatorios() {
 
   return (
     <div className="pagina pagina--tela">
-      <h1>Relatórios</h1>
+      <h1>Indicadores</h1>
+      <AbasDoGrupo grupo="indicadores" />
 
       <form className="indicadores__filtros" onSubmit={gerar} aria-label="Gerar relatório">
         <label className="admin__selecao">
@@ -174,9 +179,37 @@ export function Relatorios() {
             ) : (
               <span />
             )}
-            <Botao variante="secundaria" carregando={baixando} onClick={() => void baixarPdf()}>
-              Baixar PDF
-            </Botao>
+            <div className="relatorios__baixar">
+              <Botao variante="secundaria" carregando={baixando} onClick={() => void baixarPdf()}>
+                Baixar PDF
+              </Botao>
+              <BotoesExportar
+                arquivo={`${tipo}-${de}-a-${ate}`}
+                aba={resultado.tipo === 'atendimentos' ? 'Atendimentos' : 'Financeiro'}
+                cabecalho={
+                  resultado.tipo === 'atendimentos'
+                    ? ['Data', 'Pet', 'Serviço', 'Profissional', 'Situação']
+                    : ['Parte', 'Item', 'Quantidade', 'Total (R$)']
+                }
+                linhas={(): Celula[][] =>
+                  resultado.tipo === 'atendimentos'
+                    ? resultado.agendamentos.map((a) => [
+                        a.dataHora ? dataHora(a.dataHora) : '',
+                        a.pet,
+                        a.servico,
+                        a.profissional ?? '',
+                        STATUS[a.status ?? ''] ?? a.status,
+                      ])
+                    : [
+                        ['Resumo', 'Faturamento', resultado.pagamentosConfirmados, resultado.faturamento],
+                        ['Resumo', 'Ticket médio', null, resultado.ticketMedio],
+                        ['Resumo', 'Pendentes', resultado.pendentes.quantidade ?? 0, resultado.pendentes.total ?? 0],
+                        ...resultado.porServico.map((c): Celula[] => ['Por serviço', c.chave, c.quantidade, c.total ?? null]),
+                        ...resultado.porMetodo.map((c): Celula[] => ['Por meio', METODO[c.chave] ?? c.chave, c.quantidade, c.total ?? null]),
+                      ]
+                }
+              />
+            </div>
           </div>
           {resultado.tipo === 'atendimentos' && parte === 'agendamentos' ? (
             <>

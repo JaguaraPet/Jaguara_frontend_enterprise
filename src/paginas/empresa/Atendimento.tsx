@@ -14,6 +14,7 @@ import { IndicadorEtapas, NavegacaoEtapas } from '../../componentes/Etapas';
 
 type Atendimento = components['schemas']['Atendimento'];
 type Servico = components['schemas']['Servico'];
+type Produto = components['schemas']['Produto'];
 type Detalhe = components['schemas']['AgendamentoDetalhe'];
 
 /** Data de hoje em Brasília (AAAA-MM-DD), para a aplicação da vacina e o início da receita. */
@@ -56,11 +57,15 @@ export interface ContextoAgendamento {
   dataHoraInicio?: string;
 }
 
+/** Um serviço ou um produto vendido no atendimento (a conta junta os dois). */
 interface Item {
-  servicoId: string;
+  servicoId?: string;
+  produtoId?: string;
   quantidade: number;
   observacao: string;
 }
+
+const chaveDoItem = (i: { servicoId?: string; produtoId?: string }) => i.servicoId ?? `p:${i.produtoId}`;
 
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -92,8 +97,11 @@ export function RegistrarAtendimento() {
   const podeEditar = usuario?.permissoes.includes('atendimento:editar') ?? false;
   const [atendimento, setAtendimento] = useState<Atendimento | null | undefined>(undefined);
   const [servicos, setServicos] = useState<Servico[]>([]);
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [produtoExtra, setProdutoExtra] = useState('');
   const [procedimentos, setProcedimentos] = useState('');
   const [observacoes, setObservacoes] = useState('');
+  const [peso, setPeso] = useState('');
   const [itens, setItens] = useState<Item[]>(() =>
     contexto.servicoId ? [{ servicoId: contexto.servicoId, quantidade: 1, observacao: '' }] : [],
   );
@@ -227,9 +235,21 @@ export function RegistrarAtendimento() {
     void api.GET('/empresas/{empresaId}/servicos', { params: { path: { empresaId } } }).then(({ data }) => {
       setServicos((data ?? []).filter((s) => s.ativo !== false));
     });
+    void api
+      .GET('/empresas/{empresaId}/produtos', { params: { path: { empresaId } } })
+      .then(({ data }) => setProdutos((data ?? []).filter((p) => p.ativo)))
+      .catch(() => undefined);
   }, [empresaId]);
 
   const nomeServico = (id?: string) => servicos.find((s) => s.id === id)?.nome ?? (id === contexto.servicoId ? contexto.servicoNome : undefined) ?? 'Serviço';
+  const nomeDoItem = (i: { servicoId?: string; produtoId?: string }) =>
+    i.produtoId ? (produtos.find((p) => p.id === i.produtoId)?.nome ?? 'Produto') : nomeServico(i.servicoId);
+
+  function adicionarProduto() {
+    if (!produtoExtra || itens.some((i) => i.produtoId === produtoExtra)) return;
+    setItens([...itens, { produtoId: produtoExtra, quantidade: 1, observacao: '' }]);
+    setProdutoExtra('');
+  }
 
   function adicionarExtra() {
     if (!extra || itens.some((i) => i.servicoId === extra)) return;
@@ -247,6 +267,11 @@ export function RegistrarAtendimento() {
       setAviso({ tipo: 'erro', titulo: 'Inclua ao menos um serviço' });
       return;
     }
+    const pesoKg = peso.trim() ? Number(peso.trim().replace(',', '.')) : undefined;
+    if (pesoKg !== undefined && !(pesoKg > 0 && pesoKg <= 200 && /^\d{1,3}([.,]\d{1,2})?$/.test(peso.trim()))) {
+      setAviso({ tipo: 'erro', titulo: 'Confira o peso', mensagem: 'Informe o peso em kg, até 200, com no máximo duas casas (ex.: 29,5).' });
+      return;
+    }
     setSalvando(true);
     const { data, error } = await api.POST('/agendamentos/{agendamentoId}/atendimento', {
       params: { path: { agendamentoId } },
@@ -254,8 +279,9 @@ export function RegistrarAtendimento() {
         procedimentosRealizados: procedimentos,
         observacoesClinicas: observacoes || undefined,
         atendidoEm: new Date(atendidoEm || atendidoPadrao).toISOString(),
+        ...(pesoKg !== undefined ? { pesoKg } : {}),
         itens: itens.map((i) => ({
-          servicoId: i.servicoId,
+          ...(i.produtoId ? { produtoId: i.produtoId } : { servicoId: i.servicoId }),
           quantidade: i.quantidade,
           observacao: i.observacao || undefined,
         })),
@@ -357,11 +383,21 @@ export function RegistrarAtendimento() {
                   Observações clínicas (opcional)
                   <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={3} />
                 </label>
+                {/* O peso vai para a curva do tutor, marcado como pesado na clínica (com a edição clínica). */}
+                {detalhe?.podeRegistrarSaude && (
+                  <Campo
+                    rotulo="Peso do pet hoje (kg, opcional)"
+                    inputMode="decimal"
+                    value={peso}
+                    onChange={(e) => setPeso(e.target.value)}
+                    ajuda="Vai para a curva de peso no app do tutor, marcado como pesado na clínica."
+                  />
+                )}
 
                 {detalhe && !detalhe.podeRegistrarSaude && (
                   <Alerta
                     tipo="info"
-                    titulo="A carteira de saúde deste pet não está liberada para a clínica"
+                    titulo="A carteira de saúde deste pet não está liberada para a empresa"
                     mensagem="O atendimento fica registrado. Para a vacina, o exame ou a receita irem direto para o app do tutor, peça a ele para compartilhar o pet com a clínica com edição clínica."
                   />
                 )}
@@ -373,7 +409,7 @@ export function RegistrarAtendimento() {
 
                 {detalhe?.podeRegistrarSaude && detalhe.categoria === 'VACINACAO' && (
                   <fieldset className="atendimento__saude">
-                    <legend>Vacina aplicada · vai para a carteira com o selo da clínica</legend>
+                    <legend>Vacina aplicada · vai para a carteira com o selo da empresa</legend>
                     <div className="atendimento__grade">
                       <Campo rotulo="Vacina" value={vacina.nome} onChange={(e) => setVacina({ ...vacina, nome: e.target.value })} />
                       <Campo rotulo="Fabricante" value={vacina.fabricante} onChange={(e) => setVacina({ ...vacina, fabricante: e.target.value })} />
@@ -475,11 +511,13 @@ export function RegistrarAtendimento() {
             {passo === 'cobranca' && (
               <div className="etapas__conteudo">
                 <fieldset className="atendimento__itens">
-                  <legend>Serviços cobrados</legend>
+                  <legend>Serviços e produtos cobrados</legend>
                   {itens.length === 0 && <p>Nenhum serviço incluído.</p>}
                   {itens.map((item, n) => (
-                    <div key={item.servicoId} className="atendimento__item">
-                      <strong>{nomeServico(item.servicoId)}</strong>
+                    <div key={chaveDoItem(item)} className="atendimento__item">
+                      <strong>
+                        {item.produtoId && <Icone nome="package-variant-closed" tamanho={16} />} {nomeDoItem(item)}
+                      </strong>
                       <Campo
                         rotulo="Quantidade"
                         type="number"
@@ -492,7 +530,7 @@ export function RegistrarAtendimento() {
                         value={item.observacao}
                         onChange={(e) => alterarItem(n, { observacao: e.target.value })}
                       />
-                      {item.servicoId !== (detalhe?.servicoId ?? contexto.servicoId) && (
+                      {(item.produtoId || item.servicoId !== (detalhe?.servicoId ?? contexto.servicoId)) && (
                         <Botao variante="texto" onClick={() => setItens(itens.filter((_, i) => i !== n))}>
                           Tirar
                         </Botao>
@@ -517,6 +555,27 @@ export function RegistrarAtendimento() {
                       Incluir
                     </Botao>
                   </div>
+                  {produtos.length > 0 && (
+                    <div className="atendimento__extra">
+                      <label className="admin__selecao">
+                        Produto vendido
+                        <select value={produtoExtra} onChange={(e) => setProdutoExtra(e.target.value)}>
+                          <option value="">Escolha</option>
+                          {produtos
+                            .filter((p) => !itens.some((i) => i.produtoId === p.id))
+                            .map((p) => (
+                              <option key={p.id} value={p.id} disabled={!p.disponivel}>
+                                {p.nome} · {reais(p.preco)}
+                                {p.disponivel ? '' : ' · esgotado'}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <Botao variante="secundaria" onClick={adicionarProduto} disabled={!produtoExtra}>
+                        Incluir produto
+                      </Botao>
+                    </div>
+                  )}
                 </fieldset>
               </div>
             )}
@@ -551,15 +610,15 @@ export function RegistrarAtendimento() {
           <table className="relatorios__tabela">
             <thead>
               <tr>
-                <th scope="col">Serviço</th>
+                <th scope="col">Item</th>
                 <th scope="col">Quantidade</th>
                 <th scope="col">Valor unitário</th>
               </tr>
             </thead>
             <tbody>
               {(atendimento.itens ?? []).map((i) => (
-                <tr key={i.servicoId}>
-                  <td>{nomeServico(i.servicoId)}</td>
+                <tr key={chaveDoItem(i)}>
+                  <td>{nomeDoItem(i)}</td>
                   <td>{i.quantidade}</td>
                   <td>{reais(i.valorUnitario ?? 0)}</td>
                 </tr>

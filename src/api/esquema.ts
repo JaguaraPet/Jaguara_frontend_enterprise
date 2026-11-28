@@ -810,7 +810,7 @@ export interface paths {
         };
         /**
          * Desarquivar pet
-         * @description Só o responsável principal. O pet arquivado volta para a lista de ativos; pet falecido não volta.
+         * @description Só o responsável principal. O pet arquivado volta para a lista de ativos.
          */
         delete: {
             parameters: {
@@ -840,7 +840,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/pets/{petId}/falecimento": {
+    "/pets/{petId}/cuidadores": {
         parameters: {
             query?: never;
             header?: never;
@@ -849,13 +849,8 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Registrar o falecimento do pet (UC-15)
-         * @description Só o responsável principal. O pet fica FALECIDO, os remédios em uso terminam e os lembretes pendentes do pet são cancelados.
-         */
-        post: {
+        /** Pet sitters do pet (convites e cuidados) */
+        get: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -866,7 +861,97 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Falecimento registrado e auditado. */
+                /** @description Do mais recente ao mais antigo. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cuidado"][];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        /**
+         * Chamar um pet sitter por um período
+         * @description Só o responsável principal. O pet sitter precisa ter conta de tutor no Jaguara e aceitar. No período aceito, ele marca rotinas e doses e, conforme `escopos`, registra refeição e peso e vê a saúde e os documentos; não edita o pet, não compartilha nem mexe nos responsáveis. Período de até 60 dias, a partir de hoje.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        /** Format: date */
+                        inicio: string;
+                        /** Format: date */
+                        fim: string;
+                        escopos: ("ALIMENTACAO" | "PESO" | "SAUDE" | "DOCUMENTOS")[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Convite criado; o pet sitter é avisado no app e por e-mail. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cuidado"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/cuidadores/{cuidadoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+                cuidadoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Encerrar o cuidado (ou cancelar o convite)
+         * @description O pet sitter perde o acesso na hora e é avisado.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                    cuidadoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Encerrado. */
                 204: {
                     headers: {
                         [name: string]: unknown;
@@ -875,6 +960,92 @@ export interface paths {
                 };
                 403: components["responses"]["SemPermissao"];
                 404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cuidados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Convites e cuidados de quem é pet sitter
+         * @description Pendentes e aceitos que ainda não terminaram.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Do mais próximo ao mais distante. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cuidado"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cuidados/{cuidadoId}/resposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cuidadoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aceitar ou recusar o convite de pet sitter */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    cuidadoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        aceitar: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Resposta registrada; quem convidou é avisado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cuidado"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
             };
         };
         delete?: never;
@@ -1186,7 +1357,9 @@ export interface paths {
                                 idadeAnos?: number;
                             };
                             escopos?: string[];
-                            secoes?: ("vacinas" | "exames" | "medicamentos" | "alergias")[];
+                            secoes?: ("vacinas" | "exames" | "medicamentos" | "alergias" | "rotinas" | "alimentacao" | "peso")[];
+                            /** @description Recado do tutor para quem cuida. */
+                            recado?: string;
                             /** Format: date-time */
                             dataExpiracao?: string;
                         };
@@ -1209,7 +1382,7 @@ export interface paths {
             header?: never;
             path: {
                 token: string;
-                secao: "vacinas" | "exames" | "medicamentos" | "alergias";
+                secao: "vacinas" | "exames" | "medicamentos" | "alergias" | "rotinas" | "alimentacao" | "peso";
             };
             cookie?: never;
         };
@@ -1220,7 +1393,7 @@ export interface paths {
                 header?: never;
                 path: {
                     token: string;
-                    secao: "vacinas" | "exames" | "medicamentos" | "alergias";
+                    secao: "vacinas" | "exames" | "medicamentos" | "alergias" | "rotinas" | "alimentacao" | "peso";
                 };
                 cookie?: never;
             };
@@ -1232,7 +1405,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": Record<string, never>[];
+                        "application/json": components["schemas"]["ItemCompartilhado"][];
                     };
                 };
                 403: components["responses"]["SemPermissao"];
@@ -1734,7 +1907,7 @@ export interface paths {
         get?: never;
         /**
          * Definir quem cuida do pet hoje
-         * @description Sem tutorId, o próprio tutor fica com o dia. Só entre os responsáveis ativos do pet.
+         * @description Sem tutorId, o próprio tutor fica com o dia. Só entre os responsáveis ativos do pet. Quem recebe o dia de outra pessoa é avisado.
          */
         put: {
             parameters: {
@@ -1761,6 +1934,61 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["CuidadorHoje"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/tarefas-do-dia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Definir quem da família faz uma tarefa de hoje
+         * @description Por exemplo, o passeio das 19h fica com o Pedro. Sem tutorId, fica com quem pediu; com limpar, volta a ser de quem cuida do dia. Quem foi escolhido recebe um aviso.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description A chave do item do dia (ItemDoDia.chave). */
+                        chave: string;
+                        /** Format: uuid */
+                        tutorId?: string;
+                        limpar?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Quem faz a tarefa (null depois de limpar). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CuidadorHoje"] | null;
                     };
                 };
                 403: components["responses"]["SemPermissao"];
@@ -3208,6 +3436,758 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pets/{petId}/resumo-consulta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Resumo para levar ao veterinário
+         * @description O que a família tem do pet numa resposta só: peso atual e o de cerca de um mês antes, alergias, remédios em uso, a última dose de cada vacina com a próxima, exames dos últimos 6 meses, sintomas dos últimos 30 dias, alimentação (meta e média de 7 dias) e, para fêmeas não castradas, o cio. Só leitura.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Resumo. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResumoConsulta"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/cios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Cio da fêmea, com a média dos ciclos
+         * @description Os ciclos registrados (do mais recente ao mais antigo) e a conta da média: duração, intervalo e a data a que a média leva. Não é orientação médica.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ciclos e resumo. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ciclos: components["schemas"]["CicloDoCio"][];
+                            resumo: components["schemas"]["ResumoDoCio"];
+                        };
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        /**
+         * Registrar um cio
+         * @description Só para fêmeas não castradas. Sem `fim`, o cio fica em andamento (só um por vez). As datas não podem ser futuras nem encostar em outro ciclo.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        inicio: string;
+                        /** Format: date */
+                        fim?: string;
+                        observacao?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Cio registrado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CicloDoCio"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/cios/{cicloId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+                cicloId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Excluir um registro do cio */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                    cicloId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Registro excluído. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Marcar o fim ou corrigir um cio */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                    cicloId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        inicio?: string;
+                        /**
+                         * Format: date
+                         * @description null reabre o ciclo.
+                         */
+                        fim?: string | null;
+                        observacao?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Cio alterado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CicloDoCio"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        trace?: never;
+    };
+    "/pets/{petId}/sintomas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Diário de sintomas
+         * @description Os sintomas que a família anotou (vômito, coceira...), do mais recente ao mais antigo. O app não diagnostica: o diário serve para mostrar ao veterinário.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Quantos dias para trás (padrão 90, até 366). */
+                    dias?: number;
+                };
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sintomas do período. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Sintoma"][];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        /**
+         * Anotar um sintoma
+         * @description Com `foto`, a resposta traz `urlEnvio` para o app enviar a imagem com PUT direto ao armazenamento (JPG, PNG, WEBP ou HEIC, até 8 MB).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        tipo: components["schemas"]["TipoSintoma"];
+                        /** @enum {string} */
+                        intensidade: "LEVE" | "MODERADA" | "FORTE";
+                        /**
+                         * Format: date-time
+                         * @description Padrão: agora; até 1 ano antes.
+                         */
+                        dataHora?: string;
+                        /** @description Obrigatória no tipo OUTRO. */
+                        descricao?: string;
+                        foto?: {
+                            nomeArquivo: string;
+                            tamanhoBytes: number;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Sintoma anotado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Sintoma"] & {
+                            /**
+                             * Format: uri
+                             * @description URL para enviar a foto (5 minutos).
+                             */
+                            urlEnvio?: string;
+                        };
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/sintomas/{sintomaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+                sintomaId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Excluir um sintoma anotado */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                    sintomaId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sintoma excluído. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/racao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Quando a ração acaba
+         * @description O pacote aberto, o consumo do dia (informado, da meta do plano alimentar ou a média das refeições de pelo menos 3 dias) e a data a que a conta leva; as lojas do Jaguara onde o tutor é cliente e que vendem ração, e a sugerida (a do último pedido).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Situação da ração. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Racao"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        /**
+         * Acompanhar a ração do pacote
+         * @description Agenda o lembrete "Comprar ração" 5 dias antes do fim, às 9h (ou agora, se já passou), com a loja padrão; `empresaId` null é só o aviso.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        pacoteKg: number;
+                        /**
+                         * Format: date
+                         * @description Padrão: hoje.
+                         */
+                        abertoEm?: string;
+                        consumoDiarioGramas?: number | null;
+                        /** Format: uuid */
+                        empresaId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Situação atualizada. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Racao"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        post?: never;
+        /** Parar de acompanhar a ração */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Parou; o lembrete agendado sai. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/racao/pacote-novo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abri um pacote novo
+         * @description Mesmo tamanho, consumo e loja; a conta e o lembrete recomeçam hoje.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Situação atualizada. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Racao"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/passeios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Passeios dos últimos 60 dias e o resumo da semana
+         * @description Família e pet sitter no período. Traz o trajeto, que não vai para a empresa.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Passeios e semana. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            passeios: components["schemas"]["Passeio"][];
+                            semana: components["schemas"]["SemanaDePasseios"];
+                        };
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        /**
+         * Salvar um passeio gravado pelo GPS
+         * @description A distância é calculada pelo trajeto (pontos com saltos de mais de 200 m são descartados; no máximo 2000 pontos). Marca o "feito" da rotina de Passeio do dia, no primeiro horário em aberto. Até 6 horas, terminado agora ou antes.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        inicio: string;
+                        /** Format: date-time */
+                        fim: string;
+                        /** @description Tempo andando, sem as pausas. */
+                        duracaoSegundos?: number;
+                        trajeto: number[][];
+                        marcas?: components["schemas"]["MarcaDePasseio"][];
+                        observacao?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Passeio salvo. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Passeio"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/passeios/{passeioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+                passeioId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Excluir um passeio */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                    passeioId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Passeio excluído. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/pesos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Curva de peso do pet
+         * @description Os pesos registrados pelos responsáveis, do mais antigo ao mais recente (um por dia). O sistema só registra; dizer se o pet está acima ou abaixo do peso é com o veterinário.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pesos em ordem de data. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pesos: components["schemas"]["RegistroPeso"][];
+                        };
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        /**
+         * Registrar o peso
+         * @description Registra o peso de um dia (padrão, hoje; nunca no futuro). Pesar de novo no mesmo dia troca o peso daquele dia. O registro mais recente vira o peso do cadastro do pet.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Em kg, com até duas casas decimais. */
+                        pesoKg: number;
+                        /** Format: date */
+                        data?: string;
+                        observacao?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Peso registrado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistroPeso"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pets/{petId}/pesos/{registroId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: components["parameters"]["PetId"];
+                registroId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Excluir um peso registrado
+         * @description O peso do cadastro do pet volta a ser o do registro mais recente que sobrou.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    petId: components["parameters"]["PetId"];
+                    registroId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Peso excluído. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dispositivos": {
         parameters: {
             query?: never;
@@ -3330,6 +4310,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notificacoes/{notificacaoId}/adiamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificacaoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lembrar de novo mais tarde (adiar um aviso recebido)
+         * @description "Lembrar daqui a 15 min": o aviso volta pelo mesmo canal depois dos minutos pedidos. Só o dono do aviso e só um aviso já entregue. O push do lembrete traz o botão com esse atalho.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    notificacaoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        minutos: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description O novo aviso, agendado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Notificacao"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notificacoes/configuracoes": {
         parameters: {
             query?: never;
@@ -3377,8 +4409,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Definir canal, antecedência e liga/desliga de um tipo (RN37, CT-31-01)
-         * @description Vale para os lembretes agendados daqui em diante.
+         * Definir canais, antecedências e liga/desliga de um tipo (RN37, CT-31-01)
+         * @description Vale para os lembretes agendados daqui em diante. Um aviso para cada antecedência e cada canal (ex.: no celular e por e-mail, 1 dia antes e na hora).
          */
         put: {
             parameters: {
@@ -3392,9 +4424,9 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @enum {string} */
-                        canal: "PUSH" | "EMAIL";
-                        antecedenciaMinutos: number;
+                        canais: ("PUSH" | "EMAIL")[];
+                        /** @description Minutos antes do compromisso, de 0 (na hora) a 10080 (7 dias). */
+                        antecedencias: number[];
                         ativa: boolean;
                     };
                 };
@@ -3945,6 +4977,74 @@ export interface paths {
                 422: components["responses"]["Validacao"];
             };
         };
+        trace?: never;
+    };
+    "/conta/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar a foto de perfil
+         * @description Informa o arquivo (JPG, PNG, WEBP ou HEIC, até 8 MB) e recebe a URL para enviar a foto com PUT direto ao armazenamento. A foto aparece para a família no "Quem cuida hoje" e nas tarefas do dia; a nova substitui a anterior.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        nomeArquivo: string;
+                        tamanhoBytes: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description URL de envio, válida por 5 minutos. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uri */
+                            urlEnvio: string;
+                        };
+                    };
+                };
+                422: components["responses"]["Validacao"];
+            };
+        };
+        /** Tirar a foto de perfil */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Foto removida. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/conta/dois-fatores": {
@@ -4563,6 +5663,112 @@ export interface paths {
         };
         trace?: never;
     };
+    "/recursos/{recursoId}/pets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recursoId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Pets da turma da creche
+         * @description Os pets que a empresa pôs na turma (recurso TURMA), por nome.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recursoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pets da turma. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            petId: string;
+                            nome: string;
+                            /** Format: date-time */
+                            desde: string;
+                        }[];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/empresas/{empresaId}/pets/{petId}/turma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                empresaId: components["parameters"]["EmpresaId"];
+                petId: components["parameters"]["PetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pôr o pet numa turma da creche
+         * @description Uma turma por empresa: pôr numa tira da outra. null tira de todas. A diária da creche usa o horário da turma do pet naquele dia da semana e a vaga dela.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    empresaId: components["parameters"]["EmpresaId"];
+                    petId: components["parameters"]["PetId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        recursoId: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Turma definida. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            turmaId?: string | null;
+                        };
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/servicos/{servicoId}/horarios-disponiveis": {
         parameters: {
             query?: never;
@@ -4572,11 +5778,21 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Consultar horários disponíveis (UC-40, RN40) */
+        /**
+         * Consultar horários disponíveis (UC-40, RN40)
+         * @description Sem filtros, os horários em que algum profissional ou sala está livre. A agenda da empresa passa o pet, o profissional e a sala escolhidos para ver só os horários livres para eles (os outros aparecem como ocupados na tela).
+         */
         get: {
             parameters: {
                 query: {
                     data: string;
+                    profissionalId?: string;
+                    recursoId?: string;
+                    petId?: string;
+                    /** @description Serviços feitos logo depois, na mesma visita; o horário precisa caber todos (separados por vírgula ou repetidos). */
+                    adicionais?: string[];
+                    /** @description Estadia (serviço por diária) - os horários de chegada só valem se houver vaga para todas as diárias. */
+                    diarias?: number;
                 };
                 header?: never;
                 path: {
@@ -4833,7 +6049,14 @@ export interface paths {
                                 tutorNome?: string;
                                 profissionalNome?: string;
                                 recursoNome?: string;
+                                /** @description Profissionais e recursos a mais, pelo nome. */
+                                outrosNomes?: string[];
+                                situacaoPagamento?: components["schemas"]["SituacaoConta"];
+                                /** @description O que falta pagar. */
+                                saldo?: number;
                             })[];
+                            /** @description A empresa pede pagamento antecipado; a agenda marca quem não pagou. */
+                            pagamentoAntecipado?: boolean;
                             solicitacoesPendentes?: components["schemas"]["Solicitacao"][];
                         };
                     };
@@ -4897,6 +6120,10 @@ export interface paths {
                         /** Format: date-time */
                         dataHoraDesejada: string;
                         observacoes?: string;
+                        /** @description Hospedagem e creche - quantas diárias (a saída é a entrada mais as diárias). Sem vaga para todas, 409 ESTADIA_SEM_VAGA. */
+                        diarias?: number;
+                        /** @description Serviços feitos logo depois do principal, na mesma visita (ex. banho, depois tosa). */
+                        adicionais?: string[];
                     };
                 };
             };
@@ -4945,13 +6172,37 @@ export interface paths {
                     "application/json": {
                         /** Format: uuid */
                         profissionalId?: string;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description Na estadia, a vaga; sem ela, a turma do pet (creche) ou a primeira com vaga.
+                         */
                         recursoId?: string;
+                        /** @description Profissionais a mais no serviço principal, no mesmo intervalo. */
+                        profissionaisExtras?: string[];
+                        /** @description Recursos a mais no serviço principal, no mesmo intervalo. */
+                        recursosExtras?: string[];
+                        /** @description Quem faz cada serviço adicional, na ordem pedida pelo tutor. */
+                        adicionais?: {
+                            /** Format: uuid */
+                            profissionalId?: string;
+                            /** Format: uuid */
+                            recursoId?: string;
+                            /**
+                             * Format: date-time
+                             * @description Na estadia: quando o serviço acontece, escolhido pela empresa entre a entrada e a saída do pet.
+                             */
+                            dataHora?: string;
+                        }[];
+                        /**
+                         * Format: date-time
+                         * @description Outro horário, quando o pedido não cabe no horário escolhido pelo tutor. O agendamento nasce esperando o tutor aceitar o novo horário no app (remarcadoDe guarda o horário pedido).
+                         */
+                        dataHora?: string;
                     };
                 };
             };
             responses: {
-                /** @description Solicitação ACEITA e agendamento criado pelo preço atual (RN27); o tutor recebe e-mail. */
+                /** @description Solicitação ACEITA e agendamento criado pelo preço atual (RN27); com adicionais, a visita inteira (cada serviço começa quando o anterior termina). O tutor recebe e-mail; em outro horário, o e-mail pede que ele aceite ou recuse no app. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5156,46 +6407,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/solicitacoes/{solicitacaoId}/historico": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                solicitacaoId: components["parameters"]["SolicitacaoId"];
-            };
-            cookie?: never;
-        };
-        /** Histórico de status da solicitação para o tutor (RN38) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    solicitacaoId: components["parameters"]["SolicitacaoId"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Mudanças de status em ordem. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["HistoricoSolicitacao"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5411,6 +6622,106 @@ export interface paths {
                 };
                 403: components["responses"]["SemPermissao"];
                 /** @description O agendamento não está mais ativo. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agendamentos/{agendamentoId}/remarcacao/aceite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agendamentoId: components["parameters"]["AgendamentoId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceitar o novo horário (UC-24 FA3 e FA15)
+         * @description A empresa remarcou e o tutor aceita o novo horário no app. Aceitar já confirma a presença; a empresa recebe o aviso.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agendamentoId: components["parameters"]["AgendamentoId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Novo horário aceito. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Agendamento"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                /** @description Não há remarcação esperando resposta (SEM_REMARCACAO). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agendamentos/{agendamentoId}/remarcacao/recusa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agendamentoId: components["parameters"]["AgendamentoId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recusar o novo horário (UC-24 FA3 e FA15)
+         * @description O tutor não pode no horário que a empresa propôs: o agendamento é cancelado (com o pedido de origem, RN38) e a empresa recebe o aviso. O tutor pode pedir outro horário.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agendamentoId: components["parameters"]["AgendamentoId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Agendamento cancelado. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                403: components["responses"]["SemPermissao"];
+                /** @description Não há remarcação esperando resposta (SEM_REMARCACAO). */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -6186,7 +7497,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cadastrar pet de cliente sem conta (UC-21, ADR-010) */
+        /**
+         * Cadastrar pet de cliente (UC-21, ADR-010)
+         * @description Cliente sem conta: o pet fica ligado ao cliente e passa para o tutor quando ele criar a conta (precisa do termo aceito, RN41). Cliente que usa o app: o pet entra na conta dele como responsável principal, e ele recebe um aviso para conferir os dados.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -6203,7 +7517,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Pet ligado ao cliente; passa para o tutor quando o cliente cria a conta. */
+                /** @description Pet cadastrado e ligado ao cliente. */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -6406,7 +7720,10 @@ export interface paths {
         /** Visualizar perfil do pet com as seções liberadas (UC-22, RN26) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description `completo` traz o histórico de cada cartão (a janela aberta ao clicar nele): refeições e passeios do último ano, todos os sintomas e ciclos do cio, e cada passeio. */
+                    historico?: "completo";
+                };
                 header?: never;
                 path: {
                     empresaId: components["parameters"]["EmpresaId"];
@@ -6821,6 +8138,10 @@ export interface paths {
                     content: {
                         "application/json": {
                             disponivel: boolean;
+                            /** @description Sem conta do Jaguara configurada: pagamentos simulados, sem dinheiro real. */
+                            simulado: boolean;
+                            /** @description Planos com cobrança automática na conta atual; trocar ou desconectar a conta os passa para mês a mês. */
+                            planosAutomaticos: number;
                             conectada: boolean;
                             contaGatewayId?: string;
                             /** Format: date-time */
@@ -6838,7 +8159,10 @@ export interface paths {
         delete: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    /** @description Código do aplicativo autenticador (ou um código de recuperação), pedido na hora para mexer em para onde vai o dinheiro. Sem a verificação em duas etapas ativa, 403 DOIS_FATORES_NECESSARIO; sem o código ou com código errado, 403 CODIGO_2FA_NECESSARIO ou CODIGO_2FA_INVALIDO. */
+                    "x-codigo-2fa": components["parameters"]["CodigoDoisFatores"];
+                };
                 path: {
                     empresaId: components["parameters"]["EmpresaId"];
                 };
@@ -6878,7 +8202,10 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    /** @description Código do aplicativo autenticador (ou um código de recuperação), pedido na hora para mexer em para onde vai o dinheiro. Sem a verificação em duas etapas ativa, 403 DOIS_FATORES_NECESSARIO; sem o código ou com código errado, 403 CODIGO_2FA_NECESSARIO ou CODIGO_2FA_INVALIDO. */
+                    "x-codigo-2fa": components["parameters"]["CodigoDoisFatores"];
+                };
                 path: {
                     empresaId: components["parameters"]["EmpresaId"];
                 };
@@ -7033,7 +8360,8 @@ export interface paths {
                             /** Format: date */
                             ate: string;
                             atendimentos: number;
-                            faturamento: number;
+                            /** @description Só para quem tem financeiro:ler. */
+                            faturamento?: number;
                             taxaAceite: number;
                             solicitacoes: number;
                             servicosMaisSolicitados: {
@@ -7074,6 +8402,8 @@ export interface paths {
                     status?: components["schemas"]["StatusPagamento"];
                     de?: string;
                     ate?: string;
+                    /** @description Só os recebidos no local pela equipe (relatório de recebimentos manuais). */
+                    noLocal?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -7096,14 +8426,139 @@ export interface paths {
         put?: never;
         /**
          * Realizar pagamento (UC-44)
-         * @description O pagamento nasce PENDENTE com o preço contratado (RN27) e só fica ACEITO pela
-         *     confirmação do gateway (RN39). Com PIX, a resposta traz o `qrCode`; com boleto, traz o
-         *     `boleto` (link, linha digitável e vencimento em 3 dias) e, enquanto ele estiver em aberto,
-         *     um novo pedido devolve o mesmo boleto. O boleto registrado exige o endereço do pagador:
-         *     o informado em `endereco` fica guardado para os próximos. Com cartão, o app
-         *     manda só o token gerado pelo formulário seguro do gateway, nunca os dados do cartão.
-         *     Cartão recusado responde 201 com status RECUSADO e `motivoRecusa`, para o tutor tentar
-         *     outro meio (UC-44, FA1).
+         * @description Paga um atendimento (antes, no dia ou depois, inclusive os adicionais lançados no
+         *     atendimento), um pedido de produtos, um pacote de diárias, a mensalidade de um plano da
+         *     empresa ou a assinatura PANTERA. Cobra só o que falta (parte pode ter sido paga no local);
+         *     conta já paga responde 409 PAGAMENTO_JA_REALIZADO.
+         *     O pagamento nasce PENDENTE e a resposta traz a `urlPagamento`: a página do Mercado Pago,
+         *     onde o tutor escolhe PIX, cartão, boleto ou saldo. Só a confirmação do Mercado Pago
+         *     (webhook ou conferência de hora em hora) deixa o pagamento ACEITO (RN39), já com o meio
+         *     usado. O dinheiro de uma empresa cai na conta Mercado Pago dela, com a taxa do Jaguara;
+         *     empresa sem conta conectada responde 409 EMPRESA_SEM_RECEBIMENTO (o tutor paga no local).
+         *     O PANTERA cai na conta do Jaguara. Sem conta do Jaguara configurada (modo simulado), o
+         *     pagamento é aprovado na hora, sem dinheiro real.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agendamentoId?: string;
+                        /**
+                         * Format: uuid
+                         * @description Assinatura PANTERA pendente do tutor.
+                         */
+                        assinaturaId?: string;
+                        /**
+                         * Format: uuid
+                         * @description Pedido de produtos do próprio tutor.
+                         */
+                        pedidoId?: string;
+                        /**
+                         * Format: uuid
+                         * @description Pacote de diárias de um pet do tutor.
+                         */
+                        pacoteId?: string;
+                        /**
+                         * Format: uuid
+                         * @description Mensalidade do plano da empresa (sem cobrança automática).
+                         */
+                        assinaturaClienteId?: string;
+                    } & (unknown | unknown | unknown | unknown | unknown);
+                };
+            };
+            responses: {
+                /** @description Pagamento PENDENTE com a página do Mercado Pago, ou já ACEITO no modo simulado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pagamento"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+                422: components["responses"]["Validacao"];
+                /** @description Mercado Pago indisponível (GATEWAY_INDISPONIVEL); nada foi cobrado e o tutor tenta de novo. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problema"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contas a pagar (tutor) ou a receber (empresa)
+         * @description Cada atendimento (os itens registrados ou o preço contratado), pedido de produtos e pacote de diárias com o total, o que já foi pago (pelo app ou no local) e o que falta. O tutor vê as dos pets dele, inclusive as de agendamentos futuros (pagar adiantado) e os adicionais lançados no atendimento; a empresa com financeiro:ler vê o que tem a receber.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Traz também as contas já pagas. */
+                    todas?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Contas, da mais recente para a mais antiga. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Conta"][];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagamentos/no-local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registrar pagamento recebido no local
+         * @description A equipe (permissão pagamento:registrar) marca que recebeu no local um atendimento, pedido ou pacote, com a forma e o valor (até o que falta). Exige o comprovante (foto ou PDF, enviado pela urlEnvioComprovante) ou uma justificativa de pelo menos 10 letras. Fica registrado quem marcou, vai para a auditoria e entra no relatório de recebimentos no local.
          */
         post: {
             parameters: {
@@ -7118,35 +8573,402 @@ export interface paths {
                         /** Format: uuid */
                         agendamentoId?: string;
                         /** Format: uuid */
-                        assinaturaId?: string;
-                        metodo: components["schemas"]["MetodoPagamento"];
-                        /** @description Token do cartão gerado no app pelo gateway. Obrigatório para cartão. */
-                        tokenCartao?: string;
-                        /** @description Meio informado pelo gateway (ex. visa, master, debvisa). Obrigatório para cartão. */
-                        bandeiraCartao?: string;
-                        /** @default 1 */
-                        parcelas?: number;
-                        /** @description Endereço do pagador para o boleto. Sem ele, vale o último informado. */
-                        endereco?: components["schemas"]["Endereco"];
-                    } & (unknown | unknown);
+                        pedidoId?: string;
+                        /** Format: uuid */
+                        pacoteId?: string;
+                        /**
+                         * Format: uuid
+                         * @description Mensalidade do plano da empresa.
+                         */
+                        assinaturaClienteId?: string;
+                        valor: number;
+                        /** @enum {string} */
+                        metodo: "DINHEIRO" | "PIX" | "CARTAO_CREDITO" | "CARTAO_DEBITO";
+                        justificativa?: string;
+                        /**
+                         * @description Tipo do arquivo do comprovante que vai ser enviado.
+                         * @enum {string}
+                         */
+                        comprovante?: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+                    } & (unknown | unknown | unknown | unknown);
                 };
             };
             responses: {
-                /** @description Pagamento PENDENTE com dados de cobrança, ou o resultado do cartão (RN39). */
+                /** @description Recebimento registrado. */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Pagamento"];
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uri
+                             * @description PUT do arquivo, vale 5 minutos.
+                             */
+                            urlEnvioComprovante?: string;
+                        };
                     };
                 };
                 403: components["responses"]["SemPermissao"];
                 404: components["responses"]["NaoEncontrado"];
                 409: components["responses"]["Conflito"];
                 422: components["responses"]["Validacao"];
-                /** @description Gateway indisponível (GATEWAY_INDISPONIVEL); nada foi cobrado e o tutor tenta de novo. */
-                503: {
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagamentos/{pagamentoId}/comprovante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pagamentoId: string;
+            };
+            cookie?: never;
+        };
+        /** Ver o comprovante de um recebimento no local */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pagamentoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Link de leitura do comprovante (vale 5 minutos). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uri */
+                            url: string;
+                        };
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/empresas/{empresaId}/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                empresaId: components["parameters"]["EmpresaId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Produtos da loja
+         * @description A própria empresa vê todos (inclusive inativos); o tutor vê os ativos de empresas verificadas.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    empresaId: components["parameters"]["EmpresaId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Produtos. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Produto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Cadastrar produto */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    empresaId: components["parameters"]["EmpresaId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProdutoEntrada"];
+                };
+            };
+            responses: {
+                /** @description Produto cadastrado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Produto"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Produtos para o app do tutor
+         * @description Das lojas em que o tutor é cliente, ou de uma loja escolhida, com busca e tipo. A loja de cada produto vem junto.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    empresaId?: string;
+                    busca?: string;
+                    categoria?: components["schemas"]["CategoriaProduto"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Produtos. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Produto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/produtos/{produtoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                produtoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Excluir produto
+         * @description Sai do catálogo e continua nos pedidos e atendimentos antigos. Pedido em aberto impede (409 PRODUTO_EM_PEDIDO).
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    produtoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Excluído. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Alterar produto */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    produtoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProdutoEntrada"];
+                };
+            };
+            responses: {
+                /** @description Produto alterado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Produto"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        trace?: never;
+    };
+    "/produtos/{produtoId}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                produtoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preparar o envio da foto do produto */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    produtoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ArquivoFoto"];
+                };
+            };
+            responses: {
+                /** @description URL para enviar a foto com PUT. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uri */
+                            urlEnvio: string;
+                        };
+                    };
+                };
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/produtos/{produtoId}/estoque": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                produtoId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Saldo e histórico do estoque do produto
+         * @description As últimas 200 movimentações, da mais nova à mais antiga, com o saldo depois de cada uma.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    produtoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Saldo, mínimo e movimentações. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EstoqueDoProduto"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        /**
+         * Entrada, saída ou contagem do estoque
+         * @description Entrada (compra do fornecedor), saída (perda, validade, uso; com motivo) ou contagem (acerta o saldo para o que há na prateleira). Entra no histórico com quem fez.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    produtoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MovimentoEstoqueEntrada"];
+                };
+            };
+            responses: {
+                /** @description Estoque atualizado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EstoqueDoProduto"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                /** @description Saída maior que o saldo (PRODUTO_SEM_ESTOQUE) ou o saldo mudou durante a contagem (ESTOQUE_MUDOU). */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -7154,6 +8976,509 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problema"];
                     };
                 };
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pedidos de produtos
+         * @description Tutor - os pedidos dele. Empresa - os da loja.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["StatusPedido"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pedidos, do mais novo para o mais antigo. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pedido"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Reservar produtos numa loja (tutor)
+         * @description Sem carrinho entre lojas. Retirar no local ou, se a loja faz entrega, receber pela própria loja (com o endereço). O estoque controlado fica reservado; a loja é avisada.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        empresaId: string;
+                        itens: components["schemas"]["ItemPedidoEntrada"][];
+                        /**
+                         * @default RETIRADA
+                         * @enum {string}
+                         */
+                        entrega?: "RETIRADA" | "ENTREGA_DA_LOJA";
+                        enderecoEntrega?: string;
+                        observacao?: string;
+                        /** Format: uuid */
+                        petId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Pedido reservado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pedido"];
+                    };
+                };
+                409: components["responses"]["Conflito"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pedidos/balcao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Venda no balcão (empresa)
+         * @description Lança os produtos para um cliente (ou sem cliente) e já entrega; o pagamento é registrado depois (no local ou pelo app).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        itens: components["schemas"]["ItemPedidoEntrada"][];
+                        /** Format: uuid */
+                        clienteId?: string;
+                        observacao?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Venda registrada. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pedido"];
+                    };
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pedidos/{pedidoId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedidoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Separar, entregar ou cancelar um pedido (empresa)
+         * @description O tutor é avisado quando fica pronto ou é cancelado; cancelar devolve o estoque.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pedidoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "SEPARADO" | "ENTREGUE" | "CANCELADO";
+                        motivo?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Pedido atualizado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pedido"];
+                    };
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pedidos/{pedidoId}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedidoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * O tutor desiste do pedido
+         * @description Só enquanto a loja não separou e sem pagamento.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pedidoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pedido cancelado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pedido"];
+                    };
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agendamentos/{agendamentoId}/entrada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agendamentoId: components["parameters"]["AgendamentoId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar a entrada da estadia (check-in) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agendamentoId: components["parameters"]["AgendamentoId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Entrada registrada; os responsáveis são avisados. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agendamentos/{agendamentoId}/saida": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agendamentoId: components["parameters"]["AgendamentoId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registrar a saída da estadia (check-out)
+         * @description Fecha a estadia como realizada e lança a conta (as diárias pelo preço contratado; zero quando saiu pelo pacote).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agendamentoId: components["parameters"]["AgendamentoId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Saída registrada. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agendamentos/{agendamentoId}/diario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agendamentoId: components["parameters"]["AgendamentoId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Diário da estadia
+         * @description A empresa e os responsáveis pelo pet veem.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agendamentoId: components["parameters"]["AgendamentoId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Registros, do mais novo para o mais antigo. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistroDiario"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Escrever no diário da estadia */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agendamentoId: components["parameters"]["AgendamentoId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        texto: string;
+                        foto?: components["schemas"]["ArquivoFoto"];
+                    };
+                };
+            };
+            responses: {
+                /** @description Registro criado; os responsáveis recebem o aviso. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uri */
+                            urlEnvioFoto?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pacotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pacotes de diárias
+         * @description Empresa - os pacotes dela (de um pet, com petId). Tutor - os dos pets dele.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    petId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pacotes. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pacote"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Vender um pacote de diárias para um pet (empresa) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        petId: string;
+                        /** Format: uuid */
+                        servicoId: string;
+                        diarias: number;
+                        valor: number;
+                        /** Format: date */
+                        validoAte?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Pacote criado (a pagar, pelo app ou no local). */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pacote"];
+                    };
+                };
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pacotes/{pacoteId}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pacoteId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancelar um pacote ainda não usado nem pago */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pacoteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pacote cancelado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pacote"];
+                    };
+                };
+                409: components["responses"]["Conflito"];
             };
         };
         delete?: never;
@@ -7236,6 +9561,289 @@ export interface paths {
                         "application/json": components["schemas"]["Assinatura"];
                     };
                 };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assinaturas/automatica": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assinar o PANTERA com renovação automática no cartão (UC-43, FA1)
+         * @description Abre a assinatura recorrente na conta Mercado Pago do Jaguara; o tutor autoriza na página do Mercado Pago e a cobrança passa a ser feita sozinha todo mês.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Página de autorização, ou ativa na hora no modo simulado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ativa: boolean;
+                            /** Format: uri */
+                            urlAutorizacao?: string;
+                        };
+                    };
+                };
+                409: components["responses"]["Conflito"];
+                /** @description Mercado Pago indisponível. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problema"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/empresas/{empresaId}/planos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                empresaId: components["parameters"]["EmpresaId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Planos mensais da empresa para os clientes (UC-64)
+         * @description A empresa vê todos, com quantos pets assinam; o tutor vê os ativos e se a cobrança automática no cartão está disponível.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    empresaId: components["parameters"]["EmpresaId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Planos. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanoCliente"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Criar plano mensal (UC-64) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    empresaId: components["parameters"]["EmpresaId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlanoClienteEntrada"];
+                };
+            };
+            responses: {
+                /** @description Plano criado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanoCliente"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planos/{planoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Alterar plano mensal (vale para os próximos meses) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlanoClienteEntrada"];
+                };
+            };
+            responses: {
+                /** @description Plano alterado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanoCliente"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planos-assinados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planos assinados (tutor - os dos pets dele; empresa - os dos clientes) */
+        get: {
+            parameters: {
+                query?: {
+                    petId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Assinaturas com o uso do mês. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssinaturaCliente"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Assinar um plano para o pet (UC-64)
+         * @description O tutor escolhe a cobrança automática no cartão (quando a empresa recebe pelo Mercado Pago) e autoriza na página do Mercado Pago (urlAutorizacao); sem ela, ou quando a empresa assina para o cliente, a mensalidade aparece em "A pagar" e é paga no app ou no local.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        planoId: string;
+                        /** Format: uuid */
+                        petId: string;
+                        automatica?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Assinatura criada. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssinaturaCliente"];
+                    };
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planos-assinados/{assinaturaId}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assinaturaId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancelar o plano (vale até o fim do mês pago) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    assinaturaId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Plano cancelado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssinaturaCliente"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
             };
         };
         delete?: never;
@@ -7369,6 +9977,68 @@ export interface paths {
                 };
                 404: components["responses"]["NaoEncontrado"];
                 /** @description Pagamento não confirmado, fora do prazo ou com outro pedido (RN39_REEMBOLSO_INDISPONIVEL, CT-45-02). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problema"];
+                    };
+                };
+                422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagamentos/{pagamentoId}/reembolsos/resposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pagamentoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Responder ao pedido de reembolso (empresa)
+         * @description Aprovar devolve o valor (pelo Mercado Pago, na conta da empresa, quando foi pago pelo app; no local, a equipe devolve e fica registrado) e o pagamento passa a CANCELADO. Negar exige a resposta. O tutor é avisado no app e por e-mail. Precisa de pagamento:registrar.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pagamentoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        aprovar: boolean;
+                        resposta?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Pedido respondido. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagamentoDetalhado"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+                /** @description Sem pedido em análise (REEMBOLSO_SEM_PEDIDO), já respondido ou o Mercado Pago não confirmou a devolução (ESTORNO_INDISPONIVEL). */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -7858,8 +10528,10 @@ export interface paths {
          * Solicitar exportação, correção ou exclusão de dados (UC-46)
          * @description Exportação fica pronta na hora (GET /privacidade/exportacao). Exclusão do tutor é
          *     imediata: anonimiza a conta, passa os pets divididos a outro responsável, anonimiza os
-         *     demais e encerra as sessões. Exclusão de conta de empresa e correção ficam ABERTAS para
-         *     o suporte, com resposta em até 15 dias.
+         *     demais e encerra as sessões. Exclusão da conta da empresa fica marcada para daqui a 30
+         *     dias (executarEm), com e-mail de aviso, e pode ser desfeita até lá (DELETE
+         *     /privacidade/exclusao); vencido o prazo, uma rotina diária encerra a conta. Correção fica
+         *     ABERTA para o suporte, com resposta em até 15 dias.
          */
         post: {
             parameters: {
@@ -7878,6 +10550,8 @@ export interface paths {
                          * @description Obrigatória para exclusão.
                          */
                         senha?: string;
+                        /** @description Exclusão da conta da empresa, o nome da empresa digitado (sem diferenciar maiúsculas e acentos). */
+                        confirmacao?: string;
                     };
                 };
             };
@@ -7894,10 +10568,15 @@ export interface paths {
                             tipo?: string;
                             /** @enum {string} */
                             status?: "ABERTA" | "CONCLUIDA";
+                            /**
+                             * Format: date-time
+                             * @description Exclusão da conta da empresa: quando acontece.
+                             */
+                            executarEm?: string;
                         };
                     };
                 };
-                /** @description Senha ausente ou incorreta na exclusão. */
+                /** @description Senha ausente ou incorreta, ou nome da empresa que não confere, na exclusão. */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7909,6 +10588,68 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privacidade/exclusao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exclusão da conta da empresa marcada (UC-46, FA2) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exclusão marcada e ainda não feita. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExclusaoAgendada"];
+                    };
+                };
+                /** @description Nenhuma exclusão marcada. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Desistir da exclusão da conta da empresa (UC-46, FA2) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exclusão desfeita; a conta continua como estava. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -8061,6 +10802,185 @@ export interface paths {
                     };
                 };
                 422: components["responses"]["Validacao"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/financeiro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Receita do Jaguara (UC-65)
+         * @description PANTERA, planos Enterprise e a taxa sobre os pagamentos dos tutores às empresas, no mês; e se o Mercado Pago está em modo simulado.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    mes?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Resumo do mês e as assinaturas. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinanceiroPlataforma"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pagamentos/configuracao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conta Mercado Pago do Jaguara (UC-65) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Configuração atual, sem mostrar as credenciais. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConfiguracaoPagamento"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+            };
+        };
+        /**
+         * Configurar ou trocar a conta Mercado Pago do Jaguara
+         * @description O Access Token é conferido no Mercado Pago antes de valer; campo em branco mantém o que está salvo. Trocando de conta, as renovações automáticas da conta antiga (PANTERA e planos Enterprise) são canceladas lá e continuam valendo até o fim do período pago.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Código do aplicativo autenticador (ou um código de recuperação), pedido na hora para mexer em para onde vai o dinheiro. Sem a verificação em duas etapas ativa, 403 DOIS_FATORES_NECESSARIO; sem o código ou com código errado, 403 CODIGO_2FA_NECESSARIO ou CODIGO_2FA_INVALIDO. */
+                    "x-codigo-2fa": components["parameters"]["CodigoDoisFatores"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        accessToken?: string;
+                        webhookSegredo?: string;
+                        clientId?: string;
+                        clientSecret?: string;
+                        taxaPlataforma: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Configuração salva. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConfiguracaoPagamento"];
+                    };
+                };
+                422: components["responses"]["Validacao"];
+            };
+        };
+        post?: never;
+        /** Remover a conta salva (volta para a do servidor ou para o modo simulado) */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Código do aplicativo autenticador (ou um código de recuperação), pedido na hora para mexer em para onde vai o dinheiro. Sem a verificação em duas etapas ativa, 403 DOIS_FATORES_NECESSARIO; sem o código ou com código errado, 403 CODIGO_2FA_NECESSARIO ou CODIGO_2FA_INVALIDO. */
+                    "x-codigo-2fa": components["parameters"]["CodigoDoisFatores"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Configuração depois da remoção. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConfiguracaoPagamento"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pagamentos/configuracao/teste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Testar a conta Mercado Pago do Jaguara */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Resultado do teste. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            contaNome?: string;
+                            mensagem: string;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -9196,8 +12116,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Criar uma clínica de demonstração e entrar nela
-         * @description Cria, para quem visita, uma clínica temporária com dados fictícios (agenda, clientes, atendimentos, vacinas e cobranças) e devolve a sessão da conta da clínica. A clínica não aparece na busca dos tutores, não envia e-mails e expira sozinha. Só existe nos ambientes com a demonstração habilitada; nos outros responde 404.
+         * Criar uma empresa de demonstração e entrar nela
+         * @description Cria, para quem visita, uma empresa temporária do tipo escolhido (clínica, pet shop, hotel, creche ou casa de cuidado) com dados fictícios (agenda, estadias, clientes, atendimentos, produtos, pedidos, vacinas e contas) e devolve a sessão da conta dela. A empresa não aparece na busca dos tutores, não envia e-mails e expira sozinha. Só existe nos ambientes com a demonstração habilitada; nos outros responde 404.
          */
         post: {
             parameters: {
@@ -9206,7 +12126,22 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default CLINICA_VETERINARIA
+                         * @enum {string}
+                         */
+                        tipo?: "CLINICA_VETERINARIA" | "PET_SHOP" | "HOTEL_PET" | "CRECHE" | "CASA_DE_CUIDADO";
+                        /**
+                         * @description Demonstração do tutor: além da empresa do tipo escolhido, a tutora também é cliente de uma empresa de cada um dos outros tipos, com os mesmos pets. Os pets dela só se hospedam no hotel, e cada empresa expira junto com a primeira.
+                         * @default false
+                         */
+                        paraTutor?: boolean;
+                    };
+                };
+            };
             responses: {
                 /** @description Demonstração criada. */
                 201: {
@@ -9340,8 +12275,12 @@ export interface components {
                 atendimentoStatus: "EM_ANDAMENTO" | "FINALIZADO" | null;
                 /** @description O tutor confirmou a presença pelo lembrete. */
                 confirmado: boolean;
-                /** @description null quando ainda não há cobrança. */
-                pago: boolean | null;
+                /**
+                 * Format: date-time
+                 * @description Remarcado pela empresa e esperando o tutor aceitar: o horário anterior.
+                 */
+                remarcadoDe?: string | null;
+                situacaoPagamento: components["schemas"]["SituacaoConta"] | null;
             }[];
             solicitacoes: {
                 total: number;
@@ -9361,8 +12300,12 @@ export interface components {
                 /** @description Soma em reais, com duas casas. */
                 valor: string;
                 itens: {
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description Id do agendamento, do pedido ou do pacote.
+                     */
                     id: string;
+                    tipo?: components["schemas"]["TipoConta"];
                     tutorNome: string;
                     petNome: string | null;
                     descricao: string;
@@ -9411,9 +12354,33 @@ export interface components {
             empresaNome: string;
             /** @description O tutor liberou à empresa a edição clínica (vacinas, exames e receitas) deste pet. */
             podeRegistrarSaude: boolean;
+            /** @description Salas e equipamentos que o serviço ocupa ao mesmo tempo. */
+            recursosExtras?: string[];
+            /** @description Plano mensal que cobriu o serviço. */
+            plano?: string | null;
+            /** @description Os serviços da mesma visita, em ordem (vazio quando é um serviço só). */
+            visita?: {
+                /** Format: uuid */
+                id?: string;
+                servico?: string;
+                /** Format: date-time */
+                dataHoraInicio?: string;
+                /** Format: date-time */
+                dataHoraFim?: string;
+                status?: string;
+                profissional?: string | null;
+            }[];
         };
         /** @enum {string} */
         FormaPagamento: "PIX" | "CARTAO_CREDITO" | "CARTAO_DEBITO" | "DINHEIRO" | "BOLETO";
+        ExclusaoAgendada: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            solicitadaEm: string;
+            /** Format: date-time */
+            executarEm: string;
+        };
         PerfilPublicoEntrada: {
             /** @description Endereço curto da página pública (/e/{slug}). */
             slug?: string;
@@ -9424,6 +12391,12 @@ export interface components {
             horarioFuncionamento?: string | null;
             formasPagamento?: components["schemas"]["FormaPagamento"][];
             politicaCancelamento?: string | null;
+            /** @description Produtos: a própria loja entrega (nunca o Jaguara). */
+            fazEntrega?: boolean;
+            /** @description Bairros, taxa e prazo da entrega da loja. */
+            regrasEntrega?: string | null;
+            /** @description A empresa pede o pagamento pelo app antes do horário. */
+            pagamentoAntecipado?: boolean;
         };
         PerfilPublico: {
             /**
@@ -9450,6 +12423,9 @@ export interface components {
             horarioFuncionamento: string | null;
             formasPagamento: string[];
             politicaCancelamento: string | null;
+            fazEntrega?: boolean;
+            regrasEntrega?: string | null;
+            pagamentoAntecipado?: boolean;
             enderecoLogradouro: string;
             enderecoNumero: string;
             enderecoBairro: string;
@@ -9469,6 +12445,18 @@ export interface components {
                 /** @description Em reais, com duas casas. */
                 preco: string;
                 duracaoMinutos: number;
+                cobranca?: components["schemas"]["CobrancaServico"];
+            }[];
+            /** @description Vitrine de produtos (sem compra pela página; a reserva é pelo app). */
+            produtos?: {
+                /** Format: uuid */
+                id: string;
+                nome: string;
+                categoria: components["schemas"]["CategoriaProduto"];
+                /** @description Em reais, com duas casas. */
+                preco: string;
+                disponivel: boolean;
+                fotoUrl: string | null;
             }[];
         };
         AvaliacaoEntrada: {
@@ -9623,6 +12611,8 @@ export interface components {
             /** @description Primeiro nome. */
             nome: string;
             souEu: boolean;
+            /** @description Foto de perfil (URL de leitura), quando há. */
+            fotoUrl?: string | null;
         };
         AvisoPetPerdido: {
             perdido: boolean;
@@ -9639,7 +12629,7 @@ export interface components {
             url?: string;
         };
         /** @enum {string} */
-        TipoRotina: "PASSEIO" | "BANHO" | "ANTIPULGAS" | "VERMIFUGO" | "ESCOVACAO" | "AREIA" | "ALIMENTACAO" | "OUTRO";
+        TipoRotina: "PASSEIO" | "BANHO" | "ANTIPULGAS" | "VERMIFUGO" | "ESCOVACAO" | "AREIA" | "ALIMENTACAO" | "PESAGEM" | "OUTRO";
         /** @enum {string} */
         FrequenciaRotina: "DIARIA" | "SEMANAL" | "MENSAL" | "INTERVALO_DIAS";
         RotinaEntrada: {
@@ -9692,6 +12682,15 @@ export interface components {
             feitoPor: string | null;
             /** Format: date-time */
             feitoEm: string | null;
+            /** @description Identifica a tarefa no dia, para escolher quem faz. */
+            chave: string;
+            /**
+             * @description PESAR: a rotina de pesagem abre o registro de peso, que a marca como feita.
+             * @enum {string}
+             */
+            acao?: "PESAR";
+            /** @description Quem da família faz esta tarefa; null quando é de quem cuida do dia. */
+            responsavel: components["schemas"]["CuidadorHoje"] | null;
         };
         HojeTutor: {
             /** Format: date */
@@ -9707,8 +12706,15 @@ export interface components {
                     /** Format: uuid */
                     tutorId: string;
                     nome: string;
+                    /** @description Foto de perfil (URL de leitura), quando há. */
+                    fotoUrl?: string | null;
                 }[];
                 cuidadorHoje?: components["schemas"]["CuidadorHoje"] | null;
+                /**
+                 * Format: date
+                 * @description Só quando a pessoa cuida deste pet como pet sitter: o último dia.
+                 */
+                cuidandoAte?: string;
             }[];
             agendamentos: {
                 /** Format: uuid */
@@ -9721,6 +12727,13 @@ export interface components {
                 /** Format: date-time */
                 inicio: string;
                 confirmado: boolean;
+                estadia?: boolean;
+                situacaoPagamento?: components["schemas"]["SituacaoConta"];
+                /**
+                 * Format: date-time
+                 * @description A empresa remarcou e espera o aceite: o horário anterior.
+                 */
+                remarcadoDe?: string | null;
             }[];
             vacinas: {
                 /** Format: uuid */
@@ -9810,7 +12823,7 @@ export interface components {
             perfil?: string;
         };
         /** @enum {string} */
-        StatusPet: "ATIVO" | "ARQUIVADO" | "FALECIDO";
+        StatusPet: "ATIVO" | "ARQUIVADO";
         /** @enum {string} */
         TipoResponsavel: "PRINCIPAL" | "ADICIONAL";
         /** @enum {string} */
@@ -9966,6 +12979,11 @@ export interface components {
             telefone?: string;
             cargo?: string;
             empresaNome?: string;
+            /**
+             * Format: uri
+             * @description Foto de perfil (URL de leitura válida por 6 horas), quando há.
+             */
+            fotoUrl?: string;
         };
         MinhaContaEntrada: {
             nome?: string;
@@ -9985,9 +13003,15 @@ export interface components {
             /** @description Nome do cliente na empresa ou, sem cadastro, do tutor responsável no app. */
             tutorNome?: string;
             motivos: ("COMPARTILHAMENTO" | "AGENDAMENTO" | "CLIENTE")[];
-            secoes: ("vacinas" | "exames" | "medicamentos" | "alergias")[];
+            secoes: ("vacinas" | "exames" | "medicamentos" | "alergias" | "peso" | "alimentacao" | "rotinas" | "sintomas" | "cio")[];
         };
         PerfilPetEmpresa: components["schemas"]["PetVinculado"] & {
+            /** @description A turma da creche em que a empresa pôs o pet. */
+            turma?: {
+                /** Format: uuid */
+                id: string;
+                nome: string;
+            };
             vacinas?: {
                 nomeVacina?: string;
                 /** Format: date */
@@ -10023,6 +13047,69 @@ export interface components {
                 descricao?: string;
                 gravidade?: string;
             }[];
+            /** @description Curva de peso, do mais antigo ao mais recente (escopo PESO). */
+            pesos?: {
+                /** Format: date */
+                data: string;
+                pesoKg: number;
+                /** @enum {string} */
+                origem: "FAMILIA" | "EMPRESA";
+                /** @description Nome da clínica, quando ela pesou. */
+                quem?: string;
+            }[];
+            /** @description Plano alimentar ativo e as refeições dos últimos 7 dias (escopo ALIMENTACAO). */
+            alimentacao?: {
+                plano?: {
+                    alimento: string;
+                    metaDiariaGramas: number;
+                    limiteDiarioGramas?: number;
+                    refeicoesPorDia: number;
+                };
+                refeicoes: {
+                    /** Format: date-time */
+                    dataHora: string;
+                    alimento: string;
+                    quantidadeGramas: number;
+                }[];
+            };
+            /** @description Rotinas ativas do pet (escopo ROTINAS). */
+            rotinas?: {
+                titulo: string;
+                tipo: string;
+                /** @description Ex.: "Todo dia · 08:00 e 18:00". */
+                regra: string;
+            }[];
+            /** @description Resumo dos passeios dos últimos 7 dias, sem o trajeto (escopo ROTINAS). */
+            passeiosDaSemana?: components["schemas"]["SemanaDePasseios"];
+            /** @description Só com historico=completo: cada passeio do último ano, sem o trajeto (escopo ROTINAS). */
+            passeios?: {
+                /** Format: date-time */
+                inicio: string;
+                duracaoSegundos: number;
+                distanciaMetros: number;
+            }[];
+            /** @description Últimos ciclos do cio e a média (escopo CIO). */
+            cio?: {
+                ciclos: {
+                    /** Format: date */
+                    inicio: string;
+                    /** Format: date */
+                    fim?: string;
+                }[];
+                resumo: components["schemas"]["ResumoDoCio"];
+            };
+            /** @description Sintomas anotados pela família nos últimos 90 dias (escopo SINTOMAS). */
+            sintomas?: {
+                /** Format: date-time */
+                dataHora: string;
+                /** @description Ex.: "Vômito (forte)". */
+                titulo: string;
+                /** @enum {string} */
+                intensidade: "LEVE" | "MODERADA" | "FORTE";
+                descricao?: string;
+                /** Format: uri */
+                fotoUrl?: string;
+            }[];
         };
         Pet: components["schemas"]["PetEntrada"] & {
             /** Format: uuid */
@@ -10037,6 +13124,31 @@ export interface components {
              * @description Leitura assinada da foto, válida por 6 horas.
              */
             fotoUrl?: string;
+            /** @description Só para o pet sitter no período; o app mostra só o que ele pode ver e fazer. */
+            cuidado?: {
+                /** Format: date */
+                fim: string;
+                escopos: ("ALIMENTACAO" | "PESO" | "SAUDE" | "DOCUMENTOS")[];
+            };
+        };
+        Cuidado: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            petId: string;
+            petNome: string;
+            /** @description Primeiro nome do pet sitter. */
+            sitterNome: string;
+            convidadoPorNome: string;
+            /** Format: date */
+            inicio: string;
+            /** Format: date */
+            fim: string;
+            escopos: ("ALIMENTACAO" | "PESO" | "SAUDE" | "DOCUMENTOS")[];
+            /** @enum {string} */
+            status: "PENDENTE" | "ACEITO" | "RECUSADO" | "ENCERRADO";
+            /** @description Aceito e dentro do período. */
+            emAndamento: boolean;
         };
         PaginaPets: {
             itens?: components["schemas"]["Pet"][];
@@ -10048,7 +13160,10 @@ export interface components {
             destinatarioEmail?: string;
             /** Format: uuid */
             empresaId?: string;
-            escopos: ("PERFIL_BASICO" | "VACINAS" | "EXAMES" | "MEDICAMENTOS" | "ALERGIAS" | "DOCUMENTOS" | "LINHA_DO_TEMPO" | "EDICAO_CLINICA")[];
+            /** @description SINTOMAS, CIO e EDICAO_CLINICA só valem para empresas. PESO, ALIMENTACAO e ROTINAS valem também por e-mail, na ficha para quem cuida. */
+            escopos: ("PERFIL_BASICO" | "VACINAS" | "EXAMES" | "MEDICAMENTOS" | "ALERGIAS" | "DOCUMENTOS" | "LINHA_DO_TEMPO" | "PESO" | "ALIMENTACAO" | "ROTINAS" | "SINTOMAS" | "CIO" | "EDICAO_CLINICA")[];
+            /** @description Recado para quem cuida (contato de emergência, manias, horários); só no link por e-mail. */
+            recado?: string;
             /** Format: date-time */
             dataExpiracao?: string;
         };
@@ -10137,6 +13252,192 @@ export interface components {
             /** Format: date */
             dataInicio?: string;
         };
+        ResumoConsulta: {
+            /** Format: date-time */
+            geradoEm: string;
+            pet: {
+                nome: string;
+                especie: string;
+                raca: string;
+                /** @enum {string} */
+                sexo: "MACHO" | "FEMEA";
+                castrado: boolean;
+                idade?: number;
+            };
+            peso?: {
+                atualKg: number;
+                /** Format: date */
+                data: string;
+                naClinica: boolean;
+                /** @description Peso de cerca de um mês antes. */
+                antesKg?: number;
+                /** Format: date */
+                antesData?: string;
+            };
+            alergias: {
+                descricao: string;
+                gravidade: string;
+            }[];
+            remedios: {
+                medicamento: string;
+                dosagem: string;
+                intervaloHoras: number;
+                /** Format: date */
+                ate?: string;
+            }[];
+            vacinas: {
+                nome: string;
+                /** Format: date */
+                ultima: string;
+                /** Format: date */
+                proxima?: string;
+                atrasada?: boolean;
+            }[];
+            exames: {
+                tipo: string;
+                /** Format: date */
+                data: string;
+                resultado?: string;
+            }[];
+            sintomas: {
+                titulo: string;
+                /** Format: date-time */
+                dataHora: string;
+                descricao?: string;
+            }[];
+            alimentacao?: {
+                alimento?: string;
+                metaDiariaGramas?: number;
+                /** @description Média dos últimos 7 dias. */
+                mediaDiariaGramas?: number;
+            };
+            cio?: {
+                emAndamento: boolean;
+                /** Format: date */
+                ultimoInicio: string;
+                mediaIntervaloDias?: number;
+            };
+        };
+        CicloDoCio: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            inicio: string;
+            /**
+             * Format: date
+             * @description Ausente enquanto o cio está em andamento.
+             */
+            fim?: string;
+            /** @description Dias do ciclo (até hoje, se em andamento). */
+            dias: number;
+            observacao?: string;
+            quem?: string;
+        };
+        ResumoDoCio: {
+            emAndamento: boolean;
+            mediaDuracaoDias?: number;
+            /** @description Com 2 ciclos ou mais. */
+            mediaIntervaloDias?: number;
+            /**
+             * Format: date
+             * @description Só a conta da média; não é previsão médica.
+             */
+            proximoPelaMedia?: string;
+        };
+        /** @enum {string} */
+        TipoSintoma: "VOMITO" | "DIARREIA" | "COCEIRA" | "FALTA_DE_APETITE" | "TOSSE" | "ESPIRRO" | "APATIA" | "MANCANDO" | "OUTRO";
+        Sintoma: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            dataHora: string;
+            tipo: components["schemas"]["TipoSintoma"];
+            /** @enum {string} */
+            intensidade: "LEVE" | "MODERADA" | "FORTE";
+            descricao?: string;
+            /**
+             * Format: uri
+             * @description Foto (URL de leitura por 6 horas), quando há.
+             */
+            fotoUrl?: string;
+            /** @description Primeiro nome de quem anotou. */
+            quem?: string;
+        };
+        Racao: {
+            lojas: {
+                /** Format: uuid */
+                empresaId: string;
+                nome: string;
+            }[];
+            /** Format: uuid */
+            lojaSugerida?: string;
+            /** @description O consumo usado na conta. */
+            consumoDiarioGramas?: number;
+            /** @enum {string} */
+            origemDoConsumo?: "INFORMADO" | "PLANO" | "REFEICOES";
+            estoque?: {
+                pacoteGramas: number;
+                /** Format: date */
+                abertoEm: string;
+                consumoInformadoGramas?: number;
+                /**
+                 * Format: uuid
+                 * @description Loja padrão; ausente é só o aviso.
+                 */
+                empresaId?: string;
+                lojaNome?: string;
+                /** Format: date */
+                acabaEm?: string;
+                diasRestantes?: number;
+            };
+        };
+        /** @description Xixi ou cocô marcado no passeio. Sem GPS na hora (no computador, por exemplo), vai sem lat e lng e só conta. */
+        MarcaDePasseio: {
+            /** @enum {string} */
+            tipo: "XIXI" | "COCO";
+            lat?: number;
+            lng?: number;
+            /** Format: date-time */
+            em: string;
+        };
+        Passeio: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fim: string;
+            duracaoSegundos: number;
+            distanciaMetros: number;
+            trajeto: number[][];
+            marcas: components["schemas"]["MarcaDePasseio"][];
+            observacao?: string;
+            /** @description Primeiro nome de quem passeou. */
+            quem?: string;
+        };
+        SemanaDePasseios: {
+            passeios: number;
+            metros: number;
+            segundos: number;
+        };
+        RegistroPeso: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date
+             * @description Dia da pesagem.
+             */
+            data: string;
+            pesoKg: number;
+            observacao?: string;
+            /** @description Primeiro nome de quem pesou na família, ou o nome da clínica. */
+            quem?: string;
+            /**
+             * @description EMPRESA quando a clínica pesou no atendimento; muda a cor do ponto na curva.
+             * @enum {string}
+             */
+            origem: "FAMILIA" | "EMPRESA";
+        };
         Refeicao: {
             /** Format: uuid */
             id?: string;
@@ -10187,7 +13488,7 @@ export interface components {
             /** Format: date-time */
             data?: string;
             /** @enum {string} */
-            tipo?: "VACINACAO" | "EXAME" | "TRATAMENTO" | "EVENTO" | "ATENDIMENTO" | "FOTO";
+            tipo?: "VACINACAO" | "EXAME" | "TRATAMENTO" | "EVENTO" | "ATENDIMENTO" | "FOTO" | "SINTOMA";
             titulo?: string;
             /** Format: uuid */
             referenciaId?: string;
@@ -10196,6 +13497,17 @@ export interface components {
              * @description Foto do álbum (tipo FOTO, só para a família).
              */
             imagemUrl?: string;
+            /** @description Atendimento: total cobrado (para a família e a empresa que atendeu). */
+            valor?: number;
+            /** @description Atendimento: quanto já foi pago. */
+            pago?: number;
+            /**
+             * Format: uuid
+             * @description Atendimento: o agendamento, para abrir o atendimento ou pagar.
+             */
+            agendamentoId?: string;
+            /** @description Atendimento: os procedimentos realizados. */
+            detalhe?: string;
         };
         EventoEntrada: {
             titulo: string;
@@ -10215,6 +13527,22 @@ export interface components {
             origem?: "MANUAL" | "AGENDAMENTO" | "CALENDARIO_EXTERNO";
             /** @description Só em agendamentos com empresa; o responsável já confirmou a presença. */
             confirmado?: boolean;
+            /**
+             * Format: date-time
+             * @description Agendamento que a empresa remarcou e espera o aceite do tutor: o horário anterior. O app mostra Aceitar e Não posso.
+             */
+            remarcadoDe?: string;
+            /** @description Hospedagem ou creche, com diário. */
+            estadia?: boolean;
+            /** Format: date-time */
+            entradaEm?: string;
+            /** Format: date-time */
+            saidaEm?: string;
+            situacaoPagamento?: components["schemas"]["SituacaoConta"];
+            /** @description O que falta pagar pelo app (antes, no dia ou depois). */
+            saldo?: number;
+            /** @description A empresa pede o pagamento antes do horário. */
+            pagamentoAntecipado?: boolean;
         };
         DespesaEntrada: {
             descricao: string;
@@ -10235,10 +13563,23 @@ export interface components {
             /** @enum {string} */
             categoria: "CONSULTA" | "EXAME" | "CIRURGIA" | "VACINACAO" | "BANHO_TOSA" | "HOSPEDAGEM" | "PET_SITTER" | "CRECHE" | "OUTRO";
             preco: number;
+            /** @description Na cobrança por diária, o período de cada diária da creche (na hospedagem, a diária é a noite). */
             duracaoMinutos: number;
+            cobranca?: components["schemas"]["CobrancaServico"];
             /** @default true */
             ativo: boolean;
+            /** @description Salas e equipamentos ocupados ao mesmo tempo, além da sala escolhida (ex. aparelho de anestesia). */
+            recursosExigidos?: string[];
+            /** @description Diária: entrada a partir de (check-in). Com a saída, o tutor escolhe só o dia; sem as duas, escolhe a hora de chegada. */
+            horaEntrada?: string | null;
+            /** @description Diária: saída até (check-out). Depois da entrada, no mesmo dia (creche); antes, no dia seguinte (hotel). Na creche, a turma do pet manda no horário. */
+            horaSaida?: string | null;
         };
+        /**
+         * @description Por atendimento (consulta, banho) ou por diária (hospedagem e creche, que viram estadia). Sem ela, hospedagem e creche são por diária.
+         * @enum {string}
+         */
+        CobrancaServico: "POR_ATENDIMENTO" | "POR_DIARIA";
         Servico: components["schemas"]["ServicoEntrada"] & {
             /** Format: uuid */
             id?: string;
@@ -10269,12 +13610,18 @@ export interface components {
             horarioFuncionamento?: string;
             formasPagamento?: string[];
             politicaCancelamento?: string;
+            /** @description A própria loja entrega os produtos (nunca o Jaguara). */
+            fazEntrega?: boolean;
+            /** @description Bairros, taxa e prazo da entrega da loja. */
+            regrasEntrega?: string;
+            /** @description A empresa pede o pagamento pelo app antes do horário. */
+            pagamentoAntecipado?: boolean;
             /** @description Distância em linha reta até o tutor, na busca por perto. */
             distanciaKm?: number;
             /** @description Média das avaliações, com uma casa. */
             notaMedia?: number;
             totalAvaliacoes?: number;
-            /** @description Menor preço entre os serviços ativos, em reais. */
+            /** @description Menor preço entre os serviços ativos pagos, em reais (serviço gratuito não conta). */
             precoAPartirDe?: number;
         };
         PaginaEmpresas: {
@@ -10334,8 +13681,16 @@ export interface components {
         };
         RecursoEntrada: {
             nome: string;
-            /** @enum {string} */
-            tipo: "SALA" | "EQUIPAMENTO" | "BAIA" | "VEICULO" | "OUTRO";
+            /**
+             * @description TURMA é a turma da creche: tem vagas, horário por dia da semana (horários de atuação) e os pets dela.
+             * @enum {string}
+             */
+            tipo: "SALA" | "EQUIPAMENTO" | "BAIA" | "VEICULO" | "OUTRO" | "TURMA";
+            /**
+             * @description Quantos pets cabem ao mesmo tempo numa estadia. Baias, turmas e espaços com mais de uma vaga recebem estadias.
+             * @default 1
+             */
+            capacidade: number;
             /** @default true */
             ativo: boolean;
         };
@@ -10379,6 +13734,18 @@ export interface components {
             tutor?: string;
             /** @description Observações do tutor ao pedir (na listagem). */
             observacoes?: string;
+            /** @description Estadia - as diárias pedidas. */
+            diarias?: number;
+            /** @description Serviços pedidos junto: no atendimento, em seguida, na mesma visita; na estadia, durante ela, no horário que a empresa escolhe ao aceitar. */
+            adicionais?: {
+                /** Format: uuid */
+                servicoId?: string;
+                nome?: string;
+                duracaoMinutos?: number;
+                preco?: number;
+            }[];
+            /** @description Preço do serviço (todas as diárias na estadia) mais os adicionais, pela tabela de hoje; pacote e plano podem baixar. */
+            valorEstimado?: number;
         };
         HistoricoSolicitacao: {
             /** Format: date-time */
@@ -10393,6 +13760,14 @@ export interface components {
             /** Format: uuid */
             id: string;
             status: components["schemas"]["StatusSolicitacao"];
+            /** @description Estadia: as diárias pedidas (os adicionais são durante ela). */
+            diarias?: number;
+            /** @description Serviços pedidos para depois do principal, na mesma visita (na estadia, durante ela). */
+            adicionais: {
+                nome: string;
+                duracaoMinutos: number;
+                preco: number;
+            }[];
             /** Format: date-time */
             dataHoraDesejada: string;
             observacoes?: string;
@@ -10438,8 +13813,26 @@ export interface components {
             dataHoraInicio: string;
             /** Format: uuid */
             profissionalId?: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Na estadia, a sala, baia ou turma; sem ela, a turma do pet (creche) ou a primeira com vaga.
+             */
             recursoId?: string;
+            /** @description Profissionais a mais no mesmo intervalo (cirurgia com anestesista, tosa a quatro mãos). */
+            profissionaisExtras?: string[];
+            /** @description Recursos a mais no mesmo intervalo, além dos que o serviço já exige. */
+            recursosExtras?: string[];
+            /** @description Serviço por diária - quantas diárias. Um pacote do pet com diárias sobrando paga a estadia (preço zero). */
+            diarias?: number;
+            /** @description Serviços feitos em seguida, na mesma visita, cada um com quem faz. */
+            adicionais?: {
+                /** Format: uuid */
+                servicoId: string;
+                /** Format: uuid */
+                profissionalId?: string;
+                /** Format: uuid */
+                recursoId?: string;
+            }[];
         };
         Agendamento: components["schemas"]["AgendamentoEntrada"] & {
             /** Format: uuid */
@@ -10455,21 +13848,57 @@ export interface components {
              * @description Quando um responsável confirmou a presença pelo lembrete.
              */
             confirmadoEm?: string;
+            /**
+             * Format: date-time
+             * @description Remarcado pela empresa e esperando o tutor aceitar no app (só quando o pet tem tutor com conta): o horário anterior. Some quando o tutor responde.
+             */
+            remarcadoDe?: string;
+            /** @description Hospedagem ou creche: ocupa uma vaga e tem entrada e saída de fato. */
+            estadia?: boolean;
+            /**
+             * Format: date-time
+             * @description Entrada (check-in) registrada pela empresa.
+             */
+            entradaEm?: string;
+            /**
+             * Format: date-time
+             * @description Saída (check-out) registrada pela empresa.
+             */
+            saidaEm?: string;
+            /**
+             * Format: uuid
+             * @description A estadia saiu por este pacote de diárias.
+             */
+            pacoteId?: string;
+            /**
+             * Format: uuid
+             * @description Marcado junto com outros serviços, na mesma ida do pet.
+             */
+            visitaId?: string;
+            /**
+             * Format: uuid
+             * @description Coberto pelo plano mensal do cliente (preço zero).
+             */
+            assinaturaClienteId?: string;
         };
         AtendimentoEntrada: {
             procedimentosRealizados: string;
             observacoesClinicas?: string;
-            itens: {
+            itens: ({
                 /** Format: uuid */
-                servicoId: string;
+                servicoId?: string;
+                /** Format: uuid */
+                produtoId?: string;
                 quantidade: number;
                 observacao?: string;
-            }[];
+            } & (unknown | unknown))[];
             /**
              * Format: date-time
              * @description Quando o pet foi atendido de fato (não futuro, não antes do dia agendado). Sem ele, vale o horário agendado ou agora, se o pet chegou antes.
              */
             atendidoEm?: string;
+            /** @description Peso do pet pesado no atendimento (opcional). Entra na curva de peso do tutor, com a marca da clínica, e troca o peso do mesmo dia. */
+            pesoKg?: number;
         };
         Atendimento: {
             /** Format: uuid */
@@ -10488,8 +13917,13 @@ export interface components {
             itens?: {
                 /** Format: uuid */
                 servicoId?: string;
+                /**
+                 * Format: uuid
+                 * @description Produto vendido no atendimento.
+                 */
+                produtoId?: string;
                 quantidade?: number;
-                /** @description Preço contratado para o serviço agendado (RN27); preço atual para extras. */
+                /** @description Preço contratado para o serviço agendado (RN27); preço atual para extras e produtos. */
                 valorUnitario?: number;
                 observacao?: string;
             }[];
@@ -10525,6 +13959,8 @@ export interface components {
             dataAbertura: string;
             /** Format: date-time */
             dataFechamento?: string;
+            /** @description Última mensagem do suporte (pergunta ou solução), na lista de quem abriu. */
+            respostaSuporte?: string;
         };
         ChamadoResumo: components["schemas"]["Chamado"] & {
             solicitante: {
@@ -10570,8 +14006,11 @@ export interface components {
             descricao?: string;
             permissoes: string[];
         };
-        /** @enum {string} */
-        MetodoPagamento: "CARTAO_CREDITO" | "CARTAO_DEBITO" | "PIX" | "BOLETO";
+        /**
+         * @description MERCADO_PAGO enquanto o tutor não pagou na página; na confirmação vira o meio real. DINHEIRO só no recebimento no local.
+         * @enum {string}
+         */
+        MetodoPagamento: "CARTAO_CREDITO" | "CARTAO_DEBITO" | "PIX" | "BOLETO" | "DINHEIRO" | "MERCADO_PAGO";
         /** @enum {string} */
         StatusPagamento: "PENDENTE" | "ACEITO" | "CANCELADO" | "RECUSADO";
         Pagamento: {
@@ -10585,25 +14024,11 @@ export interface components {
             status?: components["schemas"]["StatusPagamento"];
             /** Format: date-time */
             dataConfirmacao?: string;
-            /** Format: uuid */
-            agendamentoId?: string;
-            /** @description PIX copia e cola, só na resposta da criação. */
-            qrCode?: string;
-            /** @description Boleto emitido, só na resposta da criação. */
-            boleto?: {
-                /**
-                 * Format: uri
-                 * @description Link para abrir ou imprimir o boleto.
-                 */
-                url: string;
-                linhaDigitavel: string;
-                /** Format: date-time */
-                vencimento: string;
-            };
-            /** @description Motivo da recusa em linguagem do tutor, só quando RECUSADO. */
-            motivoRecusa?: string;
-            /** Format: uri */
-            notaFiscalUrl?: string;
+            /**
+             * Format: uri
+             * @description Página do Mercado Pago onde o tutor paga, enquanto o pagamento está PENDENTE.
+             */
+            urlPagamento?: string;
         };
         PagamentoDetalhado: {
             /** Format: uuid */
@@ -10616,8 +14041,6 @@ export interface components {
             status: components["schemas"]["StatusPagamento"];
             /** Format: date-time */
             dataConfirmacao?: string;
-            /** Format: uuid */
-            agendamentoId?: string;
             /** @description Serviço pago ou "Assinatura PANTERA". */
             descricao: string;
             /** @description Empresa para o tutor; tutor para a empresa. */
@@ -10629,8 +14052,375 @@ export interface components {
                 motivo?: string;
                 /** Format: date-time */
                 dataSolicitacao?: string;
+                /** @description Resposta da empresa (obrigatória ao negar). */
+                resposta?: string;
+                /** Format: date-time */
+                dataAnalise?: string;
             };
             podeReembolsar: boolean;
+            /** @description Para a empresa: o pedido de reembolso espera a resposta. */
+            podeResponderReembolso?: boolean;
+            /** @description Recebido no local pela equipe. */
+            noLocal?: boolean;
+            /** @description Quem marcou o recebimento no local. */
+            registradoPor?: string;
+            /** @description Por que não há comprovante. */
+            justificativa?: string;
+            temComprovante?: boolean;
+        };
+        /** @description Um registro de uma seção do link: vacinas (nomeVacina, dataAplicacao, dataProximaDose, responsavelAplicacao), exames (tipoExame, dataRealizacao, laboratorio, resultado), medicamentos (medicamento, dosagem, viaAdministracao, intervaloHoras, dataInicio, dataFim, status), alergias (tipo, descricao, gravidade), rotinas (titulo, regra), alimentacao (alimento, metaDiariaGramas, limiteDiarioGramas, refeicoesPorDia) ou peso (data, pesoKg). */
+        ItemCompartilhado: {
+            nomeVacina?: string;
+            /** Format: date */
+            dataAplicacao?: string;
+            /** Format: date */
+            dataProximaDose?: string;
+            responsavelAplicacao?: string;
+            tipoExame?: string;
+            /** Format: date */
+            dataRealizacao?: string;
+            laboratorio?: string;
+            resultado?: string;
+            medicamento?: string;
+            dosagem?: string;
+            viaAdministracao?: string;
+            intervaloHoras?: number;
+            /** Format: date */
+            dataInicio?: string;
+            /** Format: date */
+            dataFim?: string;
+            /** @enum {string} */
+            status?: "ATIVO" | "FINALIZADO" | "SUSPENSO";
+            /** @enum {string} */
+            tipo?: "ALERGIA" | "RESTRICAO_ALIMENTAR" | "RESTRICAO_MEDICAMENTOSA" | "OUTRA";
+            descricao?: string;
+            /** @enum {string} */
+            gravidade?: "LEVE" | "MODERADA" | "GRAVE";
+            titulo?: string;
+            regra?: string;
+            alimento?: string;
+            metaDiariaGramas?: number;
+            limiteDiarioGramas?: number;
+            refeicoesPorDia?: number;
+            /** Format: date */
+            data?: string;
+            pesoKg?: number;
+        };
+        /**
+         * @description ATRASADA quando a mensalidade do mês não foi paga (aparece em "A pagar").
+         * @enum {string}
+         */
+        StatusAssinaturaCliente: "PENDENTE" | "ATIVA" | "ATRASADA" | "CANCELADA";
+        PlanoClienteEntrada: {
+            nome: string;
+            descricao?: string;
+            valorMensal: number;
+            ativo?: boolean;
+            itens: {
+                /** Format: uuid */
+                servicoId: string;
+                quantidadeMes: number;
+            }[];
+        };
+        PlanoCliente: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            empresaId: string;
+            nome: string;
+            descricao?: string;
+            valorMensal: number;
+            ativo: boolean;
+            /** @description O tutor pode assinar com cobrança automática no cartão. */
+            cobrancaAutomatica: boolean;
+            /** @description Só para a empresa: pets que assinam. */
+            assinantes?: number;
+            itens: {
+                /** Format: uuid */
+                servicoId: string;
+                servico: string;
+                quantidadeMes: number;
+            }[];
+        };
+        AssinaturaCliente: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planoId: string;
+            plano: string;
+            /** Format: uuid */
+            empresaId: string;
+            empresa: string;
+            /** Format: uuid */
+            petId: string;
+            pet: string;
+            status: components["schemas"]["StatusAssinaturaCliente"];
+            automatica: boolean;
+            /**
+             * Format: uri
+             * @description Onde o tutor autoriza a cobrança automática, enquanto pendente.
+             */
+            urlAutorizacao?: string;
+            valorMensal: number;
+            /** Format: date-time */
+            periodoAte?: string;
+            /** Format: date-time */
+            criadoEm: string;
+            usos: {
+                /** Format: uuid */
+                servicoId: string;
+                servico: string;
+                total: number;
+                usados: number;
+            }[];
+        };
+        FinanceiroPlataforma: {
+            /** @enum {string} */
+            modo: "SIMULADO" | "REAL";
+            mes: string;
+            pantera: {
+                precoMensal: number;
+                ativos: number;
+                automaticos: number;
+                receitaMes: number;
+            };
+            enterprise: {
+                receitaMensalPrevista: number;
+                planos: {
+                    plano: string;
+                    nome: string;
+                    precoMensal: number;
+                    ativas: number;
+                    emTeste: number;
+                    atrasadas: number;
+                }[];
+            };
+            empresas: {
+                recebidoPeloApp: number;
+                taxaPercentual: number;
+                taxaEstimada: number;
+            };
+            assinaturas: {
+                /** @enum {string} */
+                tipo: "PANTERA" | "ENTERPRISE";
+                /** Format: uuid */
+                id: string;
+                nome: string;
+                email: string;
+                plano: string;
+                status: string;
+                valorMensal: number;
+                renovacaoAutomatica: boolean;
+                /** Format: date */
+                fimPeriodo?: string;
+                /** Format: date */
+                desde: string;
+            }[];
+        };
+        ConfiguracaoPagamento: {
+            /** @enum {string} */
+            origem: "ADMINISTRACAO" | "SERVIDOR" | "NENHUMA";
+            simulado: boolean;
+            contaNome?: string;
+            contaId?: string;
+            temAccessToken: boolean;
+            temWebhookSegredo: boolean;
+            clientId?: string;
+            temClientSecret: boolean;
+            taxaPlataforma: number;
+            /** Format: uri */
+            urlWebhook?: string;
+            /** Format: uri */
+            urlRetornoEmpresas?: string;
+            assinaturasNaConta: {
+                pantera: number;
+                enterprise: number;
+            };
+            /** Format: date-time */
+            atualizadoEm?: string;
+            configuradaPor?: string;
+        };
+        /** @description Foto em JPG, PNG, WEBP ou HEIC, até 8 MB. */
+        ArquivoFoto: {
+            nomeArquivo: string;
+            tamanhoBytes: number;
+        };
+        /**
+         * @description PARCIAL quando parte foi paga (por exemplo, adiantado ou no local) e faltam adicionais.
+         * @enum {string}
+         */
+        SituacaoConta: "PAGA" | "PARCIAL" | "A_PAGAR" | "SEM_VALOR";
+        /** @enum {string} */
+        TipoConta: "ATENDIMENTO" | "PEDIDO" | "PACOTE" | "PLANO";
+        Conta: {
+            tipo: components["schemas"]["TipoConta"];
+            /**
+             * Format: uuid
+             * @description Id do agendamento, do pedido ou do pacote.
+             */
+            id: string;
+            descricao: string;
+            empresa: string;
+            /** Format: uuid */
+            empresaId: string;
+            cliente?: string;
+            pet?: string;
+            /** Format: date-time */
+            data: string;
+            total: number;
+            pago: number;
+            saldo: number;
+            situacao: components["schemas"]["SituacaoConta"];
+            /** @description O tutor paga pelo app (a empresa recebe pelo Mercado Pago); senão, paga no local. */
+            pagavelNoApp: boolean;
+        };
+        /** @enum {string} */
+        CategoriaProduto: "ALIMENTACAO" | "PETISCO" | "HIGIENE" | "ACESSORIO" | "BRINQUEDO" | "MEDICAMENTO" | "OUTRO";
+        ProdutoEntrada: {
+            nome: string;
+            descricao?: string;
+            categoria: components["schemas"]["CategoriaProduto"];
+            preco: number;
+            /** @description Sem valor, a empresa não controla o estoque pelo Jaguara. No cadastro é o saldo inicial; mudar depois registra uma contagem no histórico. */
+            estoque?: number | null;
+            /** @description Com o estoque neste número ou abaixo, o produto aparece como estoque baixo. */
+            estoqueMinimo?: number | null;
+            /** @default true */
+            ativo: boolean;
+        };
+        Produto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            empresaId: string;
+            /** @description Nome da loja. */
+            empresa?: string;
+            nome: string;
+            descricao?: string;
+            categoria: components["schemas"]["CategoriaProduto"];
+            preco: number;
+            estoque?: number;
+            /** @description Só para a própria empresa. */
+            estoqueMinimo?: number;
+            /** @description Só para a própria empresa: o saldo chegou no mínimo. */
+            estoqueBaixo?: boolean;
+            /** @description Com estoque controlado e zerado, aparece esgotado. */
+            disponivel: boolean;
+            ativo: boolean;
+            /** Format: uri */
+            fotoUrl?: string;
+        };
+        MovimentoEstoqueEntrada: {
+            /** @enum {string} */
+            tipo: "ENTRADA" | "SAIDA" | "CONTAGEM";
+            /** @description Entrada e saída: quantas unidades. Contagem: quantas há na prateleira. */
+            quantidade: number;
+            /** @description Obrigatório na saída. */
+            motivo?: string;
+        };
+        MovimentoEstoque: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            tipo: "ENTRADA" | "SAIDA" | "CONTAGEM" | "VENDA" | "RESERVA" | "DEVOLUCAO";
+            /** @description Com sinal: + entrou, - saiu. */
+            quantidade: number;
+            /** @description Saldo depois da movimentação. */
+            saldo: number;
+            motivo?: string;
+            quem?: string;
+            /** Format: date-time */
+            criadoEm: string;
+            /** @description Código do pedido (reserva, balcão ou devolução). */
+            pedido?: string;
+            /**
+             * Format: uuid
+             * @description Atendimento em que foi vendido.
+             */
+            agendamentoId?: string;
+        };
+        EstoqueDoProduto: {
+            /** Format: uuid */
+            produtoId: string;
+            nome: string;
+            /** @description Vazio: sem controle de estoque. */
+            saldo?: number;
+            estoqueMinimo?: number;
+            movimentos: components["schemas"]["MovimentoEstoque"][];
+        };
+        /** @enum {string} */
+        StatusPedido: "RESERVADO" | "SEPARADO" | "ENTREGUE" | "CANCELADO";
+        ItemPedidoEntrada: {
+            /** Format: uuid */
+            produtoId: string;
+            quantidade: number;
+        };
+        Pedido: {
+            /** Format: uuid */
+            id: string;
+            /** @description Código curto para falar no balcão. */
+            codigo: string;
+            status: components["schemas"]["StatusPedido"];
+            /** @enum {string} */
+            entrega: "RETIRADA" | "ENTREGA_DA_LOJA";
+            enderecoEntrega?: string;
+            observacao?: string;
+            total: number;
+            /** Format: date-time */
+            criadoEm: string;
+            /** Format: uuid */
+            empresaId: string;
+            empresa: string;
+            cliente?: string;
+            pet?: string;
+            itens: {
+                /** Format: uuid */
+                produtoId: string;
+                nome: string;
+                quantidade: number;
+                valorUnitario: number;
+                /** Format: uri */
+                fotoUrl?: string;
+            }[];
+            pago: number;
+            saldo: number;
+            situacaoPagamento: components["schemas"]["SituacaoConta"];
+        };
+        RegistroDiario: {
+            /** Format: uuid */
+            id: string;
+            texto: string;
+            /** Format: uri */
+            fotoUrl?: string;
+            autor: string;
+            /** Format: date-time */
+            criadoEm: string;
+        };
+        Pacote: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            petId: string;
+            pet: string;
+            /** Format: uuid */
+            servicoId: string;
+            servico: string;
+            /** Format: uuid */
+            empresaId: string;
+            empresa: string;
+            diariasTotal: number;
+            /** @description Inclui as reservadas em estadias marcadas; voltam se a estadia for cancelada. */
+            diariasUsadas: number;
+            diariasRestantes: number;
+            valor: number;
+            /** Format: date */
+            validoAte?: string;
+            cancelado: boolean;
+            /** Format: date-time */
+            criadoEm: string;
+            pago: number;
+            saldo: number;
+            situacaoPagamento: components["schemas"]["SituacaoConta"];
         };
         Notificacao: {
             /** Format: uuid */
@@ -10649,9 +14439,9 @@ export interface components {
         ConfiguracaoNotificacao: {
             /** @enum {string} */
             tipoEvento?: "CONSULTA" | "VACINA" | "MEDICAMENTO" | "EXAME" | "CIRURGIA" | "BANHO_TOSA" | "HOSPEDAGEM" | "COMPROMISSO" | "OUTRO";
-            /** @enum {string} */
-            canal?: "PUSH" | "EMAIL" | "SMS";
-            antecedenciaMinutos?: number;
+            canais?: ("PUSH" | "EMAIL" | "SMS")[];
+            /** @description Minutos antes do compromisso, do aviso mais cedo para o mais tarde. */
+            antecedencias?: number[];
             ativa?: boolean;
         };
         Integracao: {
@@ -10699,6 +14489,8 @@ export interface components {
             /** Format: date */
             dataFim?: string;
             precoMensal?: number;
+            /** @description Renova sozinha todo mês no cartão (assinatura do Mercado Pago). */
+            renovacaoAutomatica?: boolean;
         };
         /** @enum {string} */
         TipoConversa: "EMPRESA" | "ASSISTENTE_VIRTUAL";
@@ -10836,6 +14628,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Código do aplicativo autenticador (ou um código de recuperação), pedido na hora para mexer em para onde vai o dinheiro. Sem a verificação em duas etapas ativa, 403 DOIS_FATORES_NECESSARIO; sem o código ou com código errado, 403 CODIGO_2FA_NECESSARIO ou CODIGO_2FA_INVALIDO. */
+        CodigoDoisFatores: string;
         ChamadoId: string;
         PetId: string;
         EmpresaId: string;

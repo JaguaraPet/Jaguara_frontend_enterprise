@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sessao } from '../../api/sessao';
 import { Privacidade } from './Privacidade';
 
 const json = (corpo: unknown, status = 200) =>
@@ -81,5 +82,55 @@ describe('UC-46 · Privacidade da empresa na web', () => {
     await userEvent.type(await screen.findByLabelText('Senha para confirmar'), 'errada');
     await userEvent.click(screen.getByRole('button', { name: 'Pedir exclusão' }));
     expect(await screen.findByText('Pedido de exclusão não registrado')).toBeInTheDocument();
+  });
+
+  it('CT-46-04: deve marcar a exclusão da empresa para 30 dias com o nome e a senha, e deixar desistir', async () => {
+    vi.spyOn(sessao, 'usuario', 'get').mockReturnValue({
+      id: 'e1',
+      tipo: 'EMPRESA',
+      perfil: 'Proprietário',
+      empresaId: 'e1',
+      permissoes: ['privacidade:solicitar'],
+    });
+    let marcada: { id: string; solicitadaEm: string; executarEm: string } | null = null;
+    const chamadas: { metodo: string; corpo?: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (entrada.method === 'POST') {
+          const corpo = JSON.parse(await entrada.text()) as unknown;
+          chamadas.push({ metodo: 'POST', corpo });
+          marcada = { id: 's1', solicitadaEm: '2026-12-01T12:00:00Z', executarEm: '2026-12-31T12:00:00Z' };
+          return json({ ...marcada, tipo: 'EXCLUSAO_DADOS', status: 'ABERTA' }, 202);
+        }
+        if (entrada.method === 'DELETE') {
+          chamadas.push({ metodo: 'DELETE' });
+          marcada = null;
+          return new Response(null, { status: 204 });
+        }
+        if (caminho.endsWith('/privacidade/exclusao')) return marcada ? json(marcada) : new Response(null, { status: 204 });
+        if (caminho.endsWith('/empresas/e1')) return json({ nomeFantasia: 'Pet Feliz' });
+        return json(termos);
+      }),
+    );
+    render(<Privacidade />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir a conta…' }));
+    const janela = await screen.findByRole('dialog');
+    const confirmar = within(janela).getByRole('button', { name: 'Marcar a exclusão' });
+    await userEvent.type(await within(janela).findByLabelText('Digite Pet Feliz para confirmar'), 'pet feliz');
+    expect(confirmar).toBeDisabled();
+    await userEvent.type(within(janela).getByLabelText('Sua senha'), 'Senha@123');
+    expect(confirmar).toBeEnabled();
+    await userEvent.click(confirmar);
+    expect(await screen.findByText(/Exclusão marcada para/)).toBeInTheDocument();
+    expect(chamadas[0]).toEqual({
+      metodo: 'POST',
+      corpo: { tipo: 'EXCLUSAO_DADOS', senha: 'Senha@123', confirmacao: 'pet feliz' },
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Desistir da exclusão' }));
+    expect(await screen.findByText('Exclusão desfeita')).toBeInTheDocument();
+    expect(chamadas[1]).toEqual({ metodo: 'DELETE' });
   });
 });

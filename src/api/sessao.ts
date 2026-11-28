@@ -148,9 +148,12 @@ export const sessao = {
     return usuario!;
   },
 
-  /** Cria uma clínica de demonstração e entra nela. */
-  async entrarNaDemonstracao(): Promise<Usuario> {
-    const resposta = await postar('/demonstracao', undefined);
+  /**
+   * Cria uma demonstração do tipo escolhido (clínica, pet shop, hotel, creche ou casa de cuidado) e
+   * entra nela. Na do tutor, ele também é cliente de uma empresa de cada um dos outros tipos.
+   */
+  async entrarNaDemonstracao(tipo?: string, paraTutor = false): Promise<Usuario> {
+    const resposta = await postar('/demonstracao', tipo || paraTutor ? { tipo, ...(paraTutor ? { paraTutor } : {}) } : undefined);
     if (!resposta.ok) throw new ErroApi((await resposta.json()) as Problema);
     esquecerMenuRecolhido();
     const { sessao: tokens, ...demonstracao } = (await resposta.json()) as Demonstracao & {

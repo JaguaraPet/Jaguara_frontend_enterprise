@@ -1,0 +1,112 @@
+.compartilhado {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--espaco-xl) var(--espaco-lg);
+  display: grid;
+  gap: var(--espaco-lg);
+}
+
+.compartilhado__topo {
+  text-align: center;
+}
+
+.compartilhado__chamada {
+  margin: 0;
+  display: inline-flex;
+  gap: var(--espaco-xs);
+  align-items: center;
+  font-weight: 700;
+  color: var(--cor-destaque);
+}
+
+.compartilhado__topo h1 {
+  margin: var(--espaco-xs) 0;
+  font-size: 2.5rem;
+}
+
+.compartilhado__descricao,
+.compartilhado__validade,
+.compartilhado__vazio,
+.compartilhado__rodape {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.compartilhado__validade {
+  margin-top: var(--espaco-xs);
+  font-size: 0.875rem;
+}
+
+.compartilhado__secao {
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  padding: var(--espaco-lg);
+  background: var(--cor-superficie);
+}
+
+.compartilhado__secao h2 {
+  margin: 0 0 var(--espaco-md);
+  display: flex;
+  gap: var(--espaco-sm);
+  align-items: center;
+  font-size: 1.25rem;
+}
+
+.compartilhado__secao ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--espaco-sm);
+}
+
+.compartilhado__secao li {
+  display: grid;
+  gap: 2px;
+  padding-bottom: var(--espaco-sm);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.compartilhado__secao li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.compartilhado__secao li span {
+  color: var(--cor-texto-secundario);
+}
+
+.compartilhado__resultado {
+  white-space: pre-line;
+}
+
+.compartilhado__grave strong {
+  color: var(--cor-erro);
+}
+
+.compartilhado__rodape {
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+/* Recado do tutor para quem cuida (pet sitter, parente), no topo da ficha. */
+.compartilhado__recado {
+  padding: var(--espaco-md) var(--espaco-lg);
+  border: 1px solid var(--cor-destaque-borda, var(--cor-cartao-borda));
+  border-radius: 16px;
+  background: var(--cor-destaque-fundo, var(--cor-cartao));
+}
+
+.compartilhado__recado h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  margin: 0 0 var(--espaco-xs);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+.compartilhado__recado p {
+  margin: 0;
+  white-space: pre-line;
+}

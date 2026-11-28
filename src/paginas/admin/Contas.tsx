@@ -210,7 +210,7 @@ export function Contas() {
       <h1>Contas de usuários</h1>
 
       <form className="admin__filtros" onSubmit={buscar} aria-label="Buscar contas">
-        <Campo rotulo="Nome ou e-mail" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <Campo rotulo="Nome ou e-mail" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
         <label className="admin__selecao">
           Status
           <select value={status} onChange={(e) => setStatus(e.target.value as StatusConta | '')}>

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { enviarArquivo } from '../../api/arquivos';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Dialogo, Icone, Janela } from '../../componentes';
+import { Alerta, Botao, BotaoLink, Campo, Dialogo, Icone, Janela } from '../../componentes';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
@@ -260,9 +260,9 @@ export function Clientes() {
                   {podeEditar && (
                     <td className="admin__acoes">
                       {c.ativo && (
-                        <Link className="botao botao--texto" to={`/clientes/${c.id}`} aria-label={`Alterar dados de ${c.nome}`}>
+                        <BotaoLink to={`/clientes/${c.id}`} aria-label={`Alterar dados de ${c.nome}`}>
                           Alterar
-                        </Link>
+                        </BotaoLink>
                       )}
                       {c.ativo && !c.possuiConta && (
                         <Botao

@@ -49,7 +49,7 @@ describe('UC-24 · Horários de atuação na web', () => {
     );
     render(<Horarios />);
     expect(await screen.findByText('08:00 às 12:00')).toBeInTheDocument();
-    expect(screen.getByLabelText('Profissional ou recurso')).toHaveValue('f:f1');
+    expect(screen.getByLabelText('Profissional')).toHaveValue('f:f1');
 
     await userEvent.click(screen.getByRole('button', { name: 'Novo horário' }));
     let janela = screen.getByRole('dialog');
@@ -72,7 +72,10 @@ describe('UC-24 · Horários de atuação na web', () => {
     expect(within(janela).getByText('Já existe um horário nesse intervalo.')).toBeInTheDocument();
     await userEvent.click(within(janela).getByRole('button', { name: 'Cancelar' }));
 
-    await userEvent.selectOptions(screen.getByLabelText('Profissional ou recurso'), 'r:r1');
+    // Salas e equipamentos ficam na outra aba, cada um com a sua lista (turmas, em Hospedagem e creche).
+    await userEvent.click(screen.getByRole('tab', { name: /Salas e equipamentos/ }));
+    expect(screen.getByLabelText('Sala ou equipamento')).toHaveValue('r:r1');
+    expect(screen.queryByLabelText('Profissional')).not.toBeInTheDocument();
     expect(screen.queryByText('08:00 às 12:00')).not.toBeInTheDocument();
   });
 

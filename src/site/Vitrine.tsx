@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { api } from '../api/cliente';
 import type { components } from '../api/esquema';
+import { Abas } from '../componentes/Abas';
+import { Icone } from '../componentes/Icone';
+import '../componentes/componentes.css';
 import { Estrelas } from '../paginas/empresa/Avaliacoes';
 import '../paginas/empresa/avaliacoes.css';
 import { URL_APK, urlTutor } from './enderecos';
@@ -38,6 +41,7 @@ const numero = (telefone: string) => telefone.replace(/\D/g, '');
 export function Vitrine() {
   const { slug = '' } = useParams();
   const [empresa, setEmpresa] = useState<Vitrine | null | undefined>(undefined);
+  const [aba, setAba] = useState<'servicos' | 'produtos' | 'avaliacoes'>('servicos');
 
   useEffect(() => {
     let ativo = true;
@@ -105,48 +109,90 @@ export function Vitrine() {
         <div className="site-vitrine__principal">
           {empresa.descricao && <p className="site-vitrine__descricao">{empresa.descricao}</p>}
 
-          <section aria-labelledby="titulo-servicos">
-            <h2 id="titulo-servicos">Serviços</h2>
-            {empresa.servicos.length === 0 ? (
-              <p>Os serviços aparecem aqui assim que a empresa cadastrar.</p>
-            ) : (
-              <ul className="site-servicos">
-                {empresa.servicos.map((s) => (
-                  <li key={s.id}>
-                    <div>
-                      <strong>{s.nome}</strong>
-                      <span>{s.duracaoMinutos} min</span>
-                    </div>
-                    <span className="site-servicos__preco">{reais(s.preco)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+          {/* Serviços e avaliações em abas, num quadro que rola por dentro: a página abre com tudo à vista. */}
+          <section aria-label="Serviços e avaliações" className="site-vitrine__abas">
+            <Abas
+              id="vitrine"
+              rotulo="Serviços e avaliações"
+              abas={[
+                { chave: 'servicos', rotulo: `Serviços (${empresa.servicos.length})` },
+                ...((empresa.produtos ?? []).length > 0
+                  ? [{ chave: 'produtos' as const, rotulo: `Produtos (${empresa.produtos!.length})` }]
+                  : []),
+                ...(empresa.avaliacoes.recentes.length > 0
+                  ? [{ chave: 'avaliacoes' as const, rotulo: `Avaliações (${empresa.avaliacoes.total})` }]
+                  : []),
+              ]}
+              ativa={aba}
+              aoMudar={setAba}
+            />
+            <div id="vitrine-painel" role="tabpanel" aria-labelledby={`vitrine-aba-${aba}`} className="site-vitrine__painel" tabIndex={0}>
+              {aba === 'produtos' ? (
+                <>
+                  <p className="site-vitrine__nota-produtos">
+                    Reserve pelo app e retire na loja
+                    {empresa.fazEntrega ? ' ou receba pela entrega da própria loja' : ''}.
+                    {empresa.fazEntrega && empresa.regrasEntrega ? ` ${empresa.regrasEntrega}` : ''}
+                  </p>
+                  <ul className="site-produtos">
+                    {(empresa.produtos ?? []).map((p) => (
+                      <li key={p.id} className={p.disponivel ? undefined : 'site-produtos__esgotado'}>
+                        {p.fotoUrl ? (
+                          <img src={p.fotoUrl} alt="" loading="lazy" />
+                        ) : (
+                          <span className="site-produtos__sem-foto" aria-hidden="true">
+                            <Icone nome="package-variant-closed" tamanho={22} />
+                          </span>
+                        )}
+                        <span className="site-produtos__dados">
+                          <strong title={p.nome}>{p.nome}</strong>
+                          <span>{p.disponivel ? reais(p.preco) : 'Esgotado'}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : aba === 'servicos' ? (
+                empresa.servicos.length === 0 ? (
+                  <p>Os serviços aparecem aqui assim que a empresa cadastrar.</p>
+                ) : (
+                  <ul className="site-servicos">
+                    {empresa.servicos.map((s) => (
+                      <li key={s.id}>
+                        <div>
+                          <strong>{s.nome}</strong>
+                          <span>{s.cobranca === 'POR_DIARIA' ? 'Por diária' : `${s.duracaoMinutos} min`}</span>
+                        </div>
+                        <span className="site-servicos__preco">
+                          {reais(s.preco)}
+                          {s.cobranca === 'POR_DIARIA' ? ' / diária' : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : (
+                <ul className="avaliacoes__lista">
+                  {empresa.avaliacoes.recentes.map((a) => (
+                    <li key={a.id} className="avaliacoes__item">
+                      <div className="avaliacoes__linha">
+                        <Estrelas nota={a.nota} />
+                        <span className="avaliacoes__meta">
+                          {a.autor} · {a.servico}
+                        </span>
+                      </div>
+                      <p>{a.comentario}</p>
+                      {a.resposta && (
+                        <p className="avaliacoes__resposta">
+                          <strong>Resposta da empresa:</strong> {a.resposta}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </section>
-
-          {empresa.avaliacoes.recentes.length > 0 && (
-            <section aria-labelledby="titulo-avaliacoes">
-              <h2 id="titulo-avaliacoes">O que dizem os tutores</h2>
-              <ul className="avaliacoes__lista">
-                {empresa.avaliacoes.recentes.map((a) => (
-                  <li key={a.id} className="avaliacoes__item">
-                    <div className="avaliacoes__linha">
-                      <Estrelas nota={a.nota} />
-                      <span className="avaliacoes__meta">
-                        {a.autor} · {a.servico}
-                      </span>
-                    </div>
-                    <p>{a.comentario}</p>
-                    {a.resposta && (
-                      <p className="avaliacoes__resposta">
-                        <strong>Resposta da empresa:</strong> {a.resposta}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           {empresa.politicaCancelamento && (
             <section aria-labelledby="titulo-cancelamento">

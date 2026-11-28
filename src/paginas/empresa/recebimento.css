@@ -33,3 +33,9 @@
     padding: var(--espaco-md);
   }
 }
+
+.recebimento__acoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+}

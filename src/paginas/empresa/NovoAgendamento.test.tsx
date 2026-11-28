@@ -17,7 +17,7 @@ const json = (corpo: unknown, status = 200) =>
 const nove = '2026-11-25T12:00:00.000Z';
 const dez = '2026-11-25T13:00:00.000Z';
 
-function servidor(resposta: () => Promise<Response>) {
+function servidor(resposta: () => Promise<Response>, livresDaSala?: string[]) {
   const enviados: unknown[] = [];
   vi.stubGlobal(
     'fetch',
@@ -36,7 +36,11 @@ function servidor(resposta: () => Promise<Response>) {
       }
       if (caminho.endsWith('/funcionarios')) return json([{ id: 'f1', nome: 'Dra. Júlia', ativo: true }]);
       if (caminho.endsWith('/recursos')) return json([{ id: 'r1', nome: 'Sala de banho', tipo: 'SALA', ativo: true }]);
-      if (caminho.endsWith('/horarios-disponiveis')) return json(url.searchParams.get('data') === '2026-11-25' ? [nove, dez] : []);
+      if (caminho.endsWith('/horarios-disponiveis')) {
+        // Com a sala escolhida, a API devolve só os horários livres para ela.
+        if (livresDaSala && url.searchParams.get('recursoId')) return json(livresDaSala);
+        return json(url.searchParams.get('data') === '2026-11-25' ? [nove, dez] : []);
+      }
       return json([]);
     }),
   );
@@ -48,7 +52,7 @@ async function preencher() {
   await screen.findByRole('option', { name: /Banho/ });
   await userEvent.selectOptions(screen.getByLabelText('Serviço'), 's1');
   await userEvent.type(screen.getByLabelText('Data'), '2026-11-25');
-  await userEvent.selectOptions(screen.getByLabelText('Recurso (opcional)'), 'r1');
+  await userEvent.selectOptions(screen.getByLabelText('Sala (opcional)'), 'r1');
   await userEvent.click(await screen.findByLabelText(new Date(nove).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })));
 }
 
@@ -95,6 +99,21 @@ describe('UC-39 · Novo agendamento na web', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Agendar' }));
     expect(await screen.findByText('Agendamento não criado')).toBeInTheDocument();
     expect(screen.getByText('Recurso ocupado neste horário')).toBeInTheDocument();
+  });
+
+  it('deve mostrar como ocupado o horário em que a sala escolhida já está em uso', async () => {
+    entrar();
+    servidor(() => json({ id: 'a1' }, 201), [dez]);
+    abrir();
+    await userEvent.selectOptions(await screen.findByLabelText('Pet'), 'p1');
+    await screen.findByRole('option', { name: /Banho/ });
+    await userEvent.selectOptions(screen.getByLabelText('Serviço'), 's1');
+    await userEvent.type(screen.getByLabelText('Data'), '2026-11-25');
+    await userEvent.selectOptions(screen.getByLabelText('Sala (opcional)'), 'r1');
+    const horaNove = new Date(nove).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const ocupado = await screen.findByRole('radio', { name: `${horaNove} Ocupado` });
+    expect(ocupado).toBeDisabled();
+    expect(screen.getByRole('radio', { name: new Date(dez).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) })).toBeEnabled();
   });
 
   it('deve avisar quando a data não tem horário livre', async () => {

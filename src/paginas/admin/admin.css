@@ -191,3 +191,65 @@ td.admin__acoes > * {
 .admin__selecao :is(input[type='date'], input[type='datetime-local'], input[type='time']) {
   max-width: 280px;
 }
+
+/* Ação de excluir no fim da linha de botões do formulário, longe do Salvar. */
+.admin__acao-direita {
+  margin-left: auto;
+}
+
+/* Receita do Jaguara: três cartões de resumo e a lista de assinaturas. */
+.receita__filtros {
+  max-width: 220px;
+}
+
+.receita__resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--espaco-md);
+}
+
+.receita__resumo .cartao {
+  display: grid;
+  gap: var(--espaco-xs);
+  align-content: start;
+}
+
+.receita__resumo span {
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.receita__valor {
+  font-size: 1.75rem;
+  color: var(--cor-texto);
+}
+
+.receita__email {
+  display: block;
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+/* Recebimentos do Jaguara: dados da conta e o formulário das credenciais. */
+.recebimentos-jaguara__dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espaco-sm) var(--espaco-lg);
+  margin: 0;
+}
+
+.recebimentos-jaguara__dados dt {
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.recebimentos-jaguara__dados dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.recebimentos-jaguara__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--espaco-md);
+}

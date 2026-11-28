@@ -66,6 +66,30 @@
   color: var(--cor-texto);
   background: var(--cor-elevado);
 }
+/* Busca: lupa dentro do campo, à esquerda; o X nativo de limpar fica. */
+.campo__busca {
+  position: relative;
+  display: flex;
+}
+.campo__busca .campo__entrada {
+  flex: 1;
+  min-width: 0;
+  padding-left: 40px;
+}
+.campo__busca .campo__entrada:focus-visible {
+  padding-left: 39px;
+}
+.campo__lupa {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--cor-texto-secundario);
+  pointer-events: none;
+}
+.campo__busca:focus-within .campo__lupa {
+  color: var(--cor-destaque);
+}
 .campo__entrada:focus-visible {
   outline: none;
   border: 2px solid var(--cor-destaque);
@@ -94,6 +118,9 @@
 .cartao > .botao:not(.botao--largura-total) { align-self: flex-start; }
 .cartao__titulo { font: var(--fonte-titulo-2); margin: 0; color: var(--cor-texto); }
 .cartao__subtitulo { font: var(--fonte-legenda); margin: 0; color: var(--cor-texto-secundario); }
+/* Título com um botão no canto: lado a lado; se o título for longo, o botão desce. */
+.cartao__cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-xs) var(--espaco-sm); }
+.cartao__cabeca .cartao__titulo { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
 .alerta {
   /* Contorno inteiro e fino, com o ícone num quadrado arredondado: sem faixa colorida de lado. */
@@ -192,7 +219,7 @@
   .botao:hover:not(:disabled),
   .botao-link:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--cor-texto) 45%, transparent);
+    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--cor-sombra) 45%, transparent);
   }
 }
 .botao:active:not(:disabled),
@@ -389,6 +416,46 @@ label:has(> input[type='radio']) {
 .abas__aba[aria-selected='true'] { background: var(--cor-primaria); color: var(--cor-sobre-primaria); }
 .abas__aba:focus-visible { outline: 3px solid var(--cor-secundaria); outline-offset: 2px; }
 
+/* Pílula que desliza até a aba escolhida; com ela, a aba ativa fica sem fundo próprio. */
+.abas {
+  position: relative;
+}
+.abas__pilula {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  pointer-events: none;
+}
+.abas__pilula--anima {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abas--com-pilula .abas__aba {
+  position: relative;
+}
+.abas--com-pilula .abas__aba[aria-selected='true'] {
+  background: transparent;
+}
+.abas--com-pilula .abas__aba[aria-selected='true']:hover {
+  background: transparent;
+}
+
+/* O conteúdo da aba nova entra como o de uma tela nova. */
+[role='tabpanel'],
+.catalogo__filtros {
+  animation: surgir 0.22s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abas__pilula--anima { transition: none; }
+  [role='tabpanel'],
+  .catalogo__filtros { animation: none; }
+}
+
 /* Paginação das listas grandes. */
 .paginacao {
   display: flex;
@@ -432,6 +499,8 @@ label:has(> input[type='radio']) {
   transition: background-color 0.15s ease;
 }
 .filtros__chip:hover { background: var(--cor-superficie); }
+/* Chip que é um rótulo com rádio dentro: mesma altura e texto centrado, como os botões. */
+label.filtros__chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1; }
 .filtros__chip[aria-pressed='true'] {
   border-color: var(--cor-primaria);
   background: var(--cor-primaria);
@@ -503,8 +572,12 @@ label:has(> input[type='radio']) {
 .janela {
   width: min(820px, calc(100vw / var(--zoom, 1) - 32px));
   max-height: calc(100vh / var(--zoom, 1) - 48px);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
+}
+
+.janela[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .janela[open] {
@@ -520,11 +593,30 @@ label:has(> input[type='radio']) {
 
 .janela__caixa {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.janela__titulo {
+  margin: 0;
+  padding: var(--espaco-xl) 72px 0 var(--espaco-xl);
+}
+
+/* A parte que rola: o formulário inteiro, com os botões presos embaixo (regra mais abaixo). */
+.janela__corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--espaco-xl);
+  scrollbar-width: thin;
 }
 
 .janela__fechar {
   position: absolute;
+  z-index: 3;
   top: var(--espaco-md);
   right: var(--espaco-md);
   display: grid;
@@ -563,7 +655,469 @@ label:has(> input[type='radio']) {
   display: none;
 }
 
+/* O título da tela de dentro fica parado no topo da janela, junto do X. */
 .janela .pagina > h1:first-of-type {
-  padding-right: 48px;
+  position: sticky;
+  top: calc(-1 * var(--espaco-xl));
+  z-index: 2;
+  margin: calc(-1 * var(--espaco-xl)) calc(-1 * var(--espaco-xl)) var(--espaco-sm);
+  padding: var(--espaco-xl) 72px var(--espaco-md) var(--espaco-xl);
+  background: var(--cor-elevado);
   font: var(--fonte-titulo-2);
 }
+
+/*
+ * Lista suspensa, calendário e relógio do produto (CamposDoProduto), no lugar dos do navegador.
+ * A caixa usa a camada de cima (popover), por isso zera a posição e as margens padrão dela.
+ */
+.flutuante {
+  position: fixed;
+  inset: auto;
+  z-index: 1000;
+  margin: 0;
+  padding: var(--espaco-xs);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 14px;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  font: var(--fonte-corpo);
+  box-shadow: 0 12px 32px rgba(20, 19, 15, 0.18), 0 2px 6px rgba(20, 19, 15, 0.08);
+  animation: flutuante-entrar 0.12s ease-out;
+}
+
+@keyframes flutuante-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.flutuante__lista-caixa {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+
+.flutuante__busca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  margin: var(--espaco-xs) var(--espaco-xs) var(--espaco-sm);
+  padding: 0 var(--espaco-md);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto-secundario);
+}
+
+.flutuante__busca:focus-within {
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 1px var(--cor-destaque);
+}
+
+.flutuante__busca input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.flutuante__busca input:focus-visible {
+  box-shadow: none;
+}
+
+.flutuante__lista {
+  min-height: 0;
+  max-height: 352px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  outline: none;
+}
+
+.flutuante__grupo {
+  padding: var(--espaco-sm) var(--espaco-md) var(--espaco-xs);
+  font: var(--fonte-legenda);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+}
+
+.flutuante__opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-sm);
+  min-height: 40px;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border-radius: var(--raio-padrao);
+  cursor: pointer;
+  user-select: none;
+}
+
+.flutuante__opcao--ativa {
+  background: var(--cor-destaque-fundo);
+}
+
+.flutuante__opcao--escolhida {
+  font-weight: 700;
+  color: var(--cor-destaque);
+}
+
+.flutuante__opcao[aria-disabled='true'] {
+  color: var(--cor-texto-secundario);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.flutuante__vazio {
+  margin: 0;
+  padding: var(--espaco-md);
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.calendario {
+  padding: var(--espaco-sm);
+}
+
+.calendario__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--espaco-sm);
+}
+
+.calendario__titulo,
+.calendario__setas button,
+.calendario__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  min-height: 36px;
+  padding: 0 var(--espaco-sm);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-texto);
+  font: var(--fonte-corpo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calendario__titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario__setas {
+  display: flex;
+  gap: 2px;
+}
+
+.calendario__setas button {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.calendario__titulo:hover,
+.calendario__setas button:hover,
+.calendario__acao:hover {
+  background: var(--cor-destaque-fundo);
+}
+
+.calendario__grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendario__semana {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  font: var(--fonte-legenda);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+}
+
+.calendario__dia {
+  aspect-ratio: 1;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto);
+  font: var(--fonte-legenda);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.calendario__dia:hover:not(:disabled) {
+  background: var(--cor-destaque-fundo);
+}
+
+.calendario__dia:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 1px;
+}
+
+.calendario__dia--fora {
+  color: var(--cor-texto-secundario);
+  opacity: 0.55;
+}
+
+.calendario__dia--hoje {
+  border-color: var(--cor-destaque);
+}
+
+.calendario__dia--escolhido,
+.calendario__dia--escolhido:hover:not(:disabled) {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font-weight: 800;
+}
+
+.calendario__dia:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.calendario__meses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espaco-xs);
+}
+
+.calendario__mes {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-texto);
+  font: var(--fonte-corpo);
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.calendario__mes:hover {
+  background: var(--cor-destaque-fundo);
+}
+
+.calendario__mes[aria-pressed='true'] {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font-weight: 700;
+}
+
+.calendario__rodape {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--espaco-sm);
+  padding-top: var(--espaco-sm);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.calendario__acao {
+  color: var(--cor-secundaria);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flutuante {
+    animation: none;
+  }
+}
+
+/*
+ * Botões principais presos embaixo (pedido do Ricardo em 25/11): numa janela ou numa tela com
+ * formulário comprido, Salvar/Agendar/Continuar ficam sempre à vista. Sem faixa nem esmaecido por
+ * trás (ele achou feio): só os botões flutuam, cada um com fundo próprio e uma sombra leve, e o
+ * conteúdo passa por baixo entre eles. A fileira em si deixa o clique passar.
+ */
+:is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) {
+  position: sticky;
+  bottom: var(--espaco-md);
+  z-index: 2;
+  margin-top: var(--espaco-sm);
+  pointer-events: none;
+}
+
+:is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) > * {
+  pointer-events: auto;
+}
+
+:is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) :is(.botao, .botao-link) {
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+}
+
+/* Botões sem cor de fundo ganham o fundo da página por baixo da cor, para o texto de trás não aparecer. */
+:is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) :is(.botao--secundaria, .botao-link:not(.botao-link--primaria)) {
+  background: var(--cor-elevado);
+}
+
+:is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) .botao--texto {
+  background: color-mix(in srgb, var(--cor-destaque) 14%, var(--cor-elevado));
+}
+
+:is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) .botao--perigo-suave {
+  background: color-mix(in srgb, var(--cor-erro) 12%, var(--cor-elevado));
+}
+
+/* Na janela, a fileira desce até perto da borda da caixa. */
+.janela__corpo :is(:is(form.admin__formulario, form.catalogo__formulario, form.atendimento__formulario, form.admin__matriz, form.novo-agendamento, .janela__corpo form, form.perfil-empresa__form) .admin__acoes:last-child, .etapas__navegacao) {
+  bottom: calc(-1 * var(--espaco-xl) + var(--espaco-md));
+}
+
+/* Legenda (tooltip) do produto: balão verde-mata com texto claro, no lugar da do navegador. */
+.dica {
+  position: fixed;
+  z-index: 1100;
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--cor-mata);
+  color: #faf6ec;
+  font: var(--fonte-legenda);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+}
+
+.dica[data-lado='abaixo'] {
+  transform: translateY(-2px);
+}
+
+.dica--visivel {
+  opacity: 1;
+  transform: none;
+}
+
+[data-tema='escuro'] .dica {
+  background: #faf6ec;
+  color: #10261a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dica {
+    transition: none;
+  }
+}
+
+/* Baixar a tabela (Excel e CSV) lado a lado, com o ícone de baixar. */
+.exportar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-sm);
+}
+
+/* Revisão de IHC (25/11): atalho para o conteúdo, linhas de tabela que respondem ao mouse,
+   alertas que entram suave e mais contraste para quem pede no sistema. */
+.pular-conteudo {
+  position: absolute;
+  top: -100px;
+  left: var(--espaco-md);
+  z-index: 100;
+  padding: var(--espaco-sm) var(--espaco-lg);
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.pular-conteudo:focus {
+  top: var(--espaco-md);
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.logs__tabela tbody tr td {
+  transition: background-color 0.12s ease;
+}
+
+@media (hover: hover) {
+  .logs__tabela tbody tr:hover td {
+    background: color-mix(in srgb, var(--cor-primaria) 7%, transparent);
+  }
+}
+
+.alerta {
+  animation: surgir 0.2s ease-out both;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --cor-borda: var(--cor-texto-secundario);
+    --cor-cartao-borda: var(--cor-texto-secundario);
+  }
+
+  .botao--texto,
+  .botao--perigo-suave,
+  .filtros__chip {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .campo__entrada {
+    border-width: 2px;
+  }
+}
+
+/* Comprovante por foto na hora (câmera) ou por arquivo. */
+.foto-arquivo { display: grid; gap: var(--espaco-xs); }
+.foto-arquivo__rotulo { font: var(--fonte-legenda); font-weight: 600; color: var(--cor-texto); }
+.foto-arquivo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-sm); }
+.foto-arquivo__camera { display: grid; gap: var(--espaco-sm); }
+.foto-arquivo__camera video {
+  width: 100%;
+  max-height: 280px;
+  border-radius: var(--raio-padrao);
+  background: #000;
+  object-fit: contain;
+}
+.foto-arquivo__escolhido {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-md);
+  padding: var(--espaco-sm);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-elevado);
+}
+.foto-arquivo__escolhido img,
+.foto-arquivo__pdf {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--cor-destaque-fundo);
+  color: var(--cor-destaque);
+}
+.foto-arquivo__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--fonte-legenda); }
+.foto-arquivo__aviso { margin: 0; font: var(--fonte-legenda); color: var(--cor-erro); }
+

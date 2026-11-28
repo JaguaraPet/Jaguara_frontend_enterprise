@@ -6,6 +6,7 @@ import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/logs.css';
+import { AbasDoGrupo } from './AbasDoGrupo';
 
 type Item = components['schemas']['ItemAtividade'];
 
@@ -61,9 +62,10 @@ export function Atividade() {
   return (
     <div className="pagina pagina--tela">
       <div>
-        <h1>Atividade da equipe</h1>
+        <h1>Equipe</h1>
         <p className="pagina__descricao">Quem fez o quê no Jaguara Enterprise, com data e hora.</p>
       </div>
+      <AbasDoGrupo grupo="equipe" />
       <div className="filtros">
         <label>
           Pessoa

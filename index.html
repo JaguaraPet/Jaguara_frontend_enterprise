@@ -18,6 +18,12 @@
         document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
       } catch (e) {}
     </script>
+    <!-- Fundo do tema antes de o CSS chegar: sem isso, entrar, sair ou voltar do pagamento piscava
+         branco no modo escuro quando o celular estava no claro. Mesmas cores de src/tema/variaveis.css. -->
+    <style>
+      html[data-tema='claro'] { background-color: #faf6ec; color-scheme: light; }
+      html[data-tema='escuro'] { background-color: #0b1d14; color-scheme: dark; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

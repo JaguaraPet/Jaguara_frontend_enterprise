@@ -94,9 +94,9 @@
   color: var(--cor-texto-secundario);
 }
 
-/* Na impressão, só o comprovante. */
+/* Na impressão, só o comprovante (e só na tela dele: o CSS vai junto para o site inteiro). */
 @media print {
-  body * {
+  body:has(#comprovante) * {
     visibility: hidden;
   }
 

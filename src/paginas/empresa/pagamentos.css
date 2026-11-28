@@ -47,3 +47,59 @@
 .pagamentos__meio--pix { background: var(--cor-suave-info); color: var(--cor-secundaria); }
 .pagamentos__meio--cartao_credito { background: var(--cor-suave-alerta); color: var(--cor-alerta); }
 .pagamentos__meio--cartao_debito { background: var(--cor-suave-sucesso); color: var(--cor-sucesso); }
+
+.pagamentos__meio--dinheiro { background: var(--cor-superficie); color: var(--cor-texto-secundario); }
+
+/* Situação da conta: pago em verde, a pagar em âmbar, parcial em azul. */
+.conta-situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--espaco-sm);
+  border-radius: 999px;
+  font: var(--fonte-legenda);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.conta-situacao--paga, .conta-situacao--sem_valor { background: var(--cor-suave-sucesso); color: var(--cor-sucesso); }
+.conta-situacao--a_pagar { background: var(--cor-suave-alerta); color: var(--cor-alerta); }
+.conta-situacao--parcial { background: var(--cor-suave-info); color: var(--cor-secundaria); }
+
+/* Recebi no local */
+.recebimento-local__conta { margin: 0; color: var(--cor-texto-secundario); }
+.recebimento-local__conta strong { color: var(--cor-texto); }
+.recebimento-local__campos { display: grid; gap: var(--espaco-md); }
+.recebimento-local__formas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-sm); margin: 0; padding: 0; border: 0; min-width: 0; }
+.recebimento-local__formas legend { float: left; width: 100%; margin-bottom: var(--espaco-xs); padding: 0; font: var(--fonte-legenda); font-weight: 600; }
+.recebimento-local__forma { position: relative; cursor: pointer; min-width: 84px; height: 40px; }
+.recebimento-local__forma input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.recebimento-local__forma[data-marcado='true'] { background: var(--cor-primaria); color: var(--cor-sobre-primaria); border-color: var(--cor-primaria); }
+.recebimento-local__forma:has(input:focus-visible) { outline: 3px solid var(--cor-secundaria); outline-offset: 2px; }
+.recebimento-local__nota { margin: 0; font: var(--fonte-legenda); color: var(--cor-texto-secundario); }
+
+/* Filtros que aplicam sozinhos, todos numa linha. */
+.pagamentos__filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-sm) var(--espaco-md); }
+.pagamentos__filtros .campo:first-child { min-width: min(100%, 300px); }
+.pagamentos__prova { display: inline-flex; gap: var(--espaco-xs); align-items: center; }
+
+.pagamentos__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-sm); }
+.pagamentos__painel { display: flex; flex-direction: column; gap: var(--espaco-sm); min-height: 0; }
+.pagamentos__tipo { display: block; font: var(--fonte-legenda); font-size: 12px; color: var(--cor-texto-secundario); }
+
+/* Pacotes de diárias no perfil do pet. */
+.pacotes__lista { display: grid; gap: var(--espaco-sm); margin: var(--espaco-sm) 0 0; padding: 0; list-style: none; }
+.pacotes__item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--espaco-md); padding: var(--espaco-md); border: 1px solid var(--cor-cartao-borda); border-radius: 14px; background: var(--cor-elevado); }
+.pacotes__item > div:first-child { display: grid; gap: 4px; min-width: 220px; flex: 1; }
+.pacotes__item span { font: var(--fonte-legenda); color: var(--cor-texto-secundario); }
+.pacotes__item--cancelado { opacity: 0.6; }
+.pacotes__barra { display: block; height: 6px; border-radius: 999px; background: var(--cor-superficie); overflow: hidden; }
+.pacotes__barra span { display: block; height: 100%; background: var(--cor-primaria); border-radius: inherit; transition: width 0.4s ease; }
+.pacotes__conta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-sm); }
+.pacotes__conta > span:first-child { color: var(--cor-texto); font-weight: 700; }
+.pagamentos__quando { color: var(--cor-texto-secundario); font-size: 0.875rem; white-space: nowrap; }
+
+/* Pedido de reembolso: o botão Responder na linha e o motivo do tutor na janela. */
+.pagamentos__responder { margin-left: var(--espaco-xs); }
+.reembolso__motivo { margin: 0; font-style: italic; }

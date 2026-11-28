@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +36,11 @@ describe('Atividade da equipe na web', () => {
         });
       }),
     );
-    render(<Atividade />);
+    render(
+      <MemoryRouter>
+        <Atividade  />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('Registrou um atendimento')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Paulo Lima' })).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Pessoa'), 'f1');

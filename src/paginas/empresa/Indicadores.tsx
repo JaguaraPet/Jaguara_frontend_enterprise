@@ -6,6 +6,7 @@ import { Alerta, Botao, Campo, Cartao } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import './indicadores.css';
+import { AbasDoGrupo } from './AbasDoGrupo';
 
 type Resposta = paths['/empresas/{empresaId}/indicadores']['get']['responses']['200']['content']['application/json'];
 type Indicador = 'atendimentos' | 'faturamento' | 'taxaAceite' | 'servicos' | 'porDia';
@@ -34,6 +35,8 @@ function mesDe(hoje: Date): { de: string; ate: string } {
 export function Indicadores({ hoje: hojeTeste }: { hoje?: Date }) {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
+  // O faturamento só aparece para quem lê o financeiro (o Proprietário decide nos perfis).
+  const opcoes = INDICADORES.filter((i) => i.valor !== 'faturamento' || usuario?.permissoes.includes('financeiro:ler'));
   const [inicial] = useState(() => mesDe(hojeTeste ?? new Date()));
   const [de, setDe] = useState(inicial.de);
   const [ate, setAte] = useState(inicial.ate);
@@ -76,9 +79,22 @@ export function Indicadores({ hoje: hojeTeste }: { hoje?: Date }) {
 
   return (
     <div className="pagina">
-      <h1>Indicadores</h1>
+      <div className="pagina__cabecalho">
+        <h1>Indicadores</h1>
+        {/* PDF pela impressão do navegador: a folha sai só com os números e gráficos (sem menu). */}
+        <Botao variante="secundaria" icone="download" className="nao-imprimir" onClick={() => window.print()}>
+          Baixar PDF
+        </Botao>
+      </div>
+      <div className="nao-imprimir">
+        <AbasDoGrupo grupo="indicadores" />
+      </div>
+      <p className="so-impressao">
+        Período: {de ? new Date(`${de}T12:00:00`).toLocaleDateString('pt-BR') : ''} a{' '}
+        {ate ? new Date(`${ate}T12:00:00`).toLocaleDateString('pt-BR') : ''}
+      </p>
 
-      <form className="indicadores__filtros" onSubmit={aplicar} aria-label="Período dos indicadores">
+      <form className="indicadores__filtros nao-imprimir" onSubmit={aplicar} aria-label="Período dos indicadores">
         <Campo rotulo="De" type="date" value={de} onChange={(e) => setDe(e.target.value)} required />
         <Campo rotulo="Até" type="date" value={ate} onChange={(e) => setAte(e.target.value)} required />
         <Botao type="submit" variante="secundaria">
@@ -86,9 +102,9 @@ export function Indicadores({ hoje: hojeTeste }: { hoje?: Date }) {
         </Botao>
       </form>
 
-      <fieldset className="indicadores__escolha">
+      <fieldset className="indicadores__escolha nao-imprimir">
         <legend>Indicadores exibidos</legend>
-        {INDICADORES.map((i) => (
+        {opcoes.map((i) => (
           <label key={i.valor}>
             <input type="checkbox" checked={ve(i.valor)} onChange={() => alternar(i.valor)} />
             {i.rotulo}
@@ -108,7 +124,7 @@ export function Indicadores({ hoje: hojeTeste }: { hoje?: Date }) {
                 <strong>{dados.atendimentos}</strong>
               </div>
             )}
-            {ve('faturamento') && (
+            {ve('faturamento') && dados.faturamento !== undefined && (
               <div className="indicadores__numero">
                 <span>Faturamento</span>
                 <strong>{reais(dados.faturamento)}</strong>

@@ -52,3 +52,78 @@
   text-align: center;
   font: var(--fonte-legenda);
 }
+
+/* Escolha do tipo de estabelecimento: cartões que viram pílula amarela quando marcados. */
+.demonstracao__tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.demonstracao__tipos legend {
+  margin-bottom: var(--espaco-sm);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+.demonstracao__tipo {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: var(--espaco-md);
+  border: 1.5px solid var(--cor-cartao-borda);
+  border-radius: 16px;
+  background: var(--cor-elevado);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.demonstracao__tipo input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.demonstracao__tipo .icone {
+  color: var(--cor-destaque);
+}
+
+.demonstracao__tipo small {
+  font: var(--fonte-legenda);
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.demonstracao__tipo[data-marcado='true'] {
+  border-color: var(--cor-primaria);
+  background: var(--cor-destaque-fundo);
+  box-shadow: 0 0 0 1px var(--cor-primaria);
+}
+
+.demonstracao__tipo:has(input:focus-visible) {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .demonstracao__tipo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--cor-sombra) 50%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demonstracao__tipo {
+    transition: none;
+  }
+
+  .demonstracao__tipo:hover {
+    transform: none;
+  }
+}

@@ -21,21 +21,70 @@
 }
 
 .novo-agendamento__horarios label {
-  display: flex;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--espaco-xs);
+  justify-content: center;
+  min-width: 76px;
   min-height: var(--alvo-toque-minimo);
   padding: 0 var(--espaco-md);
   border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-padrao);
+  border-radius: 999px;
+  background: var(--cor-elevado);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+/* O círculo do rádio some: o próprio horário é o botão (o campo continua lá para teclado e leitor de tela). */
+.novo-agendamento__horarios label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.novo-agendamento__horarios label:hover:not(.novo-agendamento__horario--ocupado) {
+  border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+}
+
+.novo-agendamento__horarios label:has(input:focus-visible) {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
 }
 
 .novo-agendamento__horario--escolhido {
-  border-color: var(--cor-destaque);
-  background: var(--cor-superficie);
-  font-weight: 600;
+  border-color: var(--cor-primaria) !important;
+  background: var(--cor-primaria) !important;
+  color: var(--cor-sobre-primaria);
+}
+
+/* Horário ocupado para o pet, o profissional ou a sala escolhidos: aparece, mas não dá para escolher. */
+.novo-agendamento__horarios .novo-agendamento__horario--ocupado {
+  min-height: var(--alvo-toque-minimo);
+  border-style: dashed;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  line-height: 1.1;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.novo-agendamento__horario--ocupado .novo-agendamento__hora {
+  text-decoration: line-through;
+}
+
+.novo-agendamento__ocupado {
+  font: var(--fonte-legenda);
+  font-size: 11px;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .novo-agendamento__atalho {
@@ -52,4 +101,32 @@
 .novo-agendamento__falta {
   display: grid;
   gap: var(--espaco-sm);
+}
+
+/* Mais serviços na mesma visita: uma linha por serviço, com quem faz e o botão de tirar. */
+.novo-agendamento__visita {
+  display: grid;
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-padrao);
+}
+
+.novo-agendamento__visita legend {
+  padding: 0 var(--espaco-xs);
+  font-weight: 600;
+}
+
+.novo-agendamento__adicional {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto;
+  gap: var(--espaco-sm);
+  align-items: end;
+}
+
+@media (max-width: 599px) {
+  .novo-agendamento__adicional {
+    grid-template-columns: 1fr;
+  }
 }

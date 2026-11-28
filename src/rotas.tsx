@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router';
-import { EmJanela } from './layout/EmJanela';
+import { EmJanela, ListaComJanela } from './layout/EmJanela';
 import type { RouteObject } from 'react-router';
 import { LayoutComMenu } from './layout/LayoutComMenu';
 import { Contas } from './paginas/admin/Contas';
@@ -13,10 +13,14 @@ import { PermissoesGlobais } from './paginas/admin/PermissoesGlobais';
 import { Chamados } from './paginas/admin/Chamados';
 import { Verificacoes } from './paginas/admin/Verificacoes';
 import { Webhooks } from './paginas/admin/Webhooks';
+import { Receita } from './paginas/admin/Receita';
+import { RecebimentosJaguara } from './paginas/admin/RecebimentosJaguara';
 import { Componentes } from './paginas/Componentes';
 import { Agenda } from './paginas/empresa/Agenda';
 import { RegistrarAtendimento } from './paginas/empresa/Atendimento';
 import { Catalogo } from './paginas/empresa/Catalogo';
+import { Vendas } from './paginas/empresa/Vendas';
+import { EditarProduto } from './paginas/empresa/EditarProduto';
 import { EditarRecurso } from './paginas/empresa/EditarRecurso';
 import { EditarServico } from './paginas/empresa/EditarServico';
 import { Chat } from './paginas/empresa/Chat';
@@ -26,12 +30,14 @@ import { NovoCliente } from './paginas/empresa/NovoCliente';
 import { ConvidarFuncionario } from './paginas/empresa/ConvidarFuncionario';
 import { Funcionarios } from './paginas/empresa/Funcionarios';
 import { Horarios } from './paginas/empresa/Horarios';
+import { HospedagemECreche } from './paginas/empresa/HospedagemECreche';
 import { Indicadores } from './paginas/empresa/Indicadores';
 import { NovoAgendamento } from './paginas/empresa/NovoAgendamento';
 import { Pagamentos } from './paginas/empresa/Pagamentos';
 import { Perfis } from './paginas/empresa/Perfis';
 import { PerfilEmpresa } from './paginas/empresa/PerfilEmpresa';
 import { Avaliacoes } from './paginas/empresa/Avaliacoes';
+import { Suporte } from './paginas/empresa/Suporte';
 import { Plano } from './paginas/empresa/Plano';
 import { CadastrarPet } from './paginas/empresa/CadastrarPet';
 import { Configuracoes } from './paginas/empresa/Configuracoes';
@@ -84,25 +90,74 @@ export const rotas: RouteObject[] = [
     ),
     children: [
       { index: true, element: <Inicio /> },
-      { path: 'agenda', element: <Agenda /> },
-      { path: 'agenda/novo', element: <EmJanela fundo={<Agenda />} voltar="/agenda" rotulo="Novo agendamento"><NovoAgendamento /></EmJanela> },
+      // Listas com cadastro em janela: a lista fica montada atrás da janela (rota filha).
+      {
+        path: 'agenda',
+        element: <ListaComJanela><Agenda /></ListaComJanela>,
+        children: [{ path: 'novo', element: <EmJanela voltar="/agenda" rotulo="Novo agendamento"><NovoAgendamento /></EmJanela> }],
+      },
       { path: 'agenda/:agendamentoId/atendimento', element: <RegistrarAtendimento /> },
       { path: 'solicitacoes', element: <Solicitacoes /> },
+      { path: 'vendas', element: <Vendas /> },
       { path: 'horarios', element: <Horarios /> },
-      { path: 'catalogo', element: <Catalogo /> },
-      { path: 'catalogo/servicos/novo', element: <EmJanela fundo={<Catalogo />} voltar="/catalogo" rotulo="Novo serviço"><EditarServico /></EmJanela> },
-      { path: 'catalogo/servicos/:servicoId', element: <EditarServico /> },
-      { path: 'catalogo/recursos/novo', element: <EmJanela fundo={<Catalogo />} voltar="/catalogo?aba=recursos" rotulo="Nova sala ou equipamento"><EditarRecurso /></EmJanela> },
-      { path: 'catalogo/recursos/:recursoId', element: <EditarRecurso /> },
-      { path: 'funcionarios', element: <Funcionarios /> },
-      { path: 'funcionarios/convidar', element: <EmJanela fundo={<Funcionarios />} voltar="/funcionarios" rotulo="Convidar funcionário"><ConvidarFuncionario /></EmJanela> },
+      {
+        path: 'catalogo',
+        element: <ListaComJanela><Catalogo /></ListaComJanela>,
+        children: [
+          { path: 'servicos/novo', element: <EmJanela voltar="/catalogo" rotulo="Novo serviço"><EditarServico /></EmJanela> },
+          { path: 'recursos/novo', element: <EmJanela voltar="/catalogo?aba=recursos" rotulo="Nova sala ou equipamento"><EditarRecurso /></EmJanela> },
+          // Alterar também é em janela, com as abas Dados e Horários.
+          { path: 'servicos/:servicoId', element: <EmJanela voltar="/catalogo" rotulo="Alterar serviço"><EditarServico /></EmJanela> },
+          { path: 'recursos/:recursoId', element: <EmJanela voltar="/catalogo?aba=recursos" rotulo="Alterar sala ou equipamento"><EditarRecurso /></EmJanela> },
+          { path: 'produtos/novo', element: <EmJanela voltar="/catalogo?aba=produtos" rotulo="Novo produto"><EditarProduto /></EmJanela> },
+          { path: 'produtos/:produtoId', element: <EmJanela voltar="/catalogo?aba=produtos" rotulo="Alterar produto"><EditarProduto /></EmJanela> },
+        ],
+      },
+      {
+        // Hospedagem e creche: diárias, turmas e baias, cada uma abrindo na janela.
+        path: 'estadias',
+        element: <ListaComJanela><HospedagemECreche /></ListaComJanela>,
+        children: [
+          { path: 'diarias/nova', element: <EmJanela voltar="/estadias" rotulo="Nova diária"><EditarServico lista="/estadias" diaria /></EmJanela> },
+          { path: 'diarias/:servicoId', element: <EmJanela voltar="/estadias" rotulo="Alterar diária"><EditarServico lista="/estadias" diaria /></EmJanela> },
+          {
+            path: 'turmas/nova',
+            element: <EmJanela voltar="/estadias?aba=turmas" rotulo="Nova turma"><EditarRecurso lista="/estadias?aba=turmas" caminho="/estadias/turmas" tipoFixo="TURMA" /></EmJanela>,
+          },
+          {
+            path: 'turmas/:recursoId',
+            element: <EmJanela voltar="/estadias?aba=turmas" rotulo="Turma da creche"><EditarRecurso lista="/estadias?aba=turmas" caminho="/estadias/turmas" tipoFixo="TURMA" /></EmJanela>,
+          },
+          {
+            path: 'baias/nova',
+            element: <EmJanela voltar="/estadias?aba=baias" rotulo="Nova baia ou quarto"><EditarRecurso lista="/estadias?aba=baias" caminho="/estadias/baias" tipoFixo="BAIA" /></EmJanela>,
+          },
+          {
+            path: 'baias/:recursoId',
+            element: <EmJanela voltar="/estadias?aba=baias" rotulo="Baia ou quarto"><EditarRecurso lista="/estadias?aba=baias" caminho="/estadias/baias" tipoFixo="BAIA" /></EmJanela>,
+          },
+        ],
+      },
+      {
+        path: 'funcionarios',
+        element: <ListaComJanela><Funcionarios /></ListaComJanela>,
+        children: [{ path: 'convidar', element: <EmJanela voltar="/funcionarios" rotulo="Convidar funcionário"><ConvidarFuncionario /></EmJanela> }],
+      },
       { path: 'perfis', element: <Perfis /> },
-      { path: 'clientes', element: <Clientes /> },
-      { path: 'clientes/novo', element: <EmJanela fundo={<Clientes />} voltar="/clientes" rotulo="Novo cliente"><NovoCliente /></EmJanela> },
-      { path: 'clientes/:clienteId', element: <EditarCliente /> },
+      {
+        path: 'clientes',
+        element: <ListaComJanela><Clientes /></ListaComJanela>,
+        children: [
+          { path: 'novo', element: <EmJanela voltar="/clientes" rotulo="Novo cliente"><NovoCliente /></EmJanela> },
+          { path: ':clienteId', element: <EmJanela voltar="/clientes" rotulo="Alterar cliente"><EditarCliente /></EmJanela> },
+        ],
+      },
       { path: 'chat', element: <Chat /> },
-      { path: 'pets', element: <PetsVinculados /> },
-      { path: 'pets/novo', element: <EmJanela fundo={<PetsVinculados />} voltar="/pets" rotulo="Cadastrar pet"><CadastrarPet /></EmJanela> },
+      {
+        path: 'pets',
+        element: <ListaComJanela><PetsVinculados /></ListaComJanela>,
+        children: [{ path: 'novo', element: <EmJanela voltar="/pets" rotulo="Cadastrar pet"><CadastrarPet /></EmJanela> }],
+      },
       { path: 'pets/:petId', element: <PerfilPet /> },
       { path: 'indicadores', element: <Indicadores /> },
       { path: 'relatorios', element: <Relatorios /> },
@@ -113,9 +168,10 @@ export const rotas: RouteObject[] = [
       { path: 'seguranca', element: <Configuracoes aba="seguranca" /> },
       { path: 'privacidade', element: <Configuracoes aba="privacidade" /> },
       { path: 'configuracoes', element: <Configuracoes /> },
+      { path: 'suporte', element: <Suporte /> },
       { path: 'atividade', element: <Atividade /> },
       ...itensEmpresa
-        .filter((item) => !['/', '/agenda', '/horarios', '/solicitacoes', '/catalogo', '/funcionarios', '/perfis', '/clientes', '/chat', '/pets', '/indicadores', '/relatorios', '/pagamentos', '/privacidade', '/avaliacoes', '/plano', '/seguranca', '/configuracoes', '/atividade'].includes(item.caminho))
+        .filter((item) => !['/', '/agenda', '/horarios', '/estadias', '/solicitacoes', '/vendas', '/catalogo', '/funcionarios', '/perfis', '/clientes', '/chat', '/pets', '/indicadores', '/relatorios', '/pagamentos', '/privacidade', '/avaliacoes', '/plano', '/seguranca', '/configuracoes', '/atividade'].includes(item.caminho))
         .map((item) => ({ path: item.caminho.slice(1), element: <EmConstrucao titulo={item.rotulo} /> })),
     ],
   },
@@ -142,20 +198,32 @@ export const rotas: RouteObject[] = [
     children: [
       { index: true, element: <PainelAdmin /> },
       { path: 'logs', element: <Logs /> },
-      { path: 'integracoes', element: <Integracoes /> },
-      { path: 'integracoes/nova', element: <EmJanela fundo={<Integracoes />} voltar="/admin/integracoes" rotulo="Nova integração"><EditarIntegracao /></EmJanela> },
-      { path: 'integracoes/:integracaoId', element: <EditarIntegracao /> },
-      { path: 'webhooks', element: <Webhooks /> },
-      { path: 'webhooks/novo', element: <EmJanela fundo={<Webhooks />} voltar="/admin/webhooks" rotulo="Novo webhook"><EditarWebhook /></EmJanela> },
-      { path: 'webhooks/:webhookId', element: <EditarWebhook /> },
+      {
+        path: 'integracoes',
+        element: <ListaComJanela><Integracoes /></ListaComJanela>,
+        children: [
+          { path: 'nova', element: <EmJanela voltar="/admin/integracoes" rotulo="Nova integração"><EditarIntegracao /></EmJanela> },
+          { path: ':integracaoId', element: <EmJanela voltar="/admin/integracoes" rotulo="Alterar integração"><EditarIntegracao /></EmJanela> },
+        ],
+      },
+      {
+        path: 'webhooks',
+        element: <ListaComJanela><Webhooks /></ListaComJanela>,
+        children: [
+          { path: 'novo', element: <EmJanela voltar="/admin/webhooks" rotulo="Novo webhook"><EditarWebhook /></EmJanela> },
+          { path: ':webhookId', element: <EmJanela voltar="/admin/webhooks" rotulo="Alterar webhook"><EditarWebhook /></EmJanela> },
+        ],
+      },
       { path: 'usuarios', element: <Contas /> },
       { path: 'permissoes', element: <PermissoesGlobais /> },
       { path: 'chamados', element: <Chamados /> },
       { path: 'verificacoes', element: <Verificacoes /> },
+      { path: 'receita', element: <Receita /> },
+      { path: 'recebimentos', element: <RecebimentosJaguara /> },
       { path: 'configuracoes', element: <Configuracoes aba="seguranca" partes={['aparencia', 'seguranca']} /> },
       ...itensAdmin
         .filter(
-          (item) => !['/admin', '/admin/logs', '/admin/integracoes', '/admin/webhooks', '/admin/usuarios', '/admin/permissoes', '/admin/chamados', '/admin/verificacoes'].includes(item.caminho),
+          (item) => !['/admin', '/admin/logs', '/admin/integracoes', '/admin/webhooks', '/admin/usuarios', '/admin/permissoes', '/admin/chamados', '/admin/verificacoes', '/admin/receita', '/admin/recebimentos'].includes(item.caminho),
         )
         .map((item) => ({
           path: item.caminho.replace('/admin/', ''),

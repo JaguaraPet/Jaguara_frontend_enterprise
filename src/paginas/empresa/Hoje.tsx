@@ -1,3 +1,4 @@
+import { useTermos } from '../../sessao/useTipoEmpresa';
 import { AvisosDaConta } from './AvisosDaConta';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -51,10 +52,11 @@ function situacao(item: ItemAgenda): { rotulo: string; classe: string } {
   if (item.status === 'NAO_COMPARECEU') return { rotulo: 'Não veio', classe: 'faltou' };
   if (item.atendimentoStatus === 'EM_ANDAMENTO') return { rotulo: 'Em atendimento', classe: 'andamento' };
   if (item.status === 'REALIZADO' || item.atendimentoStatus === 'FINALIZADO') {
-    return item.pago === false
+    return item.situacaoPagamento === 'A_PAGAR' || item.situacaoPagamento === 'PARCIAL'
       ? { rotulo: 'Atendido · a receber', classe: 'receber' }
-      : { rotulo: 'Atendido', classe: 'feito' };
+      : { rotulo: item.situacaoPagamento === 'PAGA' ? 'Atendido · pago' : 'Atendido', classe: 'feito' };
   }
+  if (item.remarcadoDe) return { rotulo: 'Remarcado · esperando o tutor', classe: 'aguardando' };
   if (new Date(item.inicio) <= new Date()) return { rotulo: 'Aguardando', classe: 'aguardando' };
   return item.confirmado
     ? { rotulo: 'Confirmado', classe: 'confirmado' }
@@ -156,6 +158,7 @@ type Lado = 'pedidos' | 'vacinas' | 'cobrancas';
  * para responder ali mesmo, quem avisar sobre vacina e o que falta receber.
  */
 export function Hoje() {
+  const termos = useTermos();
   const usuario = useUsuario();
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -196,7 +199,7 @@ export function Hoje() {
   const abasLado: { chave: Lado; rotulo: string }[] = [
     { chave: 'pedidos', rotulo: `Pedidos (${resumo.solicitacoes.total})` },
     { chave: 'vacinas', rotulo: `Vacinas (${resumo.vacinas.length})` },
-    ...(temCobrancas ? [{ chave: 'cobrancas' as const, rotulo: `Cobranças (${resumo.cobrancas!.total})` }] : []),
+    ...(temCobrancas ? [{ chave: 'cobrancas' as const, rotulo: `A receber (${resumo.cobrancas!.total})` }] : []),
   ];
   const ladoAtivo = lado === 'cobrancas' && !temCobrancas ? 'pedidos' : lado;
   const atendidos = ativos.filter((a) => a.status === 'REALIZADO').length;
@@ -207,7 +210,9 @@ export function Hoje() {
       <header className="hoje__cabecalho">
         <div>
           <p className="hoje__data">{dataLonga(resumo.data)}</p>
-          <h1>{saudacao()}! Este é o dia da clínica.</h1>
+          <h1>
+            {saudacao()}! Este é o dia {termos.doEstabelecimento}.
+          </h1>
         </div>
         <Link className="hoje__novo" to="/agenda/novo">
           Novo agendamento
@@ -231,7 +236,7 @@ export function Hoje() {
           </span>
         </Link>
         {resumo.cobrancas && (
-          <Link className="hoje-numero hoje-numero--link" to="/pagamentos">
+          <Link className="hoje-numero hoje-numero--link" to="/pagamentos?aba=receber">
             <span className="hoje-numero__valor">{reais(resumo.cobrancas.valor)}</span>
             <span className="hoje-numero__rotulo">a receber · {resumo.cobrancas.total} em aberto</span>
           </Link>
@@ -369,8 +374,8 @@ export function Hoje() {
           {resumo.cobrancas && resumo.cobrancas.total > 0 && (
             <section className="hoje-painel" role="tabpanel" aria-labelledby="titulo-cobrancas" hidden={ladoAtivo !== 'cobrancas'}>
               <div className="hoje-bloco__topo">
-                <h2 id="titulo-cobrancas">Cobranças em aberto</h2>
-                <Link className="botao-link" to="/pagamentos">Pagamentos</Link>
+                <h2 id="titulo-cobrancas">A receber</h2>
+                <Link className="botao-link" to="/pagamentos?aba=receber">Ver tudo e receber</Link>
               </div>
               <ul className="hoje-lista rolagem-interna">
                 {resumo.cobrancas.itens.map((c) => (

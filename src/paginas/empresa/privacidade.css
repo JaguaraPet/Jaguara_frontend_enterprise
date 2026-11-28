@@ -1,3 +1,10 @@
+/* Os blocos (termos, seus dados, zona de risco) ficam separados, como cartões. */
+.privacidade {
+  display: grid;
+  gap: var(--espaco-md);
+  align-content: start;
+}
+
 .privacidade__termos {
   list-style: none;
   margin: 0;
@@ -10,4 +17,32 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-sm, 8px);
+}
+
+/* Zona de risco: ação que encerra a conta, separada do resto e com contorno de alerta. */
+.privacidade__risco {
+  display: grid;
+  gap: var(--espaco-sm);
+  justify-items: start;
+  padding: var(--espaco-lg);
+  border: 1px solid color-mix(in srgb, var(--cor-erro) 45%, transparent);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-suave-erro);
+}
+
+.privacidade__risco h2 {
+  margin: 0;
+  font: var(--fonte-titulo-2);
+  color: var(--cor-erro);
+}
+
+.privacidade__risco p {
+  margin: 0;
+}
+
+.privacidade__consequencias {
+  display: grid;
+  gap: var(--espaco-xs);
+  margin: 0;
+  padding-left: 1.25rem;
 }

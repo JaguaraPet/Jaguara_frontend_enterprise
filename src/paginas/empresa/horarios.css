@@ -183,3 +183,16 @@
     margin-left: 0;
   }
 }
+
+/* Painel da aba (profissionais ou salas): escolha e botão em cima, a semana ocupa o resto e rola. */
+.horarios__painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+  min-height: 0;
+}
+
+.horarios__painel > .preenche {
+  flex: 1 1 0;
+  min-height: 0;
+}

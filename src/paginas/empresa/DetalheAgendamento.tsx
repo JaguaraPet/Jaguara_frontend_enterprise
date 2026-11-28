@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Dialogo } from '../../componentes';
+import { Alerta, Botao, Campo, Dialogo, Icone } from '../../componentes';
+import { ContaEEstadia } from './ContaEEstadia';
+import { MARCAS_DA_AGENDA } from './LegendaAgenda';
 import { mensagemDoErro } from '../admin/erros';
 import { hora } from './semana';
 import '../admin/admin.css';
@@ -13,6 +15,10 @@ export type AgendamentoDaAgenda = components['schemas']['Agendamento'] & {
   tutorNome?: string;
   profissionalNome?: string;
   recursoNome?: string;
+  /** Profissionais e recursos a mais, pelo nome. */
+  outrosNomes?: string[];
+  situacaoPagamento?: components['schemas']['SituacaoConta'];
+  saldo?: number;
 };
 type Detalhe = components['schemas']['AgendamentoDetalhe'];
 
@@ -31,6 +37,11 @@ interface Props {
   aoFechar: () => void;
   /** Remarcado ou cancelado: a agenda recarrega e mostra o aviso. */
   aoMudar: (aviso: string) => void;
+  /** Tem pagamento:registrar (o "Recebi no local"). */
+  podeRegistrarPagamento?: boolean;
+  /** Tem atendimento:editar (entrada, saída e diário da estadia). */
+  podeAtender?: boolean;
+  pagamentoAntecipado?: boolean;
 }
 
 const SITUACAO: Record<string, string> = {
@@ -57,7 +68,18 @@ function partes(iso: string): { dia: string; horario: string } {
  * (FA3, com o conflito da FA4) e cancelar com confirmação e motivo (FA5 e FA6). O tutor recebe o
  * aviso por e-mail nas duas mudanças.
  */
-export function DetalheAgendamento({ agendamento, podeEditar, profissionais, recursos, agora, aoFechar, aoMudar }: Props) {
+export function DetalheAgendamento({
+  agendamento,
+  podeEditar,
+  profissionais,
+  recursos,
+  agora,
+  aoFechar,
+  aoMudar,
+  podeRegistrarPagamento = false,
+  podeAtender = false,
+  pagamentoAntecipado = false,
+}: Props) {
   const [modo, setModo] = useState<'ver' | 'remarcar' | 'cancelar'>('ver');
   const [detalhe, setDetalhe] = useState<Detalhe | null>(null);
   const [form, setForm] = useState({ dia: '', horario: '', profissionalId: '', recursoId: '' });
@@ -114,7 +136,7 @@ export function DetalheAgendamento({ agendamento, podeEditar, profissionais, rec
     const duracao = new Date(fim).getTime() - new Date(inicio).getTime();
     setEnviando(true);
     setErro(null);
-    const { error } = await api.PATCH('/agendamentos/{agendamentoId}', {
+    const { data: remarcado, error } = await api.PATCH('/agendamentos/{agendamentoId}', {
       params: { path: { agendamentoId: a.id! } },
       body: {
         dataHoraInicio: novoInicio.toISOString(),
@@ -129,7 +151,13 @@ export function DetalheAgendamento({ agendamento, podeEditar, profissionais, rec
       return;
     }
     fechar();
-    aoMudar(`Agendamento remarcado para ${formatoData.format(novoInicio)}, às ${hora(novoInicio.toISOString())}. O tutor foi avisado por e-mail.`);
+    // Tutor com o app: o novo horário espera o aceite dele; sem app, a clínica combina por telefone.
+    aoMudar(
+      `Agendamento remarcado para ${formatoData.format(novoInicio)}, às ${hora(novoInicio.toISOString())}. ` +
+        (remarcado?.remarcadoDe
+          ? 'O tutor recebeu o aviso no app e precisa aceitar o novo horário.'
+          : 'O tutor foi avisado por e-mail.'),
+    );
   }
 
   async function cancelar() {
@@ -238,18 +266,90 @@ export function DetalheAgendamento({ agendamento, podeEditar, profissionais, rec
     );
   }
 
-  const linhas: [string, string][] = [
-    ['Quando', `${formatoData.format(new Date(inicio))}, das ${hora(inicio)} às ${hora(fim)}`],
+  // A mesma marca do cartão, com o significado escrito (a legenda da agenda usa a mesma lista).
+  const marca = (classe: string) => {
+    const m = MARCAS_DA_AGENDA.find((x) => x.classe === classe);
+    return m ? (
+      <span className="detalhe-agendamento__marca">
+        <span className={`agenda__marca agenda__marca--${m.classe}`} aria-hidden="true">
+          <Icone nome={m.icone} tamanho={13} />
+        </span>
+        <span>
+          <strong>{m.texto}.</strong> {m.explicacao}
+        </span>
+      </span>
+    ) : null;
+  };
+  const classeSituacao =
+    a.status === 'AGENDADO'
+      ? a.remarcadoDe
+        ? 'aguardando'
+        : a.confirmadoEm
+          ? 'confirmado'
+          : ''
+      : (a.status ?? '').toLowerCase();
+
+  const linhas: [string, ReactNode][] = [
+    [
+      'Quando',
+      a.estadia
+        ? `De ${formatoData.format(new Date(inicio))}, às ${hora(inicio)}, até ${formatoData.format(new Date(fim))}, às ${hora(fim)}${a.diarias ? ` (${a.diarias} ${a.diarias === 1 ? 'diária' : 'diárias'})` : ''}`
+        : `${formatoData.format(new Date(inicio))}, das ${hora(inicio)} às ${hora(fim)}`,
+    ],
     ['Pet', a.petNome ?? detalhe?.petNome ?? 'Pet'],
     ['Tutor', detalhe?.tutorNome ?? 'Cliente sem tutor no app'],
-    ['Profissional', a.profissionalNome ?? detalhe?.profissionalNome ?? 'Sem profissional definido'],
-    ['Sala ou equipamento', a.recursoNome ?? 'Nenhum'],
-    ['Situação', SITUACAO[a.status ?? ''] ?? a.status ?? ''],
+    // Estadia ocupa uma vaga, não a agenda da equipe: o profissional só aparece se houver.
+    ...(a.estadia && !(a.profissionalNome ?? detalhe?.profissionalNome)
+      ? []
+      : ([
+          [
+            (a.profissionaisExtras?.length ?? 0) > 0 ? 'Profissionais' : 'Profissional',
+            [
+              a.profissionalNome ?? detalhe?.profissionalNome ?? 'Sem profissional definido',
+              // Os nomes dos a mais vêm primeiro em outrosNomes, na ordem dos ids.
+              ...(a.outrosNomes ?? []).slice(0, a.profissionaisExtras?.length ?? 0),
+            ].join(', '),
+          ],
+        ] as [string, ReactNode][])),
+    [a.estadia ? 'Vaga' : 'Sala ou equipamento', a.recursoNome ?? 'Nenhum'],
+    ...((detalhe?.recursosExtras ?? []).length > 0
+      ? ([['Também ocupa', (detalhe?.recursosExtras ?? []).join(', ')]] as [string, ReactNode][])
+      : []),
+    ['Situação', marca(classeSituacao) ?? SITUACAO[a.status ?? ''] ?? a.status ?? ''],
   ];
-  if (a.status === 'AGENDADO') linhas.push(['Presença', a.confirmadoEm ? 'Confirmada pelo tutor' : 'Ainda não confirmada']);
+  if (a.status === 'AGENDADO' && a.remarcadoDe) {
+    linhas.push([
+      'Remarcação',
+      `Esperando o tutor aceitar no app (era ${formatoData.format(new Date(a.remarcadoDe))}, às ${hora(a.remarcadoDe)})`,
+    ]);
+  } else if (a.status === 'AGENDADO') {
+    linhas.push(['Presença', a.confirmadoEm ? 'Confirmada pelo tutor no lembrete do app' : 'Ainda não confirmada pelo tutor']);
+  }
   if (detalhe && detalhe.alergias.length > 0) linhas.push(['Alergias', detalhe.alergias.join(', ')]);
+  const visita = detalhe?.visita ?? [];
+  if (visita.length > 1) {
+    linhas.push([
+      'Mesma visita',
+      <ol key="visita" className="detalhe__visita">
+        {visita.map((v) => (
+          <li key={v.id} aria-current={v.id === a.id ? 'true' : undefined}>
+            {v.dataHoraInicio ? hora(v.dataHoraInicio) : ''} {v.servico}
+            {v.profissional ? ` · ${v.profissional}` : ''}
+            {v.status === 'CANCELADO' ? ' (cancelado)' : ''}
+          </li>
+        ))}
+      </ol>,
+    ]);
+  }
   if (typeof a.precoContratado === 'number') {
-    linhas.push(['Preço contratado', a.precoContratado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })]);
+    linhas.push([
+      'Preço contratado',
+      a.pacoteId
+        ? 'Pelo pacote de diárias'
+        : detalhe?.plano
+          ? `Pelo plano ${detalhe.plano}`
+          : a.precoContratado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+    ]);
   }
 
   return (
@@ -281,6 +381,17 @@ export function DetalheAgendamento({ agendamento, podeEditar, profissionais, rec
           </div>
         ))}
       </dl>
+      <ContaEEstadia
+        agendamento={a}
+        podeRegistrarPagamento={podeRegistrarPagamento}
+        podeAtender={podeAtender}
+        pagamentoAntecipado={pagamentoAntecipado}
+        agora={agora}
+        aoMudar={(aviso) => {
+          fechar();
+          aoMudar(aviso);
+        }}
+      />
     </Dialogo>
   );
 }

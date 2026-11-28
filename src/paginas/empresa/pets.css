@@ -12,29 +12,127 @@
 .pets__lista {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--espaco-md);
+  gap: var(--espaco-sm);
   margin: 0;
-  padding: 0;
+  /* Folga para o cartão subir e fazer sombra no hover sem ser cortado pela área que rola. */
+  padding: 4px 4px 12px;
   list-style: none;
 }
 
+/*
+ * Cartão do pet: foto, nome com o sexo, espécie, raça e idade (sem cortar: quebra a linha), o tutor,
+ * o que o tutor liberou e por que o pet aparece aqui, em etiquetas com nome.
+ */
 .pets__cartao {
   display: flex;
-  flex-direction: column;
-  gap: var(--espaco-xs);
+  align-items: flex-start;
+  gap: var(--espaco-md);
   height: 100%;
   padding: var(--espaco-md);
   border: 1px solid var(--cor-cartao-borda);
-  border-radius: var(--raio-padrao);
+  border-radius: 14px;
   background: var(--cor-cartao);
   backdrop-filter: blur(12px);
   color: var(--cor-texto);
   text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pets__cartao:hover,
 .pets__cartao:focus-visible {
   border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--cor-sombra) 35%, transparent);
+}
+
+.pets__avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pets__avatar--vazio {
+  display: grid;
+  place-items: center;
+  background: var(--cor-destaque-fundo);
+  color: var(--cor-destaque);
+}
+
+.pets__dados {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.pets__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--espaco-sm);
+}
+
+.pets__nome {
+  overflow-wrap: anywhere;
+}
+
+.pets__sexo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--cor-suave-info);
+  color: var(--cor-secundaria);
+}
+
+.pets__sexo--femea {
+  background: color-mix(in srgb, var(--cor-erro) 12%, transparent);
+  color: color-mix(in srgb, var(--cor-erro) 80%, var(--cor-texto));
+}
+
+.pets__linha {
+  font: var(--fonte-legenda);
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.pets__linha--tutor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cor-secundaria);
+  font-weight: 600;
+}
+
+.pets__linha--secoes {
+  font-size: 12px;
+}
+
+.pets__motivos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.pets__motivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--cor-suave-info);
+  color: var(--cor-secundaria);
 }
 
 .pets__etiquetas {
@@ -98,11 +196,38 @@
   display: flex;
   align-items: center;
   gap: var(--espaco-md);
+  margin-bottom: var(--espaco-md);
+}
+
+.pets__identidade {
+  min-width: 0;
+}
+
+.pets__identidade h1 {
+  margin: 0;
+}
+
+/* Espécie, tutor e vínculos na mesma linha, embaixo do nome (quebra só se não couber). */
+.pets__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-xs) var(--espaco-md);
+  margin: 2px 0 0;
+  color: var(--cor-texto-secundario);
+}
+
+.pets__resumo .pets__etiqueta {
+  font-size: 13px;
+}
+
+.perfil__filtros-linha {
+  align-items: flex-end;
 }
 
 .pets__foto {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -158,4 +283,295 @@
 /* A descrição da linha do tempo pode ser longa: quebra a linha em vez de alargar a tabela. */
 .perfil__descricao {
   white-space: normal !important;
+}
+
+.perfil__atrasada {
+  color: var(--cor-erro);
+  font-weight: 700;
+}
+
+/* Dia a dia do pet (peso, alimentação e rotinas que o tutor liberou), só para ver. */
+.dia-a-dia__curva {
+  margin: 0;
+}
+
+.dia-a-dia__curva svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+}
+
+.dia-a-dia__guia {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+}
+
+.dia-a-dia__linha {
+  fill: none;
+  stroke: var(--cor-secundaria);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dia-a-dia__ponto {
+  fill: var(--cor-secundaria);
+  stroke: var(--cor-cartao);
+  stroke-width: 2;
+}
+
+.dia-a-dia__ponto--clinica {
+  fill: var(--cor-destaque);
+}
+
+.dia-a-dia__ponto--atual {
+  stroke: var(--cor-primaria);
+  stroke-width: 3;
+}
+
+.dia-a-dia__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-xs) var(--espaco-sm);
+  margin: var(--espaco-xs) 0 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.dia-a-dia__bolinha {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-secundaria);
+}
+
+.dia-a-dia__bolinha--clinica {
+  background: var(--cor-destaque);
+}
+
+/* Cada item da legenda fica inteiro (bolinha e texto juntos), sem quebrar no meio. */
+.dia-a-dia__item-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Peso atual em destaque, com a variação desde a pesagem anterior. */
+.dia-a-dia__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-xs) var(--espaco-sm);
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.dia-a-dia__atual {
+  font: var(--fonte-titulo-2);
+  color: var(--cor-texto);
+}
+
+.dia-a-dia__variacao {
+  padding: 2px var(--espaco-sm);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  white-space: nowrap;
+}
+
+/* Embaixo de cada ponta da curva: o peso e a data, alinhados à ponta. */
+.dia-a-dia__ponta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.dia-a-dia__ponta strong {
+  color: var(--cor-texto);
+}
+
+.dia-a-dia__ponta--fim {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* Área invisível em volta de cada ponto: o balão do produto aparece ao chegar perto. */
+.dia-a-dia__alvo {
+  fill: transparent;
+  cursor: help;
+}
+
+.dia-a-dia__alvo:hover {
+  fill: color-mix(in srgb, var(--cor-secundaria) 14%, transparent);
+}
+
+.dia-a-dia__eixo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-xs) var(--espaco-md);
+  margin-top: var(--espaco-xs);
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.dia-a-dia__nota {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.dia-a-dia__sintomas li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+}
+
+.dia-a-dia__sintoma--forte strong {
+  color: var(--cor-erro);
+}
+
+.dia-a-dia__foto {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* Cartões que abrem o histórico completo: o cartão todo é clicável, com o "Ver tudo" no canto. */
+.cartao--historico {
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cartao--historico:hover {
+  border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--cor-sombra) 50%, transparent);
+}
+
+.cartao__ver-tudo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 var(--espaco-sm);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 999px;
+  background: var(--cor-elevado);
+  color: var(--cor-secundaria);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cartao--historico:hover .cartao__ver-tudo,
+.cartao__ver-tudo:hover {
+  border-color: var(--cor-secundaria);
+}
+
+/* Janela do histórico: filtros no topo, a curva e a tabela que rola por dentro. */
+.historico {
+  display: grid;
+  gap: var(--espaco-md);
+  min-width: min(720px, 100%);
+}
+
+.historico__subtitulo {
+  margin: var(--espaco-sm) 0 0;
+  font-size: 1rem;
+}
+
+.historico__resumo,
+.historico__vazio {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.historico__tabela {
+  max-height: 52vh;
+  overflow: auto;
+}
+
+.historico__tabela table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.historico__tabela th,
+.historico__tabela td {
+  padding: var(--espaco-xs) var(--espaco-sm);
+  border-bottom: 1px solid var(--cor-cartao-borda);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.historico__tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--cor-elevado);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+/* Turma da creche no perfil do pet: o nome, ou a escolha para quem pode mudar. */
+.pets__turma {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  font: var(--fonte-legenda);
+}
+
+.pets__turma select {
+  min-height: 30px;
+  padding: 0 var(--espaco-sm);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 8px;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+/* Linha do tempo: o atendimento abre o registro; o valor com a situação do pagamento. */
+.perfil__link-atendimento {
+  font-weight: 700;
+}
+
+.perfil__detalhe {
+  display: block;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.perfil__valor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.perfil__valor > span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+.perfil__valor > span[data-situacao='pago'] {
+  color: var(--cor-sucesso);
+}
+
+.perfil__valor > span[data-situacao='aberto'] {
+  color: var(--cor-erro);
 }

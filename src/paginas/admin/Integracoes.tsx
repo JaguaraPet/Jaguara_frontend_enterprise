@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Icone } from '../../componentes';
+import { Alerta, Botao, BotaoLink, Icone } from '../../componentes';
 import { TIPOS_INTEGRACAO } from './itensIntegracao';
 import './logs.css';
 import './admin.css';
@@ -98,9 +98,9 @@ export function Integracoes() {
                     <Botao variante="secundaria" onClick={() => void testar(i)}>
                       Testar
                     </Botao>
-                    <Link className="botao botao--texto" to={`/admin/integracoes/${i.id}`} aria-label={`Alterar ${i.nome}`}>
+                    <BotaoLink to={`/admin/integracoes/${i.id}`} aria-label={`Alterar ${i.nome}`}>
                       Alterar
-                    </Link>
+                    </BotaoLink>
                     <Botao variante="texto" onClick={() => void alternar(i)}>
                       {i.ativa ? 'Desativar' : 'Ativar'}
                     </Botao>

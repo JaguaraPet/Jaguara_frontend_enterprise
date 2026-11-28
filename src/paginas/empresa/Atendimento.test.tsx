@@ -155,6 +155,49 @@ describe('UC-23 · Registrar atendimento na web', () => {
     expect(tratamentos.map((t) => (t as { medicamento: string }).medicamento)).toEqual(['Amoxicilina', 'Meloxicam']);
   });
 
+  it('deve mandar o peso do pet para a curva do tutor só com a edição clínica', async () => {
+    entrar();
+    let enviado: Record<string, unknown> = {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/servicos')) return json(servicos);
+        if (/\/agendamentos\/[^/]+$/.test(caminho)) return json({ ...detalhe, podeRegistrarSaude: true });
+        if (entrada.method === 'POST') {
+          enviado = JSON.parse(await entrada.text()) as Record<string, unknown>;
+          return json({ id: 'at1', status: 'FINALIZADO', procedimentosRealizados: 'Banho', total: 150, finalizadoEm: '2026-11-22T14:00:00Z', itens: [{ servicoId: 's1', quantidade: 1, valorUnitario: 150 }] }, 201);
+        }
+        return json({ title: 'Não encontrado' }, 404);
+      }),
+    );
+    abrir();
+    await userEvent.type(await screen.findByLabelText('Procedimentos realizados'), 'Banho');
+    await userEvent.type(screen.getByLabelText('Peso do pet hoje (kg, opcional)'), '29,5');
+    while (!screen.queryByRole('button', { name: 'Registrar atendimento' })) {
+      await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar atendimento' }));
+    expect(await screen.findByText('Atendimento registrado')).toBeInTheDocument();
+    expect(enviado.pesoKg).toBe(29.5);
+  });
+
+  it('não deve pedir o peso sem a edição clínica liberada', async () => {
+    entrar();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/servicos')) return json(servicos);
+        if (/\/agendamentos\/[^/]+$/.test(caminho)) return json(detalhe);
+        return json({ title: 'Não encontrado' }, 404);
+      }),
+    );
+    abrir();
+    expect(await screen.findByLabelText('Procedimentos realizados')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Peso do pet hoje (kg, opcional)')).not.toBeInTheDocument();
+  });
+
   it('CT-23-02: deve alterar o registro finalizado com justificativa', async () => {
     entrar();
     let enviado: unknown;
