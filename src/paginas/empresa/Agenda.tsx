@@ -32,6 +32,8 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
   const empresaId = usuario?.empresaId ?? '';
   const podeAtender = usuario?.permissoes.includes('atendimento:ler') ?? false;
   const podeAgendar = usuario?.permissoes.includes('agenda:editar') ?? false;
+  const podeCadastrarHorario = usuario?.permissoes.includes('recurso:editar') ?? false;
+  const [semHorarios, setSemHorarios] = useState(false);
   const [segunda, setSegunda] = useState(() => inicioDaSemana(hoje));
   const [profissionalId, setProfissionalId] = useState('');
   const [recursoId, setRecursoId] = useState('');
@@ -51,8 +53,11 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
     void Promise.all([
       api.GET('/empresas/{empresaId}/funcionarios', caminho).catch(() => ({ data: undefined })),
       api.GET('/empresas/{empresaId}/recursos', caminho).catch(() => ({ data: undefined })),
-    ]).then(([funcionarios, lista]) => {
+      api.GET('/empresas/{empresaId}/horarios-atuacao', caminho).catch(() => ({ data: undefined })),
+    ]).then(([funcionarios, lista, horarios]) => {
       if (!ativo) return;
+      // UC-24 FA14: sem nenhum horário de atuação, a agenda não oferece horários livres.
+      setSemHorarios(Array.isArray(horarios.data) && horarios.data.length === 0);
       setProfissionais(
         (funcionarios.data ?? [])
           .filter((f) => f.ativo !== false)
@@ -168,6 +173,20 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
       </div>
 
       {erro && <Alerta tipo="erro" titulo="Não foi possível carregar a agenda" />}
+      {semHorarios && (
+        <div className="agenda__sem-horarios" role="status">
+          <Icone nome="calendar-month-outline" tamanho={20} />
+          <p>
+            <strong>Nenhum horário de atuação cadastrado.</strong> Sem eles, os tutores não veem horários livres para
+            pedir.
+          </p>
+          {podeCadastrarHorario && (
+            <Link className="botao-link botao-link--primaria" to="/horarios">
+              Cadastrar horários
+            </Link>
+          )}
+        </div>
+      )}
       {aviso && <Alerta tipo="sucesso" titulo={aviso} />}
       {agenda === null ? (
         <p role="status">Carregando…</p>

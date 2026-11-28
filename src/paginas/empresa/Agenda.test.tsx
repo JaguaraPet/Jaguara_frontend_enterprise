@@ -40,6 +40,7 @@ describe('UC-24 · Agenda semanal na web', () => {
         const url = new URL(entrada.url);
         if (url.pathname.endsWith('/funcionarios')) return json([{ id: 'f1', nome: 'Dra. Júlia', ativo: true }]);
         if (url.pathname.endsWith('/recursos')) return json([{ id: 'r1', nome: 'Sala 1', ativo: true }]);
+        if (url.pathname.endsWith('/horarios-atuacao')) return json([{ id: 'h1' }]);
         consultas.push(url.search);
         return json({
           agendamentos: [
@@ -192,5 +193,31 @@ describe('UC-24 · Agenda semanal na web', () => {
     const janela = await screen.findByRole('dialog');
     expect(within(janela).queryByRole('button', { name: 'Remarcar' })).not.toBeInTheDocument();
     expect(within(janela).queryByRole('button', { name: 'Cancelar agendamento' })).not.toBeInTheDocument();
+  });
+
+  it('UC-24 FA14: deve avisar quando não há horário de atuação e levar ao cadastro', async () => {
+    vi.spyOn(sessao, 'usuario', 'get').mockReturnValue({
+      id: 'e1',
+      tipo: 'EMPRESA',
+      perfil: 'Proprietário',
+      empresaId: 'e1',
+      permissoes: ['agenda:ler', 'recurso:editar'],
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((entrada: Request) => {
+        const url = new URL(entrada.url);
+        if (url.pathname.endsWith('/funcionarios') || url.pathname.endsWith('/recursos')) return json([]);
+        if (url.pathname.endsWith('/horarios-atuacao')) return json([]);
+        return json({ agendamentos: [], solicitacoesPendentes: [] });
+      }),
+    );
+    render(
+      <MemoryRouter>
+        <Agenda hoje={new Date(2026, 10, 19, 15)} />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Nenhum horário de atuação cadastrado.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cadastrar horários' })).toHaveAttribute('href', '/horarios');
   });
 });
