@@ -8,5 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/testes/setup.ts'],
     css: true,
+    // Os testes de ponta a ponta (e2e/) rodam no Playwright, não no Vitest.
+    exclude: ['**/node_modules/**', 'e2e/**'],
   },
 });
