@@ -42,3 +42,14 @@
   padding: var(--espaco-xs) var(--espaco-sm);
   border-bottom: 1px solid var(--cor-borda);
 }
+
+.catalogo__ativo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+}
+
+.catalogo__secao {
+  margin: var(--espaco-md) 0 0;
+  font: var(--fonte-titulo-2);
+}

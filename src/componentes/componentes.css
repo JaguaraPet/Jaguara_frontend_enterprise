@@ -424,3 +424,41 @@ label:has(> input[type='radio']) {
   font: var(--fonte-legenda);
   font-weight: 600;
 }
+
+/* Janela por cima da página (Dialogo): caixa central, fundo escurecido e ações no rodapé. */
+.dialogo {
+  width: min(480px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+}
+
+.dialogo::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialogo__caixa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+  padding: var(--espaco-xl);
+}
+
+.dialogo__titulo {
+  margin: 0;
+  font: var(--fonte-titulo-2);
+}
+
+.dialogo__caixa p {
+  margin: 0;
+}
+
+.dialogo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-sm);
+}

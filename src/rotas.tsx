@@ -14,6 +14,8 @@ import { Componentes } from './paginas/Componentes';
 import { Agenda } from './paginas/empresa/Agenda';
 import { RegistrarAtendimento } from './paginas/empresa/Atendimento';
 import { Catalogo } from './paginas/empresa/Catalogo';
+import { EditarRecurso } from './paginas/empresa/EditarRecurso';
+import { EditarServico } from './paginas/empresa/EditarServico';
 import { Chat } from './paginas/empresa/Chat';
 import { Clientes } from './paginas/empresa/Clientes';
 import { Funcionarios } from './paginas/empresa/Funcionarios';
@@ -82,6 +84,10 @@ export const rotas: RouteObject[] = [
       { path: 'solicitacoes', element: <Solicitacoes /> },
       { path: 'horarios', element: <Horarios /> },
       { path: 'catalogo', element: <Catalogo /> },
+      { path: 'catalogo/servicos/novo', element: <EditarServico /> },
+      { path: 'catalogo/servicos/:servicoId', element: <EditarServico /> },
+      { path: 'catalogo/recursos/novo', element: <EditarRecurso /> },
+      { path: 'catalogo/recursos/:recursoId', element: <EditarRecurso /> },
       { path: 'funcionarios', element: <Funcionarios /> },
       { path: 'perfis', element: <Perfis /> },
       { path: 'clientes', element: <Clientes /> },
