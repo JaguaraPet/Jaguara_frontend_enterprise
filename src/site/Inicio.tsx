@@ -1,28 +1,30 @@
 import { Link } from 'react-router';
+import { Icone } from '../componentes/Icone';
+import type { NomeIcone } from '../componentes/icones';
 import { caminhoSite, URL_APK, urlEnterprise, urlTutor } from './enderecos';
 
 const PASSOS = [
   {
     titulo: 'Agende pelo app',
     texto: 'O tutor encontra a clínica ou o pet shop, vê os horários livres e pede o agendamento.',
-    icone: '📅',
+    icone: 'calendar-month-outline',
   },
   {
     titulo: 'Receba o lembrete',
     texto: 'Um dia antes e duas horas antes, com “confirmar presença” num toque. A clínica vê quem confirmou.',
-    icone: '🔔',
+    icone: 'bell-outline',
   },
   {
     titulo: 'Atendimento registrado',
     texto: 'A clínica registra a vacina, o exame ou a receita no próprio atendimento.',
-    icone: '🩺',
+    icone: 'stethoscope',
   },
   {
     titulo: 'A carteira se atualiza',
     texto: 'A vacina chega ao app com o selo da clínica e o lembrete da próxima dose já marcado.',
-    icone: '✅',
+    icone: 'check-circle-outline',
   },
-];
+] satisfies { titulo: string; texto: string; icone: NomeIcone }[];
 
 const PARA_TUTORES = [
   ['Carteira de vacinação', 'Com o selo da clínica que aplicou e o lembrete da próxima dose.'],
@@ -61,7 +63,7 @@ export function Inicio() {
           <div className="site-caminhos">
             <article className="site-caminho">
               <span className="site-caminho__icone" aria-hidden="true">
-                🐶
+                <Icone nome="dog" />
               </span>
               <h2>Para tutores</h2>
               <p>Vacinas, remédios, consultas e lembretes do seu pet, de graça.</p>
@@ -82,7 +84,7 @@ export function Inicio() {
             </article>
             <article className="site-caminho site-caminho--empresa">
               <span className="site-caminho__icone" aria-hidden="true">
-                🏥
+                <Icone nome="storefront-outline" />
               </span>
               <h2>Para empresas</h2>
               <p>Agenda, clientes, atendimento e pagamentos para clínicas e pet shops.</p>
@@ -108,7 +110,7 @@ export function Inicio() {
               <li key={p.titulo} className="site-passo">
                 <span className="site-passo__numero">{i + 1}</span>
                 <span className="site-passo__icone" aria-hidden="true">
-                  {p.icone}
+                  <Icone nome={p.icone} />
                 </span>
                 <h3>{p.titulo}</h3>
                 <p>{p.texto}</p>

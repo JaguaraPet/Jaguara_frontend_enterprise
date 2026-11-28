@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
+import { Icone } from '../componentes/Icone';
 import { caminhoSite, urlEnterprise } from './enderecos';
 import './site.css';
 
@@ -19,7 +20,7 @@ export function LayoutSite() {
         <div className="site-topo__conteudo">
           <Link to={caminhoSite('/')} className="site-marca" aria-label="Jaguara, página inicial">
             <span className="site-marca__icone" aria-hidden="true">
-              🐾
+              <Icone nome="paw" />
             </span>
             Jaguara
           </Link>
@@ -39,7 +40,7 @@ export function LayoutSite() {
         <div className="site-rodape__conteudo">
           <div>
             <p className="site-marca site-marca--rodape">
-              <span aria-hidden="true">🐾</span> Jaguara
+              <Icone nome="paw" /> Jaguara
             </p>
             <p>A vida do seu pet num lugar só, levada a qualquer clínica.</p>
           </div>

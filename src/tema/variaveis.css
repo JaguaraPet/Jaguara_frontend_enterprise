@@ -1,30 +1,51 @@
 /*
- * Tokens do UX-02 como variáveis CSS. Os valores são os de src/tema/tokens.ts
- * (o teste tokens.test.ts confere que os dois estão iguais).
+ * Tokens da identidade Selvagem (UX-02) como variáveis CSS. As cores vêm de src/tema/paletas.ts
+ * (o teste tokens.test.ts confere que os dois estão iguais): o modo claro fica em :root e o
+ * escuro em [data-tema='escuro'], que o index.html liga conforme a escolha guardada ou o sistema.
  */
 :root {
-  --cor-primaria: #8a4b0f;
-  --cor-primaria-escura: #5e3209;
-  --cor-secundaria: #1f5c4a;
-  --cor-fundo: #ffffff;
-  --cor-superficie: #f7f3ee;
-  --cor-texto: #1e1b18;
-  --cor-texto-secundario: #5c554e;
-  --cor-sucesso: #1e7b3a;
+  color-scheme: light;
+  /* A pata da marca (Material Design Icons), usada como máscara nos títulos. */
+  --icone-pata: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M8.34 3Q9.23 2.86 10.05 3.7Q10.88 4.55 11.13 5.88Q11.39 7.22 10.97 8.25Q10.55 9.28 9.68 9.42Q8.81 9.56 7.97 8.72Q7.12 7.88 6.87 6.54Q6.61 5.2 7.03 4.17Q7.45 3.14 8.34 3ZM15.52 3Q16.41 3.14 16.83 4.17Q17.25 5.2 16.99 6.54Q16.73 7.88 15.91 8.72Q15.09 9.56 14.2 9.42Q13.31 9.28 12.87 8.25Q12.42 7.22 12.7 5.88Q12.98 4.55 13.8 3.7Q14.62 2.86 15.52 3ZM3 7.59Q3.84 7.22 4.88 7.8Q5.91 8.39 6.49 9.56Q7.08 10.73 6.89 11.84Q6.7 12.94 5.86 13.29Q5.02 13.64 4.01 13.08Q3 12.52 2.41 11.32Q1.83 10.12 1.99 9.05Q2.16 7.97 3 7.59ZM21 7.59Q21.84 7.97 22.01 9.05Q22.17 10.12 21.59 11.32Q21 12.52 19.99 13.08Q18.98 13.64 18.14 13.29Q17.3 12.94 17.11 11.84Q16.92 10.73 17.51 9.56Q18.09 8.39 19.12 7.8Q20.16 7.22 21 7.59ZM19.31 18.38Q19.36 19.08 18.91 19.76Q18.47 20.44 17.77 20.77Q17.06 21.09 16.12 20.91Q15.56 20.81 14.34 20.44Q13.55 20.16 13.12 20.06Q12.42 19.88 11.88 19.88Q11.34 19.88 10.69 20.06Q10.27 20.16 9.42 20.44Q8.25 20.86 7.64 20.95Q6.7 21.09 5.98 20.74Q5.25 20.39 4.8 19.55Q4.36 18.7 4.45 17.86Q4.5 17.2 5.11 16.55Q5.48 16.12 6.38 15.47Q7.12 14.81 7.45 14.48Q7.92 14.06 8.72 12.94Q9.61 11.72 10.12 11.25Q10.97 10.45 11.91 10.45Q12.84 10.45 13.73 11.25Q14.25 11.77 15.19 13.08Q15.94 14.11 16.31 14.48Q16.59 14.86 17.34 15.52Q18.33 16.36 18.66 16.83Q19.31 17.58 19.31 18.38Z%27/%3E%3C/svg%3E");
+  /* Estampa de onça tom sobre tom do fundo e o pedaço de pelagem dourada dos destaques. */
+  --estampa-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cdefs%3E %3Cg id='p-r'%3E%3Cellipse cx='2' cy='1' rx='13' ry='11' fill='%23F3EBD6'/%3E%3Cg fill='none' stroke='%23E8DCBC' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M-14 -2 A15 13 0 0 1 2 -14'/%3E%3Cpath d='M14 4 A15 13 0 0 1 -4 14'/%3E%3C/g%3E%3C/g%3E %3Cg id='p-m' fill='none' stroke='%23E8DCBC' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M-6 -2 A7 6 0 0 1 3 -6'/%3E%3Cpath d='M6 2 A7 6 0 0 1 -3 6'/%3E%3C/g%3E %3Cpattern id='p' width='220' height='220' patternUnits='userSpaceOnUse'%3E %3Cuse href='%23p-r' transform='translate(40 40)'/%3E%3Cuse href='%23p-r' transform='translate(130 32) rotate(40) scale(0.85)'/%3E%3Cuse href='%23p-r' transform='translate(188 96) rotate(-20) scale(1.05)'/%3E%3Cuse href='%23p-r' transform='translate(82 112) rotate(70) scale(1.1)'/%3E%3Cuse href='%23p-r' transform='translate(32 172) rotate(-40) scale(0.9)'/%3E%3Cuse href='%23p-r' transform='translate(150 168) rotate(15)'/%3E %3Cuse href='%23p-m' transform='translate(88 52) rotate(30)'/%3E%3Cuse href='%23p-m' transform='translate(172 58) rotate(-10)'/%3E%3Cuse href='%23p-m' transform='translate(28 106) rotate(80)'/%3E%3Cuse href='%23p-m' transform='translate(126 128) rotate(50)'/%3E%3Cuse href='%23p-m' transform='translate(196 168) rotate(-60)'/%3E%3Cuse href='%23p-m' transform='translate(84 196) rotate(-30)'/%3E%3Cuse href='%23p-m' transform='translate(190 22) rotate(20)'/%3E %3C/pattern%3E%3C/defs%3E%3Crect width='220' height='220' fill='url(%23p)'/%3E%3C/svg%3E");
+  --estampa-pele: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='56' viewBox='0 0 110 56'%3E%3Cdefs%3E %3Cg id='o-r'%3E%3Cellipse cx='2' cy='1' rx='13' ry='11' fill='%23E8890C'/%3E%3Cg fill='none' stroke='%235A3210' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M-14 -2 A15 13 0 0 1 2 -14'/%3E%3Cpath d='M14 4 A15 13 0 0 1 -4 14'/%3E%3C/g%3E%3C/g%3E %3Cg id='o-m' fill='none' stroke='%235A3210' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M-6 -2 A7 6 0 0 1 3 -6'/%3E%3Cpath d='M6 2 A7 6 0 0 1 -3 6'/%3E%3C/g%3E %3Cpattern id='o' width='220' height='220' patternUnits='userSpaceOnUse' patternTransform='translate(-20 -6) scale(0.5)'%3E %3Crect width='220' height='220' fill='%23F5B301'/%3E %3Cuse href='%23o-r' transform='translate(40 40)'/%3E%3Cuse href='%23o-r' transform='translate(130 32) rotate(40) scale(0.85)'/%3E%3Cuse href='%23o-r' transform='translate(188 96) rotate(-20) scale(1.05)'/%3E%3Cuse href='%23o-r' transform='translate(82 112) rotate(70) scale(1.1)'/%3E%3Cuse href='%23o-r' transform='translate(32 172) rotate(-40) scale(0.9)'/%3E%3Cuse href='%23o-r' transform='translate(150 168) rotate(15)'/%3E %3Cuse href='%23o-m' transform='translate(88 52) rotate(30)'/%3E%3Cuse href='%23o-m' transform='translate(172 58) rotate(-10)'/%3E%3Cuse href='%23o-m' transform='translate(28 106) rotate(80)'/%3E%3Cuse href='%23o-m' transform='translate(126 128) rotate(50)'/%3E%3Cuse href='%23o-m' transform='translate(196 168) rotate(-60)'/%3E%3Cuse href='%23o-m' transform='translate(84 196) rotate(-30)'/%3E%3Cuse href='%23o-m' transform='translate(190 22) rotate(20)'/%3E %3C/pattern%3E%3C/defs%3E%3Cpath d='M110 0 V46 C96 58 86 40 70 48 C54 56 46 34 30 38 C16 42 10 24 0 0 Z' fill='url(%23o)'/%3E%3C/svg%3E");
+  --estampa-pele-lado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='120' viewBox='0 0 64 120' preserveAspectRatio='none'%3E%3Cdefs%3E %3Cg id='l-r'%3E%3Cellipse cx='2' cy='1' rx='13' ry='11' fill='%23E8890C'/%3E%3Cg fill='none' stroke='%235A3210' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M-14 -2 A15 13 0 0 1 2 -14'/%3E%3Cpath d='M14 4 A15 13 0 0 1 -4 14'/%3E%3C/g%3E%3C/g%3E %3Cg id='l-m' fill='none' stroke='%235A3210' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M-6 -2 A7 6 0 0 1 3 -6'/%3E%3Cpath d='M6 2 A7 6 0 0 1 -3 6'/%3E%3C/g%3E %3Cpattern id='l' width='220' height='220' patternUnits='userSpaceOnUse' patternTransform='translate(-10 -4) scale(0.5)'%3E %3Crect width='220' height='220' fill='%23F5B301'/%3E %3Cuse href='%23l-r' transform='translate(40 40)'/%3E%3Cuse href='%23l-r' transform='translate(130 32) rotate(40) scale(0.85)'/%3E%3Cuse href='%23l-r' transform='translate(188 96) rotate(-20) scale(1.05)'/%3E%3Cuse href='%23l-r' transform='translate(82 112) rotate(70) scale(1.1)'/%3E%3Cuse href='%23l-r' transform='translate(32 172) rotate(-40) scale(0.9)'/%3E%3Cuse href='%23l-r' transform='translate(150 168) rotate(15)'/%3E %3Cuse href='%23l-m' transform='translate(88 52) rotate(30)'/%3E%3Cuse href='%23l-m' transform='translate(172 58) rotate(-10)'/%3E%3Cuse href='%23l-m' transform='translate(28 106) rotate(80)'/%3E%3Cuse href='%23l-m' transform='translate(126 128) rotate(50)'/%3E%3Cuse href='%23l-m' transform='translate(196 168) rotate(-60)'/%3E%3Cuse href='%23l-m' transform='translate(84 196) rotate(-30)'/%3E%3Cuse href='%23l-m' transform='translate(190 22) rotate(20)'/%3E %3C/pattern%3E%3C/defs%3E%3Cpath d='M0 0 H40 C58 16 34 34 50 52 C66 70 40 88 54 104 C60 112 52 118 48 120 H0 Z' fill='url(%23l)'/%3E%3C/svg%3E");
+  --cor-primaria: #f5b301;
+  --cor-primaria-escura: #dda000;
+  --cor-sobre-primaria: #14130f;
+  --cor-destaque: #7e5800;
+  --cor-secundaria: #0b6670;
+  --cor-fundo: #faf6ec;
+  --cor-superficie: #efebdd;
+  --cor-elevado: #ffffff;
+  --cor-cartao: rgba(31, 94, 59, 0.07);
+  --cor-cartao-borda: rgba(31, 94, 59, 0.18);
+  --cor-texto: #14130f;
+  --cor-texto-secundario: #5e6359;
+  --cor-sucesso: #1d6a40;
   --cor-alerta: #8a5a00;
   --cor-erro: #b3261e;
-  --cor-borda: #d9d1c7;
+  --cor-erro-escuro: #8c1d17;
+  --cor-borda: #d3d8c8;
+  --cor-sobre-cor: #ffffff;
   --cor-branco: #ffffff;
-  --cor-desabilitado: #ece6df;
-
-  --cor-suave-sucesso: #e6f2ea;
-  --cor-suave-alerta: #fbf1dd;
-  --cor-suave-erro: #fbe9e7;
-  --cor-suave-info: #e7f0ed;
+  --cor-desabilitado: #e6e2d4;
+  --cor-barra: #ffffff;
+  --cor-destaque-fundo: rgba(245, 179, 1, 0.14);
+  --cor-destaque-borda: rgba(140, 98, 0, 0.22);
+  --cor-veu: rgba(20, 19, 15, 0.3);
+  --cor-suave-sucesso: #e3efe7;
+  --cor-suave-alerta: #fbf0d2;
+  --cor-suave-erro: #fbe6e1;
+  --cor-suave-info: #e0eff0;
+  /* Verde da mata: faixas e rodapé, iguais nos dois modos, sempre com texto branco. */
+  --cor-mata: #1a3826;
 
   --fonte-familia: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fonte-titulo-1: 700 28px / 36px var(--fonte-familia);
-  --fonte-titulo-2: 600 22px / 30px var(--fonte-familia);
+  --fonte-familia-titulo: 'Bricolage Grotesque', var(--fonte-familia);
+  --fonte-titulo-1: 800 30px / 36px var(--fonte-familia-titulo);
+  --fonte-titulo-2: 800 21px / 28px var(--fonte-familia-titulo);
   --fonte-corpo: 400 16px / 24px var(--fonte-familia);
   --fonte-legenda: 400 14px / 20px var(--fonte-familia);
 
@@ -35,6 +56,40 @@
   --espaco-xl: 24px;
   --espaco-xxl: 32px;
 
-  --raio-padrao: 8px;
+  --raio-padrao: 10px;
+  --raio-cartao: 20px;
   --alvo-toque-minimo: 44px;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --estampa-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cdefs%3E %3Cg id='p-r'%3E%3Cellipse cx='2' cy='1' rx='13' ry='11' fill='%2310261A'/%3E%3Cg fill='none' stroke='%231A3826' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M-14 -2 A15 13 0 0 1 2 -14'/%3E%3Cpath d='M14 4 A15 13 0 0 1 -4 14'/%3E%3C/g%3E%3C/g%3E %3Cg id='p-m' fill='none' stroke='%231A3826' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M-6 -2 A7 6 0 0 1 3 -6'/%3E%3Cpath d='M6 2 A7 6 0 0 1 -3 6'/%3E%3C/g%3E %3Cpattern id='p' width='220' height='220' patternUnits='userSpaceOnUse'%3E %3Cuse href='%23p-r' transform='translate(40 40)'/%3E%3Cuse href='%23p-r' transform='translate(130 32) rotate(40) scale(0.85)'/%3E%3Cuse href='%23p-r' transform='translate(188 96) rotate(-20) scale(1.05)'/%3E%3Cuse href='%23p-r' transform='translate(82 112) rotate(70) scale(1.1)'/%3E%3Cuse href='%23p-r' transform='translate(32 172) rotate(-40) scale(0.9)'/%3E%3Cuse href='%23p-r' transform='translate(150 168) rotate(15)'/%3E %3Cuse href='%23p-m' transform='translate(88 52) rotate(30)'/%3E%3Cuse href='%23p-m' transform='translate(172 58) rotate(-10)'/%3E%3Cuse href='%23p-m' transform='translate(28 106) rotate(80)'/%3E%3Cuse href='%23p-m' transform='translate(126 128) rotate(50)'/%3E%3Cuse href='%23p-m' transform='translate(196 168) rotate(-60)'/%3E%3Cuse href='%23p-m' transform='translate(84 196) rotate(-30)'/%3E%3Cuse href='%23p-m' transform='translate(190 22) rotate(20)'/%3E %3C/pattern%3E%3C/defs%3E%3Crect width='220' height='220' fill='url(%23p)'/%3E%3C/svg%3E");
+  --cor-primaria: #f5b301;
+  --cor-primaria-escura: #ffc93d;
+  --cor-sobre-primaria: #14130f;
+  --cor-destaque: #f5b301;
+  --cor-secundaria: #3fb6c1;
+  --cor-fundo: #0b1d14;
+  --cor-superficie: #1a3324;
+  --cor-elevado: #13291d;
+  --cor-cartao: rgba(168, 198, 134, 0.16);
+  --cor-cartao-borda: rgba(168, 198, 134, 0.4);
+  --cor-texto: #faf6ec;
+  --cor-texto-secundario: #9fb8a6;
+  --cor-sucesso: #4fbf8a;
+  --cor-alerta: #f5b301;
+  --cor-erro: #f07a5c;
+  --cor-erro-escuro: #d9654a;
+  --cor-borda: #2c4a38;
+  --cor-sobre-cor: #0b1d14;
+  --cor-branco: #ffffff;
+  --cor-desabilitado: #1f3328;
+  --cor-barra: #13291d;
+  --cor-destaque-fundo: rgba(245, 179, 1, 0.1);
+  --cor-destaque-borda: rgba(245, 179, 1, 0.3);
+  --cor-veu: rgba(0, 0, 0, 0.5);
+  --cor-suave-sucesso: #173a27;
+  --cor-suave-alerta: #3a3110;
+  --cor-suave-erro: #40211a;
+  --cor-suave-info: #0f3338;
 }

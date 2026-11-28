@@ -70,7 +70,7 @@
   display: grid;
   gap: 2px;
   padding: var(--espaco-sm);
-  border-left: 4px solid var(--cor-primaria);
+  border-left: 4px solid var(--cor-destaque);
   border-radius: var(--raio-padrao);
   background: var(--cor-fundo);
   font: var(--fonte-legenda);
@@ -117,7 +117,7 @@
 }
 
 .agenda__item--agendado {
-  border-left-color: var(--cor-primaria);
+  border-left-color: var(--cor-destaque);
 }
 
 .agenda__item {

@@ -3,9 +3,10 @@
   gap: var(--espaco-md);
   justify-items: start;
   padding: var(--espaco-lg);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-padrao);
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .seguranca__bloco h2,

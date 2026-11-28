@@ -16,14 +16,14 @@
   gap: var(--espaco-lg);
   padding: var(--espaco-sm) var(--espaco-xl);
   border-bottom: 1px solid var(--cor-borda);
-  background: var(--cor-fundo);
+  background: color-mix(in srgb, var(--cor-fundo) 88%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 .layout__marca {
   margin: 0;
   font: var(--fonte-titulo-2);
-  font-weight: 700;
-  color: var(--cor-primaria);
+  color: var(--cor-texto);
 }
 
 .layout__marca span {
@@ -46,8 +46,8 @@
   min-height: var(--alvo-toque-minimo);
   padding: 0 var(--espaco-lg);
   border: 1px solid var(--cor-texto-secundario);
-  border-radius: var(--raio-padrao);
-  background: var(--cor-fundo);
+  border-radius: 999px;
+  background: transparent;
   color: var(--cor-texto);
   font: var(--fonte-legenda);
   font-weight: 600;
@@ -95,8 +95,8 @@
 }
 
 .layout__menu a.active {
-  background: var(--cor-secundaria);
-  color: var(--cor-branco);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
   font-weight: 600;
 }
 
@@ -127,6 +127,18 @@
   .layout__marca span,
   .layout__usuario span {
     display: none;
+  }
+
+  /* O nome da empresa fica numa linha só, cortado com reticências se não couber. */
+  .layout__empresa {
+    flex: 1;
+    min-width: 0;
+    padding-left: var(--espaco-sm);
+    font: var(--fonte-legenda);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .layout__menu {
@@ -182,7 +194,7 @@
   justify-content: space-between;
   gap: var(--espaco-sm) var(--espaco-lg);
   padding: var(--espaco-sm) var(--espaco-xl);
-  background: var(--cor-secundaria);
+  background: var(--cor-mata);
   color: var(--cor-branco);
   font: var(--fonte-legenda);
 }
@@ -251,9 +263,9 @@
   color: var(--cor-texto-secundario);
 }
 
-/* Repaginação visual: superfícies, menu e topo com mais acabamento */
+/* Identidade Selvagem: a estampa do fundo vem do :root; menu e topo translúcidos por cima. */
 .layout {
-  background: #fbf9f6;
+  background: transparent;
 }
 
 .layout__topo {
@@ -266,13 +278,19 @@
 }
 
 .layout__marca::before {
-  content: '🐾';
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
   margin-right: var(--espaco-sm);
-  font-size: 18px;
+  vertical-align: -2px;
+  color: var(--cor-destaque);
+  background: currentColor;
+  mask: var(--icone-pata) center / contain no-repeat;
 }
 
 .layout__menu {
-  background: var(--cor-fundo);
+  background: color-mix(in srgb, var(--cor-elevado) 85%, transparent);
   border-right: 1px solid var(--cor-borda);
   padding-top: var(--espaco-xl);
 }
@@ -280,7 +298,8 @@
 .layout__menu a {
   min-height: 40px;
   font-weight: 500;
-  color: #3d3833;
+  border-radius: 12px;
+  color: var(--cor-texto);
   transition: background 0.12s ease, color 0.12s ease;
 }
 
@@ -290,10 +309,9 @@
 }
 
 .layout__menu a.active {
-  background: var(--cor-suave-info);
-  color: var(--cor-secundaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
   font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--cor-secundaria);
 }
 
 .layout__conteudo {
@@ -303,5 +321,18 @@
 @media (max-width: 768px) {
   .layout__conteudo {
     padding: var(--espaco-lg);
+  }
+}
+
+/* Celular estreito: só a pata da marca, para sobrar espaço ao nome da empresa. */
+@media (max-width: 480px) {
+  .layout__marca {
+    font-size: 0;
+  }
+
+  .layout__marca::before {
+    width: 22px;
+    height: 22px;
+    margin-right: 0;
   }
 }

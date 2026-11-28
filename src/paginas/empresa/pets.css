@@ -24,16 +24,17 @@
   gap: var(--espaco-xs);
   height: 100%;
   padding: var(--espaco-md);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-padrao);
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
   color: var(--cor-texto);
   text-decoration: none;
 }
 
 .pets__cartao:hover,
 .pets__cartao:focus-visible {
-  border-color: var(--cor-primaria);
+  border-color: var(--cor-destaque);
 }
 
 .pets__etiquetas {
@@ -112,7 +113,7 @@
   align-items: center;
   justify-content: center;
   background: var(--cor-suave-alerta);
-  color: var(--cor-primaria);
+  color: var(--cor-destaque);
   font-weight: 700;
   font-size: 1.75rem;
 }

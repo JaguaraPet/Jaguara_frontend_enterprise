@@ -38,9 +38,10 @@
   flex-direction: column;
   gap: var(--espaco-md);
   padding: var(--espaco-xl);
-  border: 1px solid var(--cor-borda);
-  border-radius: 12px;
-  background: var(--cor-fundo);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .perfil-empresa__bloco h2 {

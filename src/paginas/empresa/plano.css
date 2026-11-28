@@ -4,9 +4,10 @@
   justify-content: space-between;
   gap: var(--espaco-lg);
   padding: var(--espaco-lg);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-padrao);
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .plano__atual h2 {
@@ -55,9 +56,10 @@
   gap: var(--espaco-sm);
   align-content: start;
   padding: var(--espaco-lg);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-padrao);
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .plano__opcao--atual {

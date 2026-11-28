@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import { Icone } from '../componentes/Icone';
 import { api } from '../api/cliente';
 import type { paths } from '../api/esquema';
 import './pet-perdido.css';
@@ -72,7 +73,7 @@ export function PetPerdido() {
           <img className="perdido__foto" src={aviso.fotoUrl} alt={`Foto de ${aviso.nome}`} />
         ) : (
           <div className="perdido__foto perdido__foto--vazia" aria-hidden="true">
-            🐾
+            <Icone nome="paw" />
           </div>
         )}
         <dl className="perdido__dados">

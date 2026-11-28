@@ -7,11 +7,11 @@
   gap: var(--espaco-sm);
   min-height: var(--alvo-toque-minimo);
   min-width: var(--alvo-toque-minimo);
-  padding: var(--espaco-md) var(--espaco-xl);
-  border: 1px solid transparent;
-  border-radius: var(--raio-padrao);
+  padding: var(--espaco-sm) var(--espaco-xl);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
   font: var(--fonte-corpo);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 0.15s;
 }
@@ -20,13 +20,13 @@
   outline-offset: 2px;
 }
 .botao--largura-total { width: 100%; }
-.botao--primaria { background: var(--cor-primaria); color: var(--cor-branco); }
+.botao--primaria { background: var(--cor-primaria); color: var(--cor-sobre-primaria); }
 .botao--primaria:hover:not(:disabled) { background: var(--cor-primaria-escura); }
-.botao--secundaria { background: var(--cor-fundo); color: var(--cor-secundaria); border-color: var(--cor-secundaria); }
+.botao--secundaria { background: transparent; color: var(--cor-secundaria); border-color: var(--cor-secundaria); }
 .botao--secundaria:hover:not(:disabled) { background: var(--cor-superficie); }
-.botao--perigo { background: var(--cor-erro); color: var(--cor-branco); }
-.botao--perigo:hover:not(:disabled) { background: #8c1d17; }
-.botao--texto { background: transparent; color: var(--cor-primaria); }
+.botao--perigo { background: var(--cor-erro); color: var(--cor-sobre-cor); }
+.botao--perigo:hover:not(:disabled) { background: var(--cor-erro-escuro); }
+.botao--texto { background: transparent; color: var(--cor-destaque); }
 .botao--texto:hover:not(:disabled) { background: var(--cor-superficie); }
 .botao:disabled {
   background: var(--cor-desabilitado);
@@ -56,11 +56,11 @@
   border-radius: var(--raio-padrao);
   font: var(--fonte-corpo);
   color: var(--cor-texto);
-  background: var(--cor-fundo);
+  background: var(--cor-elevado);
 }
 .campo__entrada:focus-visible {
   outline: none;
-  border: 2px solid var(--cor-primaria);
+  border: 2px solid var(--cor-destaque);
   padding: calc(var(--espaco-sm) - 1px) calc(var(--espaco-md) - 1px);
 }
 .campo__entrada[aria-invalid='true'] {
@@ -72,10 +72,11 @@
 .campo__erro { font: var(--fonte-legenda); color: var(--cor-erro); margin: 0; }
 
 .cartao {
-  background: var(--cor-fundo);
-  border: 1px solid var(--cor-borda);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgb(30 27 24 / 4%);
+  /* Cartão translúcido sobre a estampa, com um leve desfoque (identidade Selvagem). */
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-cartao);
+  backdrop-filter: blur(12px);
   padding: var(--espaco-lg) var(--espaco-xl);
   display: flex;
   flex-direction: column;
@@ -91,6 +92,12 @@
   border-radius: var(--raio-padrao);
   border-left: 4px solid;
 }
+/* Ícone vetorial (Icone): acompanha a linha de texto */
+.icone {
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
 .alerta__icone {
   flex: none;
   width: 28px;
@@ -115,3 +122,21 @@
 .alerta--info { background: var(--cor-suave-info); border-color: var(--cor-secundaria); }
 .alerta--info .alerta__icone { background: var(--cor-secundaria); }
 .alerta--info .alerta__titulo { color: var(--cor-secundaria); }
+
+/* Botão de aparência (claro, escuro ou igual ao sistema). */
+.botao-tema {
+  display: inline-grid;
+  place-items: center;
+  width: var(--alvo-toque-minimo);
+  height: var(--alvo-toque-minimo);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 50%;
+  background: var(--cor-cartao);
+  color: var(--cor-destaque);
+  cursor: pointer;
+}
+.botao-tema:hover { background: var(--cor-superficie); }
+.botao-tema:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
