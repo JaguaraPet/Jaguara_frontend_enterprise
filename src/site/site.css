@@ -79,6 +79,34 @@
   font-weight: 600;
 }
 
+/* Botão do modo escuro, redondo e discreto, antes do Entrar. */
+.site-topo__tema {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.site-topo__tema:hover {
+  background: var(--cor-superficie);
+}
+
+.site-topo__tema:active {
+  transform: scale(0.94);
+}
+
+.site-topo__tema:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
 .site-topo__nav a {
   text-decoration: none;
 }

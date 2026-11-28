@@ -10244,6 +10244,7 @@ export interface components {
             /** @enum {string} */
             diaSemana: "SEGUNDA" | "TERCA" | "QUARTA" | "QUINTA" | "SEXTA" | "SABADO" | "DOMINGO";
             horaInicio: string;
+            /** @description Antes do início, ou igual a ele, é plantão (UC-24 FA7) e termina no dia seguinte; igual ao início, 24 horas. */
             horaFim: string;
             /** Format: uuid */
             funcionarioId?: string;

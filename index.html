@@ -10,6 +10,10 @@
       // Liga o modo escuro antes de desenhar a página, para não piscar claro (src/tema/modo.ts).
       try {
         var t = localStorage.getItem('jaguara.tema');
+        // O site público abre claro até a pessoa escolher o escuro no botão do topo.
+        var h = location.hostname, p = location.pathname;
+        var site = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h) ? p === '/site' || p.indexOf('/site/') === 0 : h.indexOf('app.') !== 0 && h.indexOf('tutor.') !== 0;
+        if (!t && site) t = 'claro';
         var escuro = t === 'escuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
       } catch (e) {}

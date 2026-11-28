@@ -7,12 +7,23 @@ const CHAVE = 'jaguara.tema';
 const ORDEM: PreferenciaTema[] = ['sistema', 'claro', 'escuro'];
 const ouvintes = new Set<() => void>();
 
+/**
+ * O site público (jaguarapet.com.br, ou /site em desenvolvimento) abre claro mesmo com o celular no
+ * modo escuro; o escuro fica no botão do topo. A Enterprise segue o sistema até a pessoa escolher.
+ */
+function ehSitePublico(): boolean {
+  const { hostname, pathname } = window.location;
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(hostname)) return pathname === '/site' || pathname.startsWith('/site/');
+  return !hostname.startsWith('app.') && !hostname.startsWith('tutor.');
+}
+
 function lerPreferencia(): PreferenciaTema {
+  const padrao: PreferenciaTema = ehSitePublico() ? 'claro' : 'sistema';
   try {
     const salva = localStorage.getItem(CHAVE);
-    return ORDEM.includes(salva as PreferenciaTema) ? (salva as PreferenciaTema) : 'sistema';
+    return ORDEM.includes(salva as PreferenciaTema) ? (salva as PreferenciaTema) : padrao;
   } catch {
-    return 'sistema';
+    return padrao;
   }
 }
 
@@ -23,7 +34,7 @@ const sistemaEscuro = () => window.matchMedia?.('(prefers-color-scheme: dark)').
  * para a página não piscar clara.
  */
 export function aplicarTema(preferencia = lerPreferencia()): void {
-  const escuro = preferencia === 'escuro' || (preferencia === 'sistema' && sistemaEscuro());
+  const escuro = temaEscuroAgora(preferencia);
   document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
 }
 
@@ -36,6 +47,10 @@ export function escolherTema(preferencia: PreferenciaTema): void {
   aplicarTema(preferencia);
   ouvintes.forEach((o) => o());
 }
+
+/** O modo que está na tela agora, já resolvendo "igual ao sistema". */
+export const temaEscuroAgora = (preferencia: PreferenciaTema): boolean =>
+  preferencia === 'escuro' || (preferencia === 'sistema' && sistemaEscuro());
 
 /** A próxima opção do botão de aparência: sistema, claro, escuro e de volta. */
 export const proximaPreferencia = (p: PreferenciaTema): PreferenciaTema =>

@@ -3,15 +3,25 @@ import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
+import { Abas } from '../../componentes/Abas';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
+import '../admin/logs.css';
 import './indicadores.css';
 
 type Atendimentos = components['schemas']['RelatorioAtendimentos'];
 type Financeiro = components['schemas']['RelatorioFinanceiro'];
 type Contagem = components['schemas']['ContagemRelatorio'];
 type Tipo = 'atendimentos' | 'financeiro';
+type Parte = 'resumo' | 'agendamentos';
+
+const PARTES: { chave: Parte; rotulo: string }[] = [
+  { chave: 'resumo', rotulo: 'Resumo' },
+  { chave: 'agendamentos', rotulo: 'Agendamentos' },
+];
 
 const STATUS: Record<string, string> = {
   AGENDADO: 'Agendado',
@@ -111,6 +121,10 @@ export function Relatorios() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empresaId]);
 
+  const [parte, setParte] = useState<Parte>('resumo');
+  const lista = resultado?.tipo === 'atendimentos' ? resultado.agendamentos : [];
+  const paginas = usePaginacao(lista, 15);
+
   async function baixarPdf() {
     setBaixando(true);
     const { data, error } = await api.GET('/empresas/{empresaId}/relatorios/{tipo}', {
@@ -153,79 +167,113 @@ export function Relatorios() {
       {erro && <Alerta tipo="erro" titulo="Relatório não gerado" mensagem={erro} />}
 
       {resultado && (
-        <div className="preenche preenche--rola relatorios__resultado">
-          <div className="relatorios__acoes">
+        <>
+          <div className="relatorios__barra">
+            {resultado.tipo === 'atendimentos' ? (
+              <Abas abas={PARTES} ativa={parte} aoMudar={setParte} rotulo="Partes do relatório" id="relatorio" />
+            ) : (
+              <span />
+            )}
             <Botao variante="secundaria" carregando={baixando} onClick={() => void baixarPdf()}>
               Baixar PDF
             </Botao>
           </div>
-          {resultado.tipo === 'atendimentos' ? (
+          {resultado.tipo === 'atendimentos' && parte === 'agendamentos' ? (
             <>
-              <div className="indicadores__numeros">
-                <div className="indicadores__numero">
-                  <span>Agendamentos</span>
-                  <strong>{resultado.total}</strong>
-                </div>
-                <div className="indicadores__numero">
-                  <span>Comparecimento</span>
-                  <strong>{resultado.taxaComparecimento.toLocaleString('pt-BR')}%</strong>
-                </div>
-              </div>
-              <div className="relatorios__contagens">
-                <TabelaContagem titulo="Por status" itens={resultado.porStatus} rotulo={STATUS} />
-                <TabelaContagem titulo="Por serviço" itens={resultado.porServico} />
-                <TabelaContagem titulo="Por profissional" itens={resultado.porProfissional} />
-              </div>
-              <Cartao titulo="Agendamentos do período">
-                <table className="relatorios__tabela">
-                  <thead>
-                    <tr>
-                      <th scope="col">Data</th>
-                      <th scope="col">Pet</th>
-                      <th scope="col">Serviço</th>
-                      <th scope="col">Profissional</th>
-                      <th scope="col">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {resultado.agendamentos.map((a, i) => (
-                      <tr key={`${a.dataHora}-${i}`}>
-                        <td>{a.dataHora ? dataHora(a.dataHora) : '-'}</td>
-                        <td>{a.pet}</td>
-                        <td>{a.servico}</td>
-                        <td>{a.profissional ?? '-'}</td>
-                        <td>{STATUS[a.status ?? ''] ?? a.status}</td>
+              <div
+                className="logs__tabela preenche preenche--rola"
+                id="relatorio-painel"
+                role="tabpanel"
+                aria-labelledby="relatorio-aba-agendamentos"
+                tabIndex={0}
+              >
+                {resultado.agendamentos.length === 0 ? (
+                  <p>Nenhum agendamento no período.</p>
+                ) : (
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Pet</th>
+                        <th scope="col">Serviço</th>
+                        <th scope="col">Profissional</th>
+                        <th scope="col">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Cartao>
+                    </thead>
+                    <tbody>
+                      {paginas.itens.map((a, i) => (
+                        <tr key={`${a.dataHora}-${i}`}>
+                          <td>{a.dataHora ? dataHora(a.dataHora) : '-'}</td>
+                          <td>{a.pet}</td>
+                          <td>{a.servico}</td>
+                          <td>{a.profissional ?? '-'}</td>
+                          <td>{STATUS[a.status ?? ''] ?? a.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+              <Paginacao
+                pagina={paginas.pagina}
+                total={paginas.total}
+                quantidade={paginas.quantidade}
+                aoMudar={paginas.setPagina}
+                rotulo="Páginas de agendamentos"
+              />
             </>
           ) : (
-            <>
-              <div className="indicadores__numeros">
-                <div className="indicadores__numero">
-                  <span>Faturamento</span>
-                  <strong>{reais(resultado.faturamento)}</strong>
-                </div>
-                <div className="indicadores__numero">
-                  <span>Ticket médio</span>
-                  <strong>{reais(resultado.ticketMedio)}</strong>
-                  <small>{resultado.pagamentosConfirmados} pagamentos confirmados</small>
-                </div>
-                <div className="indicadores__numero">
-                  <span>Pendentes</span>
-                  <strong>{reais(resultado.pendentes.total ?? 0)}</strong>
-                  <small>{resultado.pendentes.quantidade ?? 0} pagamentos</small>
-                </div>
-              </div>
-              <div className="relatorios__contagens">
-                <TabelaContagem titulo="Por serviço" itens={resultado.porServico} valor />
-                <TabelaContagem titulo="Por método" itens={resultado.porMetodo} rotulo={METODO} valor />
-              </div>
-            </>
+            <div
+              className="preenche preenche--rola relatorios__resultado"
+              {...(resultado.tipo === 'atendimentos'
+                ? { id: 'relatorio-painel', role: 'tabpanel', 'aria-labelledby': 'relatorio-aba-resumo' }
+                : {})}
+            >
+              {resultado.tipo === 'atendimentos' ? (
+                <>
+                  <div className="indicadores__numeros">
+                    <div className="indicadores__numero">
+                      <span>Agendamentos</span>
+                      <strong>{resultado.total}</strong>
+                    </div>
+                    <div className="indicadores__numero">
+                      <span>Comparecimento</span>
+                      <strong>{resultado.taxaComparecimento.toLocaleString('pt-BR')}%</strong>
+                    </div>
+                  </div>
+                  <div className="relatorios__contagens">
+                    <TabelaContagem titulo="Por status" itens={resultado.porStatus} rotulo={STATUS} />
+                    <TabelaContagem titulo="Por serviço" itens={resultado.porServico} />
+                    <TabelaContagem titulo="Por profissional" itens={resultado.porProfissional} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="indicadores__numeros">
+                    <div className="indicadores__numero">
+                      <span>Faturamento</span>
+                      <strong>{reais(resultado.faturamento)}</strong>
+                    </div>
+                    <div className="indicadores__numero">
+                      <span>Ticket médio</span>
+                      <strong>{reais(resultado.ticketMedio)}</strong>
+                      <small>{resultado.pagamentosConfirmados} pagamentos confirmados</small>
+                    </div>
+                    <div className="indicadores__numero">
+                      <span>Pendentes</span>
+                      <strong>{reais(resultado.pendentes.total ?? 0)}</strong>
+                      <small>{resultado.pendentes.quantidade ?? 0} pagamentos</small>
+                    </div>
+                  </div>
+                  <div className="relatorios__contagens">
+                    <TabelaContagem titulo="Por serviço" itens={resultado.porServico} valor />
+                    <TabelaContagem titulo="Por método" itens={resultado.porMetodo} rotulo={METODO} valor />
+                  </div>
+                </>
+              )}
+            </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );

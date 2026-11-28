@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Icone } from '../../componentes';
+import { Alerta, Botao, Dialogo, Icone } from '../../componentes';
 import { Abas } from '../../componentes/Abas';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
@@ -108,8 +108,31 @@ function CartaoPedido({ pedido, aoResponder }: { pedido: Pedido; aoResponder: (t
       <p className="hoje-pedido__tutor">{pedido.tutorNome}</p>
       {pedido.observacoes && <p className="hoje-pedido__obs">“{pedido.observacoes}”</p>}
       {erro && <Alerta tipo="erro" titulo={erro} />}
-      {recusando ? (
-        <form className="hoje-pedido__recusa" onSubmit={(e) => void recusar(e)}>
+        <div className="hoje-pedido__acoes">
+          <Botao carregando={enviando} onClick={() => void aceitar()}>
+            Aceitar
+          </Botao>
+          <Botao variante="secundaria" onClick={() => setRecusando(true)}>
+            Recusar
+          </Botao>
+        </div>
+      <Dialogo
+        aberto={recusando}
+        titulo={`Recusar ${pedido.servicoNome} de ${pedido.petNome}?`}
+        aoFechar={() => setRecusando(false)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setRecusando(false)}>
+              Voltar
+            </Botao>
+            <Botao type="submit" form={`recusa-${pedido.id}`} variante="perigo" carregando={enviando}>
+              Recusar
+            </Botao>
+          </>
+        }
+      >
+        {erro && <Alerta tipo="erro" titulo={erro} />}
+        <form id={`recusa-${pedido.id}`} className="hoje-pedido__recusa" onSubmit={(e) => void recusar(e)}>
           <label>
             Motivo para o tutor
             <input
@@ -120,25 +143,8 @@ function CartaoPedido({ pedido, aoResponder }: { pedido: Pedido; aoResponder: (t
               minLength={3}
             />
           </label>
-          <div className="hoje-pedido__acoes">
-            <Botao type="submit" variante="perigo" carregando={enviando}>
-              Recusar
-            </Botao>
-            <Botao variante="texto" onClick={() => setRecusando(false)}>
-              Voltar
-            </Botao>
-          </div>
         </form>
-      ) : (
-        <div className="hoje-pedido__acoes">
-          <Botao carregando={enviando} onClick={() => void aceitar()}>
-            Aceitar
-          </Botao>
-          <Botao variante="secundaria" onClick={() => setRecusando(true)}>
-            Recusar
-          </Botao>
-        </div>
-      )}
+      </Dialogo>
     </li>
   );
 }

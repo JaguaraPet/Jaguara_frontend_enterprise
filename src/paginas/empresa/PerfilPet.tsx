@@ -35,6 +35,7 @@ export function PerfilPet() {
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [versao, setVersao] = useState(0);
   const [exame, setExame] = useState({ tipo: '', data: '', resultado: '' });
+  const [registrando, setRegistrando] = useState<'exame' | 'alergia' | null>(null);
   const [exameAberto, setExameAberto] = useState<{ modo: 'alterar' | 'excluir'; exame: Exame } | null>(null);
   const [erroExame, setErroExame] = useState<string | null>(null);
   const [salvandoExame, setSalvandoExame] = useState(false);
@@ -87,6 +88,7 @@ export function PerfilPet() {
     );
     if (!error) {
       setExame({ tipo: '', data: '', resultado: '' });
+      setRegistrando(null);
       setVersao((v) => v + 1);
     }
   }
@@ -186,6 +188,7 @@ export function PerfilPet() {
     );
     if (!error) {
       setAlergia({ tipo: 'ALERGIA', descricao: '', gravidade: 'LEVE' });
+      setRegistrando(null);
       setVersao((v) => v + 1);
     }
   }
@@ -264,6 +267,11 @@ export function PerfilPet() {
         )}
         {liberada('exames') && (
           <Cartao titulo={SECAO.exames}>
+            {podeEditar && (
+              <Botao variante="secundaria" onClick={() => setRegistrando('exame')}>
+                Registrar exame
+              </Botao>
+            )}
             {perfil.exames?.length ? (
               <ul className="perfil__lista">
                 {perfil.exames.map((e, i) => (
@@ -307,6 +315,11 @@ export function PerfilPet() {
         )}
         {liberada('alergias') && (
           <Cartao titulo={SECAO.alergias}>
+            {podeEditar && (
+              <Botao variante="secundaria" onClick={() => setRegistrando('alergia')}>
+                Registrar alergia
+              </Botao>
+            )}
             {perfil.alergias?.length ? (
               <ul className="perfil__lista">
                 {perfil.alergias.map((a, i) => (
@@ -366,11 +379,24 @@ export function PerfilPet() {
         </Cartao>
       )}
 
-      {podeEditar && (liberada('exames') || liberada('alergias')) && (
-        <div className="perfil__grade">
-          {liberada('exames') && (
-            <Cartao titulo="Registrar exame" subtitulo="Precisa da edição clínica liberada pelo tutor.">
-              <form className="admin__formulario" onSubmit={registrarExame} aria-label="Registrar exame">
+      <Dialogo
+        aberto={registrando === 'exame'}
+        titulo="Registrar exame"
+        aoFechar={() => setRegistrando(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setRegistrando(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-registrar-exame">
+              Registrar exame
+            </Botao>
+          </>
+        }
+      >
+        <p>Precisa da edição clínica liberada pelo tutor.</p>
+        {aviso?.tipo === 'erro' && <Alerta tipo="erro" titulo={aviso.titulo} mensagem={aviso.mensagem} />}
+        <form id="form-registrar-exame" className="dialogo__campos" onSubmit={registrarExame} aria-label="Registrar exame">
                 <Campo rotulo="Exame" value={exame.tipo} onChange={(e) => setExame({ ...exame, tipo: e.target.value })} required />
                 <Campo
                   rotulo="Data"
@@ -380,13 +406,27 @@ export function PerfilPet() {
                   required
                 />
                 <Campo rotulo="Resultado" value={exame.resultado} onChange={(e) => setExame({ ...exame, resultado: e.target.value })} />
-                <Botao type="submit">Registrar exame</Botao>
               </form>
-            </Cartao>
-          )}
-          {liberada('alergias') && (
-            <Cartao titulo="Registrar alergia" subtitulo="Precisa da edição clínica liberada pelo tutor.">
-              <form className="admin__formulario" onSubmit={registrarAlergia} aria-label="Registrar alergia">
+      </Dialogo>
+
+      <Dialogo
+        aberto={registrando === 'alergia'}
+        titulo="Registrar alergia"
+        aoFechar={() => setRegistrando(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setRegistrando(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-registrar-alergia">
+              Registrar alergia
+            </Botao>
+          </>
+        }
+      >
+        <p>Precisa da edição clínica liberada pelo tutor.</p>
+        {aviso?.tipo === 'erro' && <Alerta tipo="erro" titulo={aviso.titulo} mensagem={aviso.mensagem} />}
+        <form id="form-registrar-alergia" className="dialogo__campos" onSubmit={registrarAlergia} aria-label="Registrar alergia">
                 <label className="admin__selecao">
                   Tipo
                   <select value={alergia.tipo} onChange={(e) => setAlergia({ ...alergia, tipo: e.target.value as TipoAlergia })}>
@@ -413,12 +453,8 @@ export function PerfilPet() {
                     <option value="GRAVE">Grave</option>
                   </select>
                 </label>
-                <Botao type="submit">Registrar alergia</Botao>
               </form>
-            </Cartao>
-          )}
-        </div>
-      )}
+      </Dialogo>
 
       <Dialogo
         aberto={exameAberto?.modo === 'alterar'}

@@ -1,3 +1,10 @@
+/* Os blocos (senha, verificação em duas etapas, códigos) ficam separados, como cartões. */
+.seguranca {
+  display: grid;
+  gap: var(--espaco-md);
+  align-content: start;
+}
+
 .seguranca__bloco {
   display: grid;
   gap: var(--espaco-md);

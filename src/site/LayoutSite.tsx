@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Icone } from '../componentes/Icone';
+import { escolherTema, temaEscuroAgora, usePreferenciaTema } from '../tema/modo';
 import { caminhoSite, urlEnterprise } from './enderecos';
 import './site.css';
 
@@ -27,6 +28,7 @@ export function LayoutSite() {
           <nav aria-label="Principal" className="site-topo__nav">
             <Link to={`${caminhoSite('/')}#tutores`}>Para tutores</Link>
             <Link to={caminhoSite('/empresas')}>Para empresas</Link>
+            <BotaoModoEscuro />
             <a className="site-topo__entrar" href={`${urlEnterprise()}/entrar`}>
               Entrar
             </a>
@@ -57,5 +59,22 @@ export function LayoutSite() {
         </p>
       </footer>
     </div>
+  );
+}
+
+/** Claro ou escuro, num toque; a escolha fica guardada neste navegador. */
+function BotaoModoEscuro() {
+  const escuro = temaEscuroAgora(usePreferenciaTema());
+  return (
+    <button
+      type="button"
+      className="site-topo__tema"
+      onClick={() => escolherTema(escuro ? 'claro' : 'escuro')}
+      aria-pressed={escuro}
+      aria-label="Modo escuro"
+      title={escuro ? 'Usar o modo claro' : 'Usar o modo escuro'}
+    >
+      <Icone nome={escuro ? 'white-balance-sunny' : 'weather-night'} tamanho={20} />
+    </button>
   );
 }

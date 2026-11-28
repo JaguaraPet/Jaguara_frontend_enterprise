@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Cartao } from '../../componentes';
+import { Alerta, Botao, Cartao, Dialogo } from '../../componentes';
+import { Abas } from '../../componentes/Abas';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import '../admin/admin.css';
+import '../admin/logs.css';
 import './indicadores.css';
 import './solicitacoes.css';
 
@@ -79,8 +83,7 @@ function Pedido({
     <Cartao titulo={titulo} subtitulo={`${dataHora(s.dataHoraDesejada)} · ${s.tutor ?? 'Tutor'}`}>
       {s.observacoes && <p className="solicitacoes__obs">“{s.observacoes}”</p>}
       {erro && <Alerta tipo="erro" titulo="Resposta não registrada" mensagem={erro} />}
-      {!recusando ? (
-        <div className="solicitacoes__aceite">
+      <div className="solicitacoes__aceite">
           <label className="admin__selecao">
             Profissional
             <select value={profissionalId} onChange={(e) => setProfissionalId(e.target.value)}>
@@ -114,8 +117,29 @@ function Pedido({
             </Botao>
           </div>
         </div>
-      ) : (
-        <form onSubmit={(e) => void recusar(e)} aria-label={`Recusar ${titulo}`} className="solicitacoes__recusa">
+      <Dialogo
+        aberto={recusando}
+        titulo={`Recusar ${titulo}?`}
+        aoFechar={() => setRecusando(false)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setRecusando(false)}>
+              Voltar
+            </Botao>
+            <Botao
+              type="submit"
+              form={`form-recusa-${s.id}`}
+              variante="perigo"
+              carregando={enviando}
+              disabled={motivo.trim().length < 3}
+            >
+              Confirmar recusa
+            </Botao>
+          </>
+        }
+      >
+        {erro && <Alerta tipo="erro" titulo="Resposta não registrada" mensagem={erro} />}
+        <form id={`form-recusa-${s.id}`} onSubmit={(e) => void recusar(e)} aria-label={`Recusar ${titulo}`} className="solicitacoes__recusa">
           <label htmlFor={`motivo-${s.id}`}>Motivo da recusa (vai para o tutor)</label>
           <textarea
             id={`motivo-${s.id}`}
@@ -126,16 +150,8 @@ function Pedido({
             placeholder="Ex.: não temos horário nesse dia; sugerimos quinta às 10h."
           />
           {/* CT-41-02: sem motivo não há recusa. */}
-          <div className="admin__acoes">
-            <Botao type="submit" variante="perigo" carregando={enviando} disabled={motivo.trim().length < 3}>
-              Confirmar recusa
-            </Botao>
-            <Botao variante="texto" onClick={() => setRecusando(false)}>
-              Voltar
-            </Botao>
-          </div>
         </form>
-      )}
+      </Dialogo>
     </Cartao>
   );
 }
@@ -173,30 +189,27 @@ export function Solicitacoes() {
     };
   }, [status, versao]);
 
+  const paginas = usePaginacao(lista ?? [], status === 'PENDENTE' ? 10 : 20);
+
   function respondida(a: Aviso) {
     setAviso(a);
     setVersao((v) => v + 1);
   }
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <h1>Pedidos</h1>
-      <div className="admin__filtros" role="group" aria-label="Situação">
-        {(Object.keys(STATUS) as Status[]).map((s) => (
-          <Botao
-            key={s}
-            variante={s === status ? 'primaria' : 'texto'}
-            aria-pressed={s === status}
-            onClick={() => {
-              setAviso(null);
-              setLista(null);
-              setStatus(s);
-            }}
-          >
-            {STATUS[s]}
-          </Botao>
-        ))}
-      </div>
+      <Abas
+        abas={(Object.keys(STATUS) as Status[]).map((s) => ({ chave: s, rotulo: STATUS[s] }))}
+        ativa={status}
+        aoMudar={(s) => {
+          setAviso(null);
+          setLista(null);
+          setStatus(s);
+        }}
+        rotulo="Situação dos pedidos"
+        id="pedidos"
+      />
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
       {lista === null ? (
         <p role="status">Carregando…</p>
@@ -206,13 +219,20 @@ export function Solicitacoes() {
           titulo={status === 'PENDENTE' ? 'Nenhum pedido esperando resposta' : `Nenhuma solicitação ${STATUS[status].toLowerCase()}`}
         />
       ) : status === 'PENDENTE' ? (
-        <div className="solicitacoes">
-          {lista.map((s) => (
+        <div className="solicitacoes preenche preenche--rola" id="pedidos-painel" role="tabpanel" aria-labelledby="pedidos-aba-PENDENTE">
+          {paginas.itens.map((s) => (
             <Pedido key={s.id} s={s} profissionais={profissionais} recursos={recursos} aoResponder={respondida} />
           ))}
         </div>
       ) : (
-        <table className="relatorios__tabela">
+        <div
+          className="logs__tabela preenche preenche--rola"
+          id="pedidos-painel"
+          role="tabpanel"
+          aria-labelledby={`pedidos-aba-${status}`}
+          tabIndex={0}
+        >
+        <table>
           <thead>
             <tr>
               <th scope="col">Data desejada</th>
@@ -223,7 +243,7 @@ export function Solicitacoes() {
             </tr>
           </thead>
           <tbody>
-            {lista.map((s) => (
+            {paginas.itens.map((s) => (
               <tr key={s.id}>
                 <td>{dataHora(s.dataHoraDesejada)}</td>
                 <td>{s.servico}</td>
@@ -234,6 +254,16 @@ export function Solicitacoes() {
             ))}
           </tbody>
         </table>
+        </div>
+      )}
+      {lista && (
+        <Paginacao
+          pagina={paginas.pagina}
+          total={paginas.total}
+          quantidade={paginas.quantidade}
+          aoMudar={paginas.setPagina}
+          rotulo="Páginas de pedidos"
+        />
       )}
     </div>
   );

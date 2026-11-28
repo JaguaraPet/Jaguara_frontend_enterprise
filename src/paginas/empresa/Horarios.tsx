@@ -39,6 +39,32 @@ export function Horarios() {
 
   const nenhumDono = carregou && profissionais.length === 0 && recursos.length === 0;
 
+  const escolha = (
+    <label className="admin__selecao horarios__dono">
+      Profissional ou recurso
+      <select value={selecionado} onChange={(e) => setSelecionado(e.target.value)}>
+        {profissionais.length > 0 && (
+          <optgroup label="Profissionais">
+            {profissionais.map((p) => (
+              <option key={p.id} value={`f:${p.id}`}>
+                {p.nome}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {recursos.length > 0 && (
+          <optgroup label="Recursos">
+            {recursos.map((r) => (
+              <option key={r.id} value={`r:${r.id}`}>
+                {r.nome}
+              </option>
+            ))}
+          </optgroup>
+        )}
+      </select>
+    </label>
+  );
+
   return (
     <div className="pagina pagina--tela">
       <h1>Horários</h1>
@@ -49,33 +75,11 @@ export function Horarios() {
           titulo="Cadastre profissionais ou recursos primeiro"
           mensagem="Os horários de atuação são de cada profissional ou recurso da empresa."
         />
-      ) : (
-        <label className="admin__selecao horarios__dono">
-          Profissional ou recurso
-          <select value={selecionado} onChange={(e) => setSelecionado(e.target.value)}>
-            {profissionais.length > 0 && (
-              <optgroup label="Profissionais">
-                {profissionais.map((p) => (
-                  <option key={p.id} value={`f:${p.id}`}>
-                    {p.nome}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {recursos.length > 0 && (
-              <optgroup label="Recursos">
-                {recursos.map((r) => (
-                  <option key={r.id} value={`r:${r.id}`}>
-                    {r.nome}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </label>
-      )}
+      ) : null}
 
-      {selecionado && <HorariosDoDono empresaId={empresaId} dono={selecionado} podeEditar={podeEditar} />}
+      {selecionado && (
+        <HorariosDoDono empresaId={empresaId} dono={selecionado} podeEditar={podeEditar} filtro={escolha} />
+      )}
     </div>
   );
 }

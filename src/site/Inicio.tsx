@@ -37,7 +37,7 @@ const PARA_TUTORES = [
 ];
 
 const PERGUNTAS = [
-  ['O app é pago?', 'Não. O app do tutor é gratuito. O assistente virtual é opcional, no plano PANTERA. Quem paga pelo sistema é a empresa que usa o Jaguara Enterprise.'],
+  ['O app é pago?', 'Não. O app do tutor é gratuito. A Pantera, assistente virtual, é opcional, no plano PANTERA. Quem paga pelo sistema é a empresa que usa o Jaguara Enterprise.'],
   [
     'A clínica vê todos os dados do meu pet?',
     'Só o que você compartilhar, e só enquanto você quiser. Vacinas, exames e alergias ficam fechados até você liberar.',

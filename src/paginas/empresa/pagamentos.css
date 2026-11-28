@@ -1,0 +1,32 @@
+/* O total recebido fica na linha do título, para a lista ganhar a altura da tela. */
+.pagamentos__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-sm) var(--espaco-xl);
+}
+
+.pagamentos__total {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: var(--espaco-sm);
+  margin: 0;
+  text-align: right;
+}
+
+.pagamentos__total span,
+.pagamentos__total small {
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.pagamentos__total strong {
+  font: var(--fonte-titulo-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagamentos__total small {
+  grid-column: 1 / -1;
+}

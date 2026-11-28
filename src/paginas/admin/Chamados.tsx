@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao } from '../../componentes';
+import { Alerta, Botao, Campo, Cartao, Icone } from '../../componentes';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from './erros';
 import './admin.css';
 import './logs.css';
@@ -105,68 +107,20 @@ export function Chamados() {
 
   const podeAgir = chamado && chamado.status !== 'FECHADO';
 
-  return (
-    <div className="pagina">
-      <h1>Chamados de suporte</h1>
-      <label className="admin__selecao">
-        Situação
-        <select
-          value={status}
-          onChange={(e) => {
-            setLista(null);
-            setStatus(e.target.value as Status | '');
-          }}
-        >
-          <option value="">Todos</option>
-          {(Object.keys(ROTULO) as Status[]).map((s) => (
-            <option key={s} value={s}>
-              {ROTULO[s]}
-            </option>
-          ))}
-        </select>
-      </label>
+  const paginas = usePaginacao(lista ?? [], 20);
 
-      {lista === null ? (
-        <p role="status">Carregando…</p>
-      ) : lista.length === 0 ? (
-        <Alerta tipo="info" titulo="Nenhum chamado nesta situação" />
-      ) : (
-        <div className="logs__tabela" role="region" aria-label="Chamados" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Protocolo</th>
-                <th scope="col">Título</th>
-                <th scope="col">Solicitante</th>
-                <th scope="col">Aberto em</th>
-                <th scope="col">Situação</th>
-                <th scope="col">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lista.map((c) => (
-                <tr key={c.id} aria-selected={c.id === selecionadoId}>
-                  <td>{c.protocolo}</td>
-                  <td>{c.titulo}</td>
-                  <td>
-                    {c.solicitante.nome} ({TIPO[c.solicitante.tipo]})
-                  </td>
-                  <td>{dataHora(c.dataAbertura)}</td>
-                  <td>{ROTULO[c.status]}</td>
-                  <td>
-                    <Botao variante="texto" onClick={() => abrir(c.id)} aria-label={`Abrir o chamado ${c.protocolo}`}>
-                      Abrir
-                    </Botao>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {chamado && (
-        <Cartao titulo={`${chamado.protocolo} · ${chamado.titulo}`} subtitulo={`${chamado.solicitante.nome} · ${chamado.solicitante.email}`}>
+  if (chamado) {
+    return (
+      <div className="pagina pagina--formulario">
+        <p>
+          <button type="button" className="botao-link botao-link--discreto" onClick={() => { setSelecionadoId(null); setChamado(null); }}>
+            <Icone nome="arrow-left" tamanho={18} />
+            Voltar para os chamados
+          </button>
+        </p>
+        <h1>{`${chamado.protocolo} · ${chamado.titulo}`}</h1>
+        <p className="pagina__descricao">{`${chamado.solicitante.nome} · ${chamado.solicitante.email}`}</p>
+        <Cartao>
           {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
           <dl className="admin__detalhes">
             <dt>Situação</dt>
@@ -239,7 +193,77 @@ export function Chamados() {
             </form>
           )}
         </Cartao>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pagina pagina--tela">
+      <h1>Chamados de suporte</h1>
+      <label className="admin__selecao">
+        Situação
+        <select
+          value={status}
+          onChange={(e) => {
+            setLista(null);
+            setStatus(e.target.value as Status | '');
+          }}
+        >
+          <option value="">Todos</option>
+          {(Object.keys(ROTULO) as Status[]).map((s) => (
+            <option key={s} value={s}>
+              {ROTULO[s]}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {lista === null ? (
+        <p role="status">Carregando…</p>
+      ) : lista.length === 0 ? (
+        <Alerta tipo="info" titulo="Nenhum chamado nesta situação" />
+      ) : (
+        <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Chamados" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Protocolo</th>
+                <th scope="col">Título</th>
+                <th scope="col">Solicitante</th>
+                <th scope="col">Aberto em</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginas.itens.map((c) => (
+                <tr key={c.id} aria-selected={c.id === selecionadoId}>
+                  <td>{c.protocolo}</td>
+                  <td>{c.titulo}</td>
+                  <td>
+                    {c.solicitante.nome} ({TIPO[c.solicitante.tipo]})
+                  </td>
+                  <td>{dataHora(c.dataAbertura)}</td>
+                  <td>{ROTULO[c.status]}</td>
+                  <td>
+                    <Botao variante="texto" onClick={() => abrir(c.id)} aria-label={`Abrir o chamado ${c.protocolo}`}>
+                      Abrir
+                    </Botao>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
+      <Paginacao
+        pagina={paginas.pagina}
+        total={paginas.total}
+        quantidade={paginas.quantidade}
+        aoMudar={paginas.setPagina}
+        rotulo="Páginas de chamados"
+      />
+
     </div>
   );
 }

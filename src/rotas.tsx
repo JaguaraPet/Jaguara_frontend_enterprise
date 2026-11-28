@@ -19,6 +19,8 @@ import { EditarServico } from './paginas/empresa/EditarServico';
 import { Chat } from './paginas/empresa/Chat';
 import { Clientes } from './paginas/empresa/Clientes';
 import { EditarCliente } from './paginas/empresa/EditarCliente';
+import { NovoCliente } from './paginas/empresa/NovoCliente';
+import { ConvidarFuncionario } from './paginas/empresa/ConvidarFuncionario';
 import { Funcionarios } from './paginas/empresa/Funcionarios';
 import { Horarios } from './paginas/empresa/Horarios';
 import { Indicadores } from './paginas/empresa/Indicadores';
@@ -90,8 +92,10 @@ export const rotas: RouteObject[] = [
       { path: 'catalogo/recursos/novo', element: <EditarRecurso /> },
       { path: 'catalogo/recursos/:recursoId', element: <EditarRecurso /> },
       { path: 'funcionarios', element: <Funcionarios /> },
+      { path: 'funcionarios/convidar', element: <ConvidarFuncionario /> },
       { path: 'perfis', element: <Perfis /> },
       { path: 'clientes', element: <Clientes /> },
+      { path: 'clientes/novo', element: <NovoCliente /> },
       { path: 'clientes/:clienteId', element: <EditarCliente /> },
       { path: 'chat', element: <Chat /> },
       { path: 'pets', element: <PetsVinculados /> },
