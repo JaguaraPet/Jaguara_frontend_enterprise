@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
@@ -64,14 +64,24 @@ function TabelaContagem({ titulo, itens, rotulo, valor }: {
   );
 }
 
+/** Primeiro e último dia do mês da data, em AAAA-MM-DD. */
+function mesAtual(hoje: Date): { de: string; ate: string } {
+  const a = hoje.getFullYear();
+  const m = hoje.getMonth();
+  const dd = (n: number) => String(n).padStart(2, '0');
+  return { de: `${a}-${dd(m + 1)}-01`, ate: `${a}-${dd(m + 1)}-${dd(new Date(a, m + 1, 0).getDate())}` };
+}
+
 /** Relatórios da empresa (UC-18, RN22): o tipo financeiro só aparece para quem tem financeiro:ler. */
 export function Relatorios() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const podeFinanceiro = usuario?.permissoes.includes('financeiro:ler') ?? false;
   const [tipo, setTipo] = useState<Tipo>('atendimentos');
-  const [de, setDe] = useState('');
-  const [ate, setAte] = useState('');
+  // Abre no mês atual, já com o relatório pronto, em vez de uma página vazia.
+  const [inicial] = useState(() => mesAtual(new Date()));
+  const [de, setDe] = useState(inicial.de);
+  const [ate, setAte] = useState(inicial.ate);
   const [resultado, setResultado] = useState<Atendimentos | Financeiro | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [gerando, setGerando] = useState(false);
@@ -79,8 +89,8 @@ export function Relatorios() {
 
   const parametros = () => ({ path: { empresaId, tipo }, query: { de, ate } });
 
-  async function gerar(evento: FormEvent) {
-    evento.preventDefault();
+  async function gerar(evento?: FormEvent) {
+    evento?.preventDefault();
     setGerando(true);
     setErro(null);
     const { data, error } = await api.GET('/empresas/{empresaId}/relatorios/{tipo}', {
@@ -94,6 +104,12 @@ export function Relatorios() {
     }
     setResultado(typeof data === 'object' ? data : null);
   }
+
+  useEffect(() => {
+    if (empresaId) void gerar();
+    // Só na abertura: depois, o relatório muda quando a pessoa clica em Gerar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [empresaId]);
 
   async function baixarPdf() {
     setBaixando(true);
@@ -116,7 +132,7 @@ export function Relatorios() {
   }
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <h1>Relatórios</h1>
 
       <form className="indicadores__filtros" onSubmit={gerar} aria-label="Gerar relatório">
@@ -137,7 +153,7 @@ export function Relatorios() {
       {erro && <Alerta tipo="erro" titulo="Relatório não gerado" mensagem={erro} />}
 
       {resultado && (
-        <>
+        <div className="preenche preenche--rola relatorios__resultado">
           <div className="relatorios__acoes">
             <Botao variante="secundaria" carregando={baixando} onClick={() => void baixarPdf()}>
               Baixar PDF
@@ -155,9 +171,11 @@ export function Relatorios() {
                   <strong>{resultado.taxaComparecimento.toLocaleString('pt-BR')}%</strong>
                 </div>
               </div>
-              <TabelaContagem titulo="Por status" itens={resultado.porStatus} rotulo={STATUS} />
-              <TabelaContagem titulo="Por serviço" itens={resultado.porServico} />
-              <TabelaContagem titulo="Por profissional" itens={resultado.porProfissional} />
+              <div className="relatorios__contagens">
+                <TabelaContagem titulo="Por status" itens={resultado.porStatus} rotulo={STATUS} />
+                <TabelaContagem titulo="Por serviço" itens={resultado.porServico} />
+                <TabelaContagem titulo="Por profissional" itens={resultado.porProfissional} />
+              </div>
               <Cartao titulo="Agendamentos do período">
                 <table className="relatorios__tabela">
                   <thead>
@@ -201,11 +219,13 @@ export function Relatorios() {
                   <small>{resultado.pendentes.quantidade ?? 0} pagamentos</small>
                 </div>
               </div>
-              <TabelaContagem titulo="Por serviço" itens={resultado.porServico} valor />
-              <TabelaContagem titulo="Por método" itens={resultado.porMetodo} rotulo={METODO} valor />
+              <div className="relatorios__contagens">
+                <TabelaContagem titulo="Por serviço" itens={resultado.porServico} valor />
+                <TabelaContagem titulo="Por método" itens={resultado.porMetodo} rotulo={METODO} valor />
+              </div>
             </>
           )}
-        </>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Cartao, Icone } from '../../componentes';
+import { Alerta, Botao, Campo, Cartao, Icone } from '../../componentes';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import './avaliacoes.css';
@@ -34,6 +36,8 @@ export function Avaliacoes() {
   const [erro, setErro] = useState<string | null>(null);
   const [respondendo, setRespondendo] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
+  const [busca, setBusca] = useState('');
+  const [nota, setNota] = useState(0);
 
   useEffect(() => {
     if (!empresaId) return;
@@ -67,8 +71,16 @@ export function Avaliacoes() {
     setTexto('');
   }
 
+  const termo = busca.trim().toLowerCase();
+  const filtradas = itens.filter(
+    (a) =>
+      (!nota || Math.round(a.nota) === nota) &&
+      (!termo || [a.autor, a.pet, a.servico, a.comentario].some((v) => v?.toLowerCase().includes(termo))),
+  );
+  const paginas = usePaginacao(filtradas, 10);
+
   return (
-    <div className="pagina avaliacoes">
+    <div className="pagina pagina--tela avaliacoes">
       <div className="pagina__cabecalho">
         <div>
           <h1>Avaliações</h1>
@@ -111,8 +123,20 @@ export function Avaliacoes() {
           Ainda não há avaliações. Depois de cada atendimento registrado, o tutor recebe um convite para avaliar.
         </p>
       )}
-      <ul className="avaliacoes__lista">
-        {itens.map((a) => (
+      {itens.length > 0 && (
+        <div className="filtros">
+          <Campo rotulo="Buscar por tutor, pet ou comentário" value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <div className="filtros__chips" role="group" aria-label="Filtrar por nota">
+            {[0, 5, 4, 3, 2, 1].map((n) => (
+              <button key={n} type="button" className="filtros__chip" aria-pressed={nota === n} onClick={() => setNota(n)}>
+                {n === 0 ? 'Todas' : `${n} ${n === 1 ? 'estrela' : 'estrelas'}`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <ul className="avaliacoes__lista preenche preenche--rola">
+        {paginas.itens.map((a) => (
           <li key={a.id} className="avaliacoes__item">
             <div className="avaliacoes__linha">
               <Estrelas nota={a.nota} />
@@ -154,6 +178,13 @@ export function Avaliacoes() {
           </li>
         ))}
       </ul>
+      <Paginacao
+        pagina={paginas.pagina}
+        total={paginas.total}
+        quantidade={paginas.quantidade}
+        aoMudar={paginas.setPagina}
+        rotulo="Páginas de avaliações"
+      />
     </div>
   );
 }

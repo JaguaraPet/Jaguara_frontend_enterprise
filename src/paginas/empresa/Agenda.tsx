@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao } from '../../componentes';
+import { Alerta } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { diaDoInstante, diasDaSemana, hora, inicioDaSemana, rotuloDia, rotuloSemana, somarDias } from './semana';
 import './agenda.css';
@@ -34,6 +34,7 @@ const STATUS: Record<string, string> = {
  */
 export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
   const [hoje] = useState(() => hojeTeste ?? new Date());
+  const [agora] = useState(() => (hojeTeste ?? new Date()).getTime());
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const podeAtender = usuario?.permissoes.includes('atendimento:ler') ?? false;
@@ -94,30 +95,43 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
   }, [empresaId, segunda, profissionalId, recursoId]);
 
   const dias = diasDaSemana(segunda);
+  const diaHoje = diaDoInstante(hoje.toISOString());
 
   return (
-    <div className="pagina">
-      <h1>Agenda</h1>
-      <div className="agenda__barra">
-        <Botao variante="secundaria" onClick={() => setSegunda(somarDias(segunda, -7))} aria-label="Semana anterior">
-          ‹ Anterior
-        </Botao>
-        <p className="agenda__semana" aria-live="polite">
-          Semana de {rotuloSemana(segunda)}
-        </p>
-        <Botao variante="secundaria" onClick={() => setSegunda(somarDias(segunda, 7))} aria-label="Próxima semana">
-          Próxima ›
-        </Botao>
-        <Botao variante="texto" onClick={() => setSegunda(inicioDaSemana(hoje))}>
-          Hoje
-        </Botao>
+    <div className="pagina pagina--tela agenda">
+      <div className="agenda__topo">
+        <h1>Agenda</h1>
+        <div className="agenda__barra">
+          <button
+            type="button"
+            className="agenda__seta"
+            onClick={() => setSegunda(somarDias(segunda, -7))}
+            aria-label="Semana anterior"
+          >
+            <Icone nome="chevron-left" tamanho={22} />
+          </button>
+          <p className="agenda__semana" aria-live="polite">
+            Semana de {rotuloSemana(segunda)}
+          </p>
+          <button
+            type="button"
+            className="agenda__seta"
+            onClick={() => setSegunda(somarDias(segunda, 7))}
+            aria-label="Próxima semana"
+          >
+            <Icone nome="chevron-right" tamanho={22} />
+          </button>
+          <button type="button" className="botao-link botao-link--discreto" onClick={() => setSegunda(inicioDaSemana(hoje))}>
+            Hoje
+          </button>
+        </div>
+        {podeAgendar && (
+          <Link className="botao-link botao-link--primaria agenda__novo" to="/agenda/novo">
+            <Icone nome="plus" tamanho={18} />
+            Novo agendamento
+          </Link>
+        )}
       </div>
-
-      {podeAgendar && (
-        <p>
-          <Link className="botao-link botao-link--primaria" to="/agenda/novo"><Icone nome="plus" tamanho={18} />Novo agendamento</Link>
-        </p>
-      )}
 
       <div className="agenda__filtros">
         {profissionais.length > 0 && (
@@ -146,53 +160,64 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
             </select>
           </label>
         )}
+        {agenda && agenda.pendentes.length > 0 && (
+          <Link className="agenda__pendentes" to="/solicitacoes" role="status">
+            <Icone nome="bell-outline" tamanho={18} />
+            {agenda.pendentes.length === 1
+              ? '1 pedido de agendamento espera resposta'
+              : `${agenda.pendentes.length} pedidos de agendamento esperam resposta`}
+            <Icone nome="chevron-right" tamanho={18} />
+          </Link>
+        )}
       </div>
 
       {erro && <Alerta tipo="erro" titulo="Não foi possível carregar a agenda" />}
       {agenda === null ? (
         <p role="status">Carregando…</p>
       ) : (
-        <>
-          {agenda.pendentes.length > 0 && (
-            <Alerta
-              tipo="alerta"
-              titulo={
-                agenda.pendentes.length === 1
-                  ? '1 pedido de agendamento espera resposta'
-                  : `${agenda.pendentes.length} pedidos de agendamento esperam resposta`
-              }
-              mensagem="Responda em Solicitações para o horário entrar na agenda."
-            />
-          )}
-          {agenda.pendentes.length > 0 && <Link className="botao-link" to="/solicitacoes">Ver solicitações</Link>}
-          <div className="agenda__dias">
-            {dias.map((dia) => {
-              const doDia = agenda.agendamentos.filter((a) => a.dataHoraInicio && diaDoInstante(a.dataHoraInicio) === dia);
-              return (
-                <section key={dia} className="agenda__dia" aria-label={rotuloDia(dia)}>
-                  <h2>{rotuloDia(dia)}</h2>
-                  {doDia.length === 0 ? (
-                    <p className="agenda__vazio">Livre</p>
-                  ) : (
-                    <ul>
-                      {doDia.map((a) => (
-                        <li key={a.id} className={`agenda__item agenda__item--${(a.status ?? '').toLowerCase()}`}>
-                          <span className="agenda__hora">
-                            {hora(a.dataHoraInicio!)}
-                            {a.dataHoraFim && ` às ${hora(a.dataHoraFim)}`}
-                          </span>
-                          <strong>{a.servicoNome ?? 'Serviço'}</strong>
-                          <span>{a.petNome ?? 'Pet'}</span>
-                          {(a.profissionalNome || a.recursoNome) && (
-                            <span className="agenda__detalhe">
-                              {[a.profissionalNome, a.recursoNome].filter(Boolean).join(' · ')}
+        <div className="agenda__dias preenche">
+          {dias.map((dia) => {
+            const doDia = agenda.agendamentos.filter((a) => a.dataHoraInicio && diaDoInstante(a.dataHoraInicio) === dia);
+            return (
+              <section key={dia} className={`agenda__dia${dia === diaHoje ? ' agenda__dia--hoje' : ''}`} aria-label={rotuloDia(dia)}>
+                <h2>
+                  {rotuloDia(dia)}
+                  {doDia.length > 0 && <span className="agenda__contagem">{doDia.length}</span>}
+                </h2>
+                {doDia.length === 0 ? (
+                  <p className="agenda__vazio">Livre</p>
+                ) : (
+                  <ul className="agenda__lista">
+                    {doDia.map((a) => {
+                      const status = (a.status ?? '').toLowerCase();
+                      const detalhe = [a.profissionalNome, a.recursoNome].filter(Boolean).join(' · ');
+                      return (
+                        <li key={a.id} className={`agenda__item agenda__item--${status}`}>
+                          <div className="agenda__linha">
+                            <span className="agenda__hora">
+                              {hora(a.dataHoraInicio!)}
+                              {a.dataHoraFim && `–${hora(a.dataHoraFim)}`}
                             </span>
-                          )}
-                          <span className="agenda__status">{STATUS[a.status ?? ''] ?? a.status}</span>
-                          {podeAtender && (a.status === 'AGENDADO' || a.status === 'REALIZADO') && (
+                            {status !== 'agendado' && (
+                              <span className={`agenda__status agenda__status--${status}`}>
+                                {STATUS[a.status ?? ''] ?? a.status}
+                              </span>
+                            )}
+                          </div>
+                          <strong className="agenda__servico" title={a.servicoNome ?? 'Serviço'}>
+                            {a.servicoNome ?? 'Serviço'}
+                          </strong>
+                          <span className="agenda__pet">{a.petNome ?? 'Pet'}</span>
+                          <span className="agenda__detalhe" title={detalhe}>
+                            {detalhe || ' '}
+                          </span>
+                          {podeAtender &&
+                          ((a.status === 'AGENDADO' && new Date(a.dataHoraInicio!).getTime() <= agora) ||
+                            a.status === 'REALIZADO') ? (
                             <Link
-                              className="agenda__acao"
+                              className={`agenda__acao${a.status === 'REALIZADO' ? ' agenda__acao--ver' : ''}`}
                               to={`/agenda/${a.id}/atendimento`}
+                              aria-label={`${a.status === 'REALIZADO' ? 'Ver o atendimento de' : 'Atender'} ${a.petNome ?? 'pet'} às ${hora(a.dataHoraInicio!)}`}
                               state={{
                                 servicoId: a.servicoId,
                                 servicoNome: a.servicoNome,
@@ -200,18 +225,20 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
                                 dataHoraInicio: a.dataHoraInicio,
                               }}
                             >
-                              {a.status === 'REALIZADO' ? 'Ver atendimento' : 'Registrar atendimento'}
+                              {a.status === 'REALIZADO' ? 'Ver' : 'Atender'}
                             </Link>
+                          ) : (
+                            <span className="agenda__acao agenda__acao--vazia" aria-hidden="true" />
                           )}
                         </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
-          </div>
-        </>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );

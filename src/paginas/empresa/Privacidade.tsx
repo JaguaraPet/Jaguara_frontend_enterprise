@@ -23,7 +23,7 @@ function baixarJson(conteudo: unknown, nome: string) {
 }
 
 /** Privacidade da conta da empresa (UC-46, LGPD): consentimentos, exportação, correção e exclusão. */
-export function Privacidade() {
+export function Privacidade({ embutida = false }: { embutida?: boolean }) {
   const [lista, setLista] = useState<Consentimento[] | null>(null);
   const [versao, setVersao] = useState(0);
   const [aviso, setAviso] = useState<Aviso | null>(null);
@@ -94,8 +94,8 @@ export function Privacidade() {
   }
 
   return (
-    <div className="pagina">
-      <h1>Privacidade</h1>
+    <div className={embutida ? 'privacidade' : 'pagina'}>
+      {!embutida && <h1>Privacidade</h1>}
       <p>Seus dados e consentimentos, conforme a LGPD.</p>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 

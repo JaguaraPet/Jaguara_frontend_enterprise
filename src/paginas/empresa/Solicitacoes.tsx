@@ -180,7 +180,7 @@ export function Solicitacoes() {
 
   return (
     <div className="pagina">
-      <h1>Solicitações</h1>
+      <h1>Pedidos</h1>
       <div className="admin__filtros" role="group" aria-label="Situação">
         {(Object.keys(STATUS) as Status[]).map((s) => (
           <Botao

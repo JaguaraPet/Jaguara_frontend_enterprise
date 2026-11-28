@@ -1,0 +1,21 @@
+/* Página pública do termo do cliente: o texto rola dentro de uma caixa, e o Concordo fica à vista. */
+.termo-cliente {
+  max-width: 640px;
+}
+
+.termo-cliente__texto {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: var(--espaco-md) var(--espaco-lg);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 12px;
+  background: var(--cor-elevado);
+  font: var(--fonte-legenda);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.termo-cliente__texto:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}

@@ -10,6 +10,7 @@ import '../admin/admin.css';
 import './indicadores.css';
 import './atendimento.css';
 import { Icone } from '../../componentes/Icone';
+import { IndicadorEtapas, NavegacaoEtapas } from '../../componentes/Etapas';
 
 type Atendimento = components['schemas']['Atendimento'];
 type Servico = components['schemas']['Servico'];
@@ -39,6 +40,8 @@ interface DadosReceita {
   dias: number;
 }
 
+const RECEITA_VAZIA: DadosReceita = { medicamento: '', dosagem: '', via: 'Oral', intervaloHoras: 12, dias: 7 };
+
 const ATALHOS_DOSE = [
   { rotulo: 'Em 21 dias', dias: 21 },
   { rotulo: 'Em 30 dias', dias: 30 },
@@ -60,6 +63,13 @@ interface Item {
 }
 
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+type Passo = 'feito' | 'saude' | 'cobranca';
+const TITULO_PASSO: Record<Passo, string> = {
+  feito: 'O que foi feito',
+  saude: 'Carteira de saúde',
+  cobranca: 'Cobrança',
+};
 
 /** Registrar serviços e atendimento (UC-23, RN27, RN28). */
 export function RegistrarAtendimento() {
@@ -83,7 +93,9 @@ export function RegistrarAtendimento() {
   const [detalhe, setDetalhe] = useState<Detalhe | null>(null);
   const [vacina, setVacina] = useState<DadosVacina>({ nome: '', fabricante: '', lote: '', proximaDose: '' });
   const [exame, setExame] = useState<DadosExame>({ tipo: '', laboratorio: '', resultado: '' });
-  const [receita, setReceita] = useState<DadosReceita>({ medicamento: '', dosagem: '', via: 'Oral', intervaloHoras: 12, dias: 7 });
+  const [receitas, setReceitas] = useState<DadosReceita[]>([{ ...RECEITA_VAZIA }]);
+  const mudarReceita = (i: number, mudanca: Partial<DadosReceita>) =>
+    setReceitas((atuais) => atuais.map((r, j) => (j === i ? { ...r, ...mudanca } : r)));
 
   useEffect(() => {
     let ativo = true;
@@ -103,6 +115,28 @@ export function RegistrarAtendimento() {
    * Leva à carteira do pet o que foi feito no atendimento: a vacina (com o selo da clínica e o
    * lembrete da próxima dose), o resultado do exame e a receita (com os lembretes das doses).
    */
+  // O registro só vale depois do horário agendado: antes disso a tela avisa em vez do formulário.
+  const [agora] = useState(() => Date.now());
+  const inicioDoHorario = detalhe?.dataHoraInicio ?? contexto.dataHoraInicio;
+  const antesDoHorario = !!inicioDoHorario && new Date(inicioDoHorario).getTime() > agora;
+  const horaDoInicio = inicioDoHorario
+    ? new Date(inicioDoHorario).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+    : '';
+
+  // O registro vai em etapas curtas; a da carteira de saúde só aparece quando o pet está liberado.
+  const [etapa, setEtapa] = useState(0);
+  const passos: Passo[] = detalhe?.podeRegistrarSaude ? ['feito', 'saude', 'cobranca'] : ['feito', 'cobranca'];
+  const passo = passos[Math.min(etapa, passos.length - 1)];
+
+  function continuar() {
+    if (passo === 'feito' && !procedimentos.trim()) {
+      setAviso({ tipo: 'erro', titulo: 'Descreva os procedimentos realizados' });
+      return;
+    }
+    setAviso(null);
+    setEtapa(etapa + 1);
+  }
+
   async function registrarSaude(): Promise<string[]> {
     if (!detalhe?.podeRegistrarSaude) return [];
     const petId = detalhe.petId;
@@ -135,7 +169,9 @@ export function RegistrarAtendimento() {
       });
       if (!error) feitos.push('exame');
     }
-    if (receita.medicamento.trim() && receita.dosagem.trim()) {
+    // Cada medicamento da receita vira um tratamento, com os próprios lembretes.
+    let tratamentos = 0;
+    for (const receita of receitas.filter((r) => r.medicamento.trim() && r.dosagem.trim())) {
       const { error } = await api.POST('/pets/{petId}/tratamentos', {
         params: { path: { petId } },
         body: {
@@ -150,8 +186,10 @@ export function RegistrarAtendimento() {
           observacoes: `Receitado por ${quem}.`,
         },
       });
-      if (!error) feitos.push('receita com os lembretes das doses');
+      if (!error) tratamentos++;
     }
+    if (tratamentos === 1) feitos.push('receita com os lembretes das doses');
+    if (tratamentos > 1) feitos.push(`receita com ${tratamentos} medicamentos e os lembretes das doses`);
     return feitos;
   }
 
@@ -255,168 +293,217 @@ export function RegistrarAtendimento() {
     .join(' · ');
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina--formulario">
       <p>
         <Link className="botao-link botao-link--discreto" to="/agenda"><Icone nome="arrow-left" tamanho={18} />Voltar para a agenda</Link>
       </p>
       <h1>Atendimento</h1>
       {subtitulo && <p className="atendimento__contexto">{subtitulo}</p>}
       {detalhe && detalhe.alergias.length > 0 && (
-        <Alerta tipo="alerta" titulo={`Atenção: ${detalhe.alergias.join('; ')}`} />
+        <Alerta tipo="alerta" titulo={detalhe.alergias.join('; ')} />
       )}
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 
       {atendimento === undefined && <p role="status">Carregando…</p>}
 
-      {atendimento === null &&
+      {atendimento === null && antesDoHorario && (
+        <Alerta
+          tipo="info"
+          titulo={`O horário começa às ${horaDoInicio}`}
+          mensagem="O registro do atendimento abre a partir do horário agendado."
+        />
+      )}
+
+      {atendimento === null && !antesDoHorario &&
         (podeEditar ? (
           <form className="atendimento__formulario" onSubmit={registrar} aria-label="Registrar atendimento">
-            <label className="admin__selecao">
-              Procedimentos realizados
-              <textarea value={procedimentos} onChange={(e) => setProcedimentos(e.target.value)} rows={4} required />
-            </label>
-            <label className="admin__selecao">
-              Observações clínicas (opcional)
-              <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={3} />
-            </label>
+            <IndicadorEtapas etapas={passos.map((p) => TITULO_PASSO[p])} atual={etapa} rotulo="Etapas do registro" />
 
-            {detalhe && !detalhe.podeRegistrarSaude && (
-              <Alerta
-                tipo="info"
-                titulo="A carteira de saúde deste pet não está liberada para a clínica"
-                mensagem="O atendimento fica registrado. Para a vacina, o exame ou a receita irem direto para o app do tutor, peça a ele para compartilhar o pet com a clínica com edição clínica."
-              />
-            )}
-
-            {detalhe?.podeRegistrarSaude && detalhe.categoria === 'VACINACAO' && (
-              <fieldset className="atendimento__saude">
-                <legend>Vacina aplicada · vai para a carteira com o selo da clínica</legend>
-                <div className="atendimento__grade">
-                  <Campo rotulo="Vacina" value={vacina.nome} onChange={(e) => setVacina({ ...vacina, nome: e.target.value })} />
-                  <Campo rotulo="Fabricante" value={vacina.fabricante} onChange={(e) => setVacina({ ...vacina, fabricante: e.target.value })} />
-                  <Campo rotulo="Lote" value={vacina.lote} onChange={(e) => setVacina({ ...vacina, lote: e.target.value })} />
-                  <Campo
-                    rotulo="Próxima dose"
-                    type="date"
-                    min={hojeBrasilia()}
-                    value={vacina.proximaDose}
-                    onChange={(e) => setVacina({ ...vacina, proximaDose: e.target.value })}
-                  />
-                </div>
-                <div className="atendimento__atalhos" aria-label="Atalhos para a próxima dose">
-                  {ATALHOS_DOSE.map((a) => (
-                    <button
-                      key={a.dias}
-                      type="button"
-                      onClick={() => setVacina({ ...vacina, proximaDose: somarDias(hojeBrasilia(), a.dias) })}
-                    >
-                      {a.rotulo}
-                    </button>
-                  ))}
-                </div>
-                <p className="atendimento__nota">O tutor recebe o lembrete da próxima dose um dia antes.</p>
-              </fieldset>
-            )}
-
-            {detalhe?.podeRegistrarSaude && detalhe.categoria === 'EXAME' && (
-              <fieldset className="atendimento__saude">
-                <legend>Resultado do exame · vai para a carteira do pet</legend>
-                <div className="atendimento__grade">
-                  <Campo rotulo="Exame" value={exame.tipo} onChange={(e) => setExame({ ...exame, tipo: e.target.value })} />
-                  <Campo
-                    rotulo="Laboratório"
-                    value={exame.laboratorio}
-                    placeholder={detalhe.empresaNome}
-                    onChange={(e) => setExame({ ...exame, laboratorio: e.target.value })}
-                  />
-                </div>
+            {passo === 'feito' && (
+              <div className="etapas__conteudo">
                 <label className="admin__selecao">
-                  Resultado (opcional, pode ser preenchido depois)
-                  <textarea value={exame.resultado} onChange={(e) => setExame({ ...exame, resultado: e.target.value })} rows={3} />
+                  Procedimentos realizados
+                  <textarea value={procedimentos} onChange={(e) => setProcedimentos(e.target.value)} rows={4} required />
                 </label>
-              </fieldset>
-            )}
-
-            {detalhe?.podeRegistrarSaude && detalhe.categoria !== 'VACINACAO' && (
-              <fieldset className="atendimento__saude">
-                <legend>Receita (opcional) · vira tratamento com lembretes no app do tutor</legend>
-                <div className="atendimento__grade">
-                  <Campo rotulo="Medicamento" value={receita.medicamento} onChange={(e) => setReceita({ ...receita, medicamento: e.target.value })} />
-                  <Campo
-                    rotulo="Dose"
-                    placeholder="Ex.: 1 comprimido"
-                    value={receita.dosagem}
-                    onChange={(e) => setReceita({ ...receita, dosagem: e.target.value })}
-                  />
-                  <Campo rotulo="Via" value={receita.via} onChange={(e) => setReceita({ ...receita, via: e.target.value })} />
-                  <Campo
-                    rotulo="A cada (horas)"
-                    type="number"
-                    min={1}
-                    max={72}
-                    value={receita.intervaloHoras}
-                    onChange={(e) => setReceita({ ...receita, intervaloHoras: Math.max(1, Number(e.target.value)) })}
-                  />
-                  <Campo
-                    rotulo="Por quantos dias"
-                    type="number"
-                    min={1}
-                    max={90}
-                    value={receita.dias}
-                    onChange={(e) => setReceita({ ...receita, dias: Math.max(1, Number(e.target.value)) })}
-                  />
-                </div>
-              </fieldset>
-            )}
-
-            <fieldset className="atendimento__itens">
-              <legend>Serviços cobrados</legend>
-              {itens.length === 0 && <p>Nenhum serviço incluído.</p>}
-              {itens.map((item, n) => (
-                <div key={item.servicoId} className="atendimento__item">
-                  <strong>{nomeServico(item.servicoId)}</strong>
-                  <Campo
-                    rotulo="Quantidade"
-                    type="number"
-                    min={1}
-                    value={item.quantidade}
-                    onChange={(e) => alterarItem(n, { quantidade: Math.max(1, Number(e.target.value)) })}
-                  />
-                  <Campo
-                    rotulo="Observação"
-                    value={item.observacao}
-                    onChange={(e) => alterarItem(n, { observacao: e.target.value })}
-                  />
-                  {item.servicoId !== (detalhe?.servicoId ?? contexto.servicoId) && (
-                    <Botao variante="texto" onClick={() => setItens(itens.filter((_, i) => i !== n))}>
-                      Tirar
-                    </Botao>
-                  )}
-                </div>
-              ))}
-              <div className="atendimento__extra">
                 <label className="admin__selecao">
-                  Serviço extra
-                  <select value={extra} onChange={(e) => setExtra(e.target.value)}>
-                    <option value="">Escolha</option>
-                    {servicos
-                      .filter((s) => !itens.some((i) => i.servicoId === s.id))
-                      .map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.nome} · {reais(s.preco)}
-                        </option>
-                      ))}
-                  </select>
+                  Observações clínicas (opcional)
+                  <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={3} />
                 </label>
-                <Botao variante="secundaria" onClick={adicionarExtra} disabled={!extra}>
-                  Incluir
-                </Botao>
+
+                {detalhe && !detalhe.podeRegistrarSaude && (
+                  <Alerta
+                    tipo="info"
+                    titulo="A carteira de saúde deste pet não está liberada para a clínica"
+                    mensagem="O atendimento fica registrado. Para a vacina, o exame ou a receita irem direto para o app do tutor, peça a ele para compartilhar o pet com a clínica com edição clínica."
+                  />
+                )}
               </div>
-            </fieldset>
+            )}
 
-            <Botao type="submit" carregando={salvando}>
-              Registrar atendimento
-            </Botao>
+            {passo === 'saude' && (
+              <div className="etapas__conteudo">
+
+                {detalhe?.podeRegistrarSaude && detalhe.categoria === 'VACINACAO' && (
+                  <fieldset className="atendimento__saude">
+                    <legend>Vacina aplicada · vai para a carteira com o selo da clínica</legend>
+                    <div className="atendimento__grade">
+                      <Campo rotulo="Vacina" value={vacina.nome} onChange={(e) => setVacina({ ...vacina, nome: e.target.value })} />
+                      <Campo rotulo="Fabricante" value={vacina.fabricante} onChange={(e) => setVacina({ ...vacina, fabricante: e.target.value })} />
+                      <Campo rotulo="Lote" value={vacina.lote} onChange={(e) => setVacina({ ...vacina, lote: e.target.value })} />
+                      <Campo
+                        rotulo="Próxima dose"
+                        type="date"
+                        min={hojeBrasilia()}
+                        value={vacina.proximaDose}
+                        onChange={(e) => setVacina({ ...vacina, proximaDose: e.target.value })}
+                      />
+                    </div>
+                    <div className="atendimento__atalhos" aria-label="Atalhos para a próxima dose">
+                      {ATALHOS_DOSE.map((a) => (
+                        <button
+                          key={a.dias}
+                          type="button"
+                          onClick={() => setVacina({ ...vacina, proximaDose: somarDias(hojeBrasilia(), a.dias) })}
+                        >
+                          {a.rotulo}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="atendimento__nota">O tutor recebe o lembrete da próxima dose um dia antes.</p>
+                  </fieldset>
+                )}
+
+                {detalhe?.podeRegistrarSaude && detalhe.categoria === 'EXAME' && (
+                  <fieldset className="atendimento__saude">
+                    <legend>Resultado do exame · vai para a carteira do pet</legend>
+                    <div className="atendimento__grade">
+                      <Campo rotulo="Exame" value={exame.tipo} onChange={(e) => setExame({ ...exame, tipo: e.target.value })} />
+                      <Campo
+                        rotulo="Laboratório"
+                        value={exame.laboratorio}
+                        placeholder={detalhe.empresaNome}
+                        onChange={(e) => setExame({ ...exame, laboratorio: e.target.value })}
+                      />
+                    </div>
+                    <label className="admin__selecao">
+                      Resultado (opcional, pode ser preenchido depois)
+                      <textarea value={exame.resultado} onChange={(e) => setExame({ ...exame, resultado: e.target.value })} rows={3} />
+                    </label>
+                  </fieldset>
+                )}
+
+                {detalhe?.podeRegistrarSaude && detalhe.categoria !== 'VACINACAO' && (
+                  <fieldset className="atendimento__saude">
+                    <legend>Receita (opcional) · cada medicamento vira um tratamento com lembretes no app do tutor</legend>
+                    {receitas.map((receita, i) => (
+                      <div key={i} className="atendimento__receita" role="group" aria-label={`Medicamento ${i + 1}`}>
+                        {receitas.length > 1 && (
+                          <div className="atendimento__receita-topo">
+                            <strong>Medicamento {i + 1}</strong>
+                            <Botao variante="texto" onClick={() => setReceitas((atuais) => atuais.filter((_, j) => j !== i))}>
+                              Remover
+                            </Botao>
+                          </div>
+                        )}
+                        <div className="atendimento__grade">
+                          <Campo rotulo="Medicamento" value={receita.medicamento} onChange={(e) => mudarReceita(i, { medicamento: e.target.value })} />
+                          <Campo
+                            rotulo="Dose"
+                            placeholder="Ex.: 1 comprimido"
+                            value={receita.dosagem}
+                            onChange={(e) => mudarReceita(i, { dosagem: e.target.value })}
+                          />
+                          <Campo rotulo="Via" value={receita.via} onChange={(e) => mudarReceita(i, { via: e.target.value })} />
+                          <Campo
+                            rotulo="A cada (horas)"
+                            type="number"
+                            min={1}
+                            max={72}
+                            value={receita.intervaloHoras}
+                            onChange={(e) => mudarReceita(i, { intervaloHoras: Math.max(1, Number(e.target.value)) })}
+                          />
+                          <Campo
+                            rotulo="Por quantos dias"
+                            type="number"
+                            min={1}
+                            max={90}
+                            value={receita.dias}
+                            onChange={(e) => mudarReceita(i, { dias: Math.max(1, Number(e.target.value)) })}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    {receitas.length < 10 && (
+                      <Botao variante="secundaria" onClick={() => setReceitas((atuais) => [...atuais, { ...RECEITA_VAZIA }])}>
+                        + Adicionar outro medicamento
+                      </Botao>
+                    )}
+                  </fieldset>
+                )}
+
+              </div>
+            )}
+
+            {passo === 'cobranca' && (
+              <div className="etapas__conteudo">
+                <fieldset className="atendimento__itens">
+                  <legend>Serviços cobrados</legend>
+                  {itens.length === 0 && <p>Nenhum serviço incluído.</p>}
+                  {itens.map((item, n) => (
+                    <div key={item.servicoId} className="atendimento__item">
+                      <strong>{nomeServico(item.servicoId)}</strong>
+                      <Campo
+                        rotulo="Quantidade"
+                        type="number"
+                        min={1}
+                        value={item.quantidade}
+                        onChange={(e) => alterarItem(n, { quantidade: Math.max(1, Number(e.target.value)) })}
+                      />
+                      <Campo
+                        rotulo="Observação"
+                        value={item.observacao}
+                        onChange={(e) => alterarItem(n, { observacao: e.target.value })}
+                      />
+                      {item.servicoId !== (detalhe?.servicoId ?? contexto.servicoId) && (
+                        <Botao variante="texto" onClick={() => setItens(itens.filter((_, i) => i !== n))}>
+                          Tirar
+                        </Botao>
+                      )}
+                    </div>
+                  ))}
+                  <div className="atendimento__extra">
+                    <label className="admin__selecao">
+                      Serviço extra
+                      <select value={extra} onChange={(e) => setExtra(e.target.value)}>
+                        <option value="">Escolha</option>
+                        {servicos
+                          .filter((s) => !itens.some((i) => i.servicoId === s.id))
+                          .map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.nome} · {reais(s.preco)}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <Botao variante="secundaria" onClick={adicionarExtra} disabled={!extra}>
+                      Incluir
+                    </Botao>
+                  </div>
+                </fieldset>
+              </div>
+            )}
+
+            <NavegacaoEtapas
+              atual={etapa}
+              total={passos.length}
+              aoVoltar={() => setEtapa(etapa - 1)}
+              aoContinuar={continuar}
+              final={
+                <Botao type="submit" carregando={salvando}>
+                  Registrar atendimento
+                </Botao>
+              }
+            />
           </form>
         ) : (
           <Alerta tipo="info" titulo="Atendimento ainda não registrado" />

@@ -58,7 +58,7 @@ export function PetPerdido() {
     );
   }
 
-  const zap = `https://wa.me/55${numero(aviso.telefone)}?text=${encodeURIComponent(`Oi! Vi o aviso do ${aviso.nome} no Jaguara.`)}`;
+  const zap = `https://wa.me/55${numero(aviso.telefone)}?text=${encodeURIComponent(`Oi! Vi o aviso de ${aviso.nome} no Jaguara.`)}`;
   const descricao = [aviso.especie, aviso.raca, aviso.sexo === 'FEMEA' ? 'fêmea' : 'macho', aviso.cor].filter(Boolean).join(' · ');
 
   return (

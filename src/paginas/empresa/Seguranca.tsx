@@ -14,7 +14,7 @@ interface Situacao {
 }
 
 /** Verificação em duas etapas da conta: QR Code do aplicativo autenticador e códigos de recuperação. */
-export function Seguranca() {
+export function Seguranca({ embutida = false }: { embutida?: boolean }) {
   const [parametros] = useSearchParams();
   const [situacao, setSituacao] = useState<Situacao | null>(null);
   const [configuracao, setConfiguracao] = useState<{ segredo: string; qr: string } | null>(null);
@@ -73,10 +73,10 @@ export function Seguranca() {
   }
 
   return (
-    <div className="pagina seguranca">
+    <div className={embutida ? 'seguranca' : 'pagina seguranca'}>
       <div className="pagina__cabecalho">
         <div>
-          <h1>Segurança da conta</h1>
+          {!embutida && <h1>Segurança da conta</h1>}
           <p className="pagina__descricao">
             Com a verificação em duas etapas, além da senha a entrada pede um código que só o seu celular gera.
           </p>

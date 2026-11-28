@@ -54,6 +54,7 @@ describe('UC-19 · Funcionários na web', () => {
     );
     render(<Funcionarios />);
     expect(await screen.findByText('Nenhum funcionário cadastrado')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '+ Convidar funcionário' }));
     await userEvent.type(screen.getByLabelText('Nome'), 'Rafa');
     await userEvent.type(screen.getByLabelText('CPF'), '529.982.247-25');
     await userEvent.type(screen.getByLabelText('E-mail'), 'rafa@exemplo.com');

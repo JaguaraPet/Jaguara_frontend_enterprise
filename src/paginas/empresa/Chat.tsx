@@ -98,7 +98,7 @@ export function Chat({ conectar = conectarTempoReal }: { conectar?: ConectarTemp
 
   return (
     <div className="pagina">
-      <h1>Chat</h1>
+      <h1>Conversas</h1>
       {conversas === null ? (
         <p role="status">Carregando…</p>
       ) : conversas.length === 0 ? (

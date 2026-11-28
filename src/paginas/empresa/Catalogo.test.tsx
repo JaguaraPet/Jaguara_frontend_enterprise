@@ -104,6 +104,7 @@ describe('UC-38 · Catálogo na web', () => {
     entrar();
     const pedidos = servidor();
     render(<Catalogo />);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Salas e equipamentos' }));
     await userEvent.type(await screen.findByLabelText('Nome do recurso'), 'Sala de banho');
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar recurso' }));
     expect(await screen.findByText('Sala de banho')).toBeInTheDocument();
@@ -116,6 +117,7 @@ describe('UC-38 · Catálogo na web', () => {
     vi.restoreAllMocks();
     entrar(['servico:ler']);
     render(<Catalogo />);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Salas e equipamentos' }));
     await screen.findByText('Sala de banho');
     expect(screen.queryByRole('button', { name: 'Cadastrar serviço' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cadastrar recurso' })).not.toBeInTheDocument();

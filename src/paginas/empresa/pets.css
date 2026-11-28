@@ -63,8 +63,8 @@
 
 .perfil__destaque {
   padding: var(--espaco-md);
-  border-left: 4px solid var(--cor-erro);
-  border-radius: var(--raio-padrao);
+  border: 1px solid color-mix(in srgb, var(--cor-erro) 30%, transparent);
+  border-radius: 16px;
   background: var(--cor-suave-erro);
 }
 
@@ -116,4 +116,14 @@
   color: var(--cor-destaque);
   font-weight: 700;
   font-size: 1.75rem;
+}
+
+.pets__tutor {
+  font: var(--fonte-legenda);
+  font-weight: 600;
+  color: var(--cor-secundaria);
+}
+
+.pets__lista {
+  align-content: start;
 }

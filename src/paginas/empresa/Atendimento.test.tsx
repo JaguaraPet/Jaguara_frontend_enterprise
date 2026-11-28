@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -97,6 +97,11 @@ describe('UC-23 · Registrar atendimento na web', () => {
     abrir();
     expect(await screen.findByText('Thor · Consulta')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Procedimentos realizados'), 'Exame físico e vacina');
+    // O registro vai em etapas: segue até a cobrança.
+    while (!screen.queryByLabelText('Serviço extra')) {
+      await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    }
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Cobrança');
     await screen.findByRole('option', { name: /Vacina V10/ });
     await userEvent.selectOptions(screen.getByLabelText('Serviço extra'), 's2');
     await userEvent.click(screen.getByRole('button', { name: 'Incluir' }));
@@ -110,6 +115,42 @@ describe('UC-23 · Registrar atendimento na web', () => {
       ],
     });
     expect(screen.getByText(/240,00/)).toBeInTheDocument();
+  });
+
+  it('deve receitar dois medicamentos, cada um como um tratamento com lembretes', async () => {
+    entrar();
+    const tratamentos: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/servicos')) return json(servicos);
+        if (/\/agendamentos\/[^/]+$/.test(caminho)) return json({ ...detalhe, categoria: 'CONSULTA', podeRegistrarSaude: true });
+        if (caminho.endsWith('/tratamentos')) {
+          tratamentos.push(JSON.parse(await entrada.text()));
+          return json({ id: `t${tratamentos.length}` }, 201);
+        }
+        if (entrada.method === 'POST') {
+          return json({ id: 'at1', status: 'FINALIZADO', procedimentosRealizados: 'Consulta', total: 150, finalizadoEm: '2026-11-22T14:00:00Z', itens: [{ servicoId: 's1', quantidade: 1, valorUnitario: 150 }] }, 201);
+        }
+        return json({ title: 'Não encontrado' }, 404);
+      }),
+    );
+    abrir();
+    await userEvent.type(await screen.findByLabelText('Procedimentos realizados'), 'Consulta');
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await userEvent.type(screen.getByLabelText('Medicamento'), 'Amoxicilina');
+    await userEvent.type(screen.getByLabelText('Dose'), '1 comprimido');
+    await userEvent.click(screen.getByRole('button', { name: '+ Adicionar outro medicamento' }));
+    const segundo = screen.getByRole('group', { name: 'Medicamento 2' });
+    await userEvent.type(within(segundo).getByLabelText('Medicamento'), 'Meloxicam');
+    await userEvent.type(within(segundo).getByLabelText('Dose'), '0,5 ml');
+    while (!screen.queryByRole('button', { name: 'Registrar atendimento' })) {
+      await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar atendimento' }));
+    expect(await screen.findByText(/receita com 2 medicamentos/)).toBeInTheDocument();
+    expect(tratamentos.map((t) => (t as { medicamento: string }).medicamento)).toEqual(['Amoxicilina', 'Meloxicam']);
   });
 
   it('CT-23-02: deve alterar o registro finalizado com justificativa', async () => {

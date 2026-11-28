@@ -102,8 +102,8 @@ export function Horarios() {
   const nenhumDono = profissionais.length === 0 && recursos.length === 0;
 
   return (
-    <div className="pagina">
-      <h1>Horários de atuação</h1>
+    <div className="pagina pagina--tela">
+      <h1>Horários</h1>
 
       {nenhumDono ? (
         <Alerta
@@ -171,7 +171,7 @@ export function Horarios() {
         <p role="status">Carregando…</p>
       ) : (
         selecionado && (
-          <ul className="horarios__semana" aria-label="Horários da semana">
+          <ul className="horarios__semana preenche preenche--rola" aria-label="Horários da semana">
             {DIAS.map((d) => {
               const doDia = doSelecionado
                 .filter((h) => h.diaSemana === d.valor)

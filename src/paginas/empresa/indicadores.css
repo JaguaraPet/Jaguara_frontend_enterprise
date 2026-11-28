@@ -87,27 +87,117 @@
   font-variant-numeric: tabular-nums;
 }
 
-.indicadores__colunas {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 140px;
-  padding-bottom: 1px;
-  border-bottom: 1px solid var(--cor-borda);
+/* Gráfico de colunas por dia: eixo à esquerda, grade discreta, datas embaixo e dica no hover. */
+.grafico {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  grid-template-rows: 160px auto;
+  column-gap: var(--espaco-sm);
 }
 
-.indicadores__colunas span {
+.grafico__eixo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(0.5em);
+  margin-top: -1em;
+}
+
+.grafico__area {
+  position: relative;
+}
+
+.grafico__grade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.grafico__colunas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* A coluna inteira recebe o mouse, não só a barra: dias com poucos atendimentos também mostram a dica. */
+.grafico__coluna {
   flex: 1;
-  min-height: 1px;
-  border-radius: 2px 2px 0 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 1px;
+}
+
+.grafico__coluna--focada {
+  background: color-mix(in srgb, var(--cor-texto) 6%, transparent);
+}
+
+.grafico__barra {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
   background: var(--cor-primaria);
 }
 
-/* Relatórios (UC-18): tabelas simples dentro dos cartões. */
+.grafico__dica {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  padding: var(--espaco-xs) var(--espaco-sm);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-elevado);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  font: var(--fonte-legenda);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.grafico__dica span {
+  color: var(--cor-texto-secundario);
+}
+
+.grafico__datas {
+  grid-column: 2;
+  display: flex;
+  padding-top: var(--espaco-xs);
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.grafico__datas span {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Relatórios (UC-18): o resultado rola por dentro; as contagens ficam lado a lado. */
+.relatorios__resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-lg);
+}
+
 .relatorios__acoes {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: var(--espaco-md);
+}
+
+.relatorios__contagens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--espaco-lg);
+  align-items: start;
 }
 
 .relatorios__tabela {
@@ -124,4 +214,12 @@
 
 .relatorios__tabela td:not(:first-child) {
   font-variant-numeric: tabular-nums;
+}
+
+/* Os dois gráficos lado a lado no computador, para a página caber na tela. */
+.indicadores__graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: var(--espaco-lg);
+  align-items: stretch;
 }

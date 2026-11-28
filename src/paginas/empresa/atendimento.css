@@ -105,3 +105,24 @@
   font: var(--fonte-legenda);
   color: var(--cor-texto-secundario);
 }
+
+/* Receita com vários medicamentos: cada um num bloco, separados por uma linha. */
+.atendimento__receita {
+  display: grid;
+  gap: var(--espaco-sm);
+}
+
+.atendimento__receita + .atendimento__receita {
+  padding-top: var(--espaco-md);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.atendimento__receita-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.atendimento__saude > .botao {
+  align-self: flex-start;
+}

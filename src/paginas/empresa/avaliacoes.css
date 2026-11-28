@@ -112,9 +112,11 @@
 }
 
 .avaliacoes__resposta {
-  border-left: 3px solid var(--cor-secundaria);
-  padding-left: var(--espaco-md);
-  color: var(--cor-texto-secundario);
+  /* A resposta da clínica num balão suave, sem faixa lateral. */
+  padding: var(--espaco-sm) var(--espaco-md);
+  border-radius: 12px;
+  background: var(--cor-suave-info);
+  color: var(--cor-texto);
 }
 
 .avaliacoes__item > .botao {
