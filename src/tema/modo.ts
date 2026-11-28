@@ -52,3 +52,37 @@ export function usePreferenciaTema(): PreferenciaTema {
 export function observarTemaDoSistema(): void {
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => aplicarTema());
 }
+
+const CHAVE_MOVIMENTO = 'jaguara.movimento';
+
+function lerMovimentoReduzido(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_MOVIMENTO) === 'reduzido';
+  } catch {
+    return false;
+  }
+}
+
+/** Liga a preferência "reduzir as animações" no <html>; o CSS desliga deslizes e transições. */
+export function aplicarMovimento(reduzido = lerMovimentoReduzido()): void {
+  if (reduzido) document.documentElement.dataset.movimento = 'reduzido';
+  else delete document.documentElement.dataset.movimento;
+}
+
+export function escolherMovimento(reduzido: boolean): void {
+  try {
+    if (reduzido) localStorage.setItem(CHAVE_MOVIMENTO, 'reduzido');
+    else localStorage.removeItem(CHAVE_MOVIMENTO);
+  } catch {
+    // Sem armazenamento: vale só até recarregar.
+  }
+  aplicarMovimento(reduzido);
+  ouvintes.forEach((o) => o());
+}
+
+export function useMovimentoReduzido(): boolean {
+  return useSyncExternalStore((ouvinte) => {
+    ouvintes.add(ouvinte);
+    return () => ouvintes.delete(ouvinte);
+  }, lerMovimentoReduzido);
+}

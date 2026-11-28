@@ -4,9 +4,10 @@ import './index.css';
 import './layout/tabelas.css';
 import { App } from './App.tsx';
 import { observarTabelas } from './layout/tabelasResponsivas';
-import { aplicarTema, observarTemaDoSistema } from './tema/modo';
+import { aplicarMovimento, aplicarTema, observarTemaDoSistema } from './tema/modo';
 
 aplicarTema();
+aplicarMovimento();
 observarTemaDoSistema();
 
 createRoot(document.getElementById('root')!).render(

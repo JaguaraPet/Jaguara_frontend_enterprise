@@ -23,4 +23,5 @@ export const itensEmpresa: (ItemMenu & { descricao: string })[] = [
   { grupo: 'Conta', rotulo: 'Plano', caminho: '/plano', permissao: 'empresa:editar', descricao: 'Assinatura, teste grátis e limites' },
   { grupo: 'Conta', rotulo: 'Segurança', caminho: '/seguranca', descricao: 'Verificação em duas etapas' },
   { grupo: 'Conta', rotulo: 'Privacidade', caminho: '/privacidade', descricao: 'Seus dados e consentimentos' },
+  { grupo: 'Conta', rotulo: 'Configurações', caminho: '/configuracoes', descricao: 'Aparência e preferências' },
 ];

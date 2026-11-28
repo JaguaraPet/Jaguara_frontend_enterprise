@@ -272,3 +272,11 @@ label:has(> input[type='radio']) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Preferência "reduzir as animações": vale para a Enterprise inteira. */
+:root[data-movimento='reduzido'] *,
+:root[data-movimento='reduzido'] *::before,
+:root[data-movimento='reduzido'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

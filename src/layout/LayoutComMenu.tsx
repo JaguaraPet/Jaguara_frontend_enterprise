@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { api } from '../api/cliente';
 import { sessao } from '../api/sessao';
 import { useUsuario } from '../sessao/useUsuario';
 import { BarraDemonstracao } from './BarraDemonstracao';
 import { BotaoTema } from '../componentes/BotaoTema';
+import { Icone } from '../componentes/Icone';
 import './layout.css';
 
 export interface ItemMenu {
@@ -23,13 +24,15 @@ interface Props {
   sairPara: string;
   /** Conteúdo fixo acima de cada página, como os avisos em tempo real. */
   extras?: ReactNode;
+  /** Página de configurações da área; sem ela, o topo mostra só o botão de aparência. */
+  configuracoes?: string;
 }
 
 /**
  * Layout com menu lateral (UX-01, seções 4 e 5). Mostra só os itens liberados pelas permissões
  * do usuário. Em telas estreitas o menu vira um painel aberto pelo botão "Menu".
  */
-export function LayoutComMenu({ area, itens, sairPara, extras }: Props) {
+export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: Props) {
   const usuario = useUsuario();
   const navegar = useNavigate();
   const [aberto, setAberto] = useState(false);
@@ -57,7 +60,13 @@ export function LayoutComMenu({ area, itens, sairPara, extras }: Props) {
         {nomeEmpresa && <p className="layout__empresa">{nomeEmpresa}</p>}
         <div className="layout__usuario">
           <span>{usuario?.perfil}</span>
-          <BotaoTema />
+          {configuracoes ? (
+            <Link className="botao-tema" to={configuracoes} aria-label="Configurações" title="Configurações">
+              <Icone nome="cog-outline" tamanho={20} />
+            </Link>
+          ) : (
+            <BotaoTema />
+          )}
           <button
             type="button"
             className="layout__sair"
