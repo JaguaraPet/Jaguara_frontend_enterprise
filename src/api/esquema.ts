@@ -4633,6 +4633,89 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        /**
+         * Alterar horário de atuação (UC-24 FA8)
+         * @description Muda o dia e as horas; o profissional ou recurso continua o mesmo. Recusa sobreposição (RN29).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    horarioId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        diaSemana: "SEGUNDA" | "TERCA" | "QUARTA" | "QUINTA" | "SEXTA" | "SABADO" | "DOMINGO";
+                        horaInicio: string;
+                        horaFim: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Horário alterado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HorarioAtuacao"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        trace?: never;
+    };
+    "/horarios-atuacao/{horarioId}/agendamentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                horarioId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Agendamentos futuros que caem no horário (UC-24 FA9)
+         * @description Quantos agendamentos ativos e futuros do profissional ou recurso caem neste dia e intervalo, no horário de Brasília. Serve para avisar antes de remover ou mudar o horário; os agendamentos continuam valendo.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    horarioId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Contagem. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            agendamentosFuturos: number;
+                        };
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };

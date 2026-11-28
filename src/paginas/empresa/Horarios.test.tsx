@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../../api/sessao';
@@ -67,6 +67,56 @@ describe('UC-24 · Horários de atuação na web', () => {
 
     await userEvent.selectOptions(screen.getByLabelText('Profissional ou recurso'), 'r:r1');
     expect(screen.queryByText('08:00 às 12:00')).not.toBeInTheDocument();
+  });
+
+  it('UC-24 FA8 e FA9: deve alterar o horário e remover só depois de confirmar, avisando os agendamentos', async () => {
+    vi.spyOn(sessao, 'usuario', 'get').mockReturnValue({
+      id: 'e1',
+      tipo: 'EMPRESA',
+      perfil: 'Proprietário',
+      empresaId: 'e1',
+      permissoes: ['agenda:ler', 'recurso:editar'],
+    });
+    const horarios = [{ id: 'h1', diaSemana: 'SEGUNDA', horaInicio: '08:00', horaFim: '12:00', funcionarioId: 'f1' }];
+    const pedidos: { metodo: string; corpo?: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/funcionarios')) return json([{ id: 'f1', nome: 'Dra. Júlia', ativo: true }]);
+        if (caminho.endsWith('/recursos')) return json([]);
+        if (caminho.endsWith('/h1/agendamentos')) return json({ agendamentosFuturos: 3 });
+        if (entrada.method === 'PATCH') {
+          const corpo = JSON.parse(await entrada.text()) as { horaInicio: string; horaFim: string };
+          pedidos.push({ metodo: 'PATCH', corpo });
+          Object.assign(horarios[0], corpo);
+          return json(horarios[0]);
+        }
+        if (entrada.method === 'DELETE') {
+          pedidos.push({ metodo: 'DELETE' });
+          horarios.length = 0;
+          return json(null, 204);
+        }
+        return json(horarios);
+      }),
+    );
+    render(<Horarios />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar Segunda 08:00 às 12:00' }));
+    const janela = screen.getByRole('dialog');
+    expect(await within(janela).findByText(/3 agendamentos futuros caem neste horário/)).toBeInTheDocument();
+    const fim = within(janela).getByLabelText('Fim');
+    await userEvent.clear(fim);
+    await userEvent.type(fim, '13:00');
+    await userEvent.click(within(janela).getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Horário alterado para Segunda, 08:00 às 13:00')).toBeInTheDocument();
+    expect(pedidos[0]).toEqual({ metodo: 'PATCH', corpo: { diaSemana: 'SEGUNDA', horaInicio: '08:00', horaFim: '13:00' } });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remover Segunda 08:00 às 13:00' }));
+    expect(pedidos).toHaveLength(1);
+    expect(await screen.findByText(/3 agendamentos futuros/)).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remover' }));
+    expect(await screen.findByText('Horário removido')).toBeInTheDocument();
+    expect(pedidos[1]).toEqual({ metodo: 'DELETE' });
   });
 
   it('deve só mostrar os horários para quem não pode editar', async () => {
