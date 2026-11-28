@@ -127,3 +127,17 @@
 .pets__lista {
   align-content: start;
 }
+
+/* Itens de saúde que a clínica pode alterar: texto à esquerda, ações à direita. */
+.perfil__item-editavel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-xs) var(--espaco-sm);
+}
+
+.perfil__acoes {
+  display: inline-flex;
+  gap: var(--espaco-xs);
+}

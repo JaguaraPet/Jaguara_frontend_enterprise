@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -114,6 +114,60 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Registrar alergia' }));
     expect(await screen.findByText('Alergia não registrada')).toBeInTheDocument();
     expect(screen.getByText('Peça ao tutor a edição clínica.')).toBeInTheDocument();
+  });
+
+  it('CT-36-03: deve alterar o exame sem perder o laudo e excluir com confirmação', async () => {
+    entrar();
+    const pedidos: { metodo: string; caminho: string; corpo?: unknown }[] = [];
+    const completo = {
+      id: 'x1',
+      tipoExame: 'Hemograma',
+      dataRealizacao: '2026-11-10',
+      laboratorio: 'Lab Vet',
+      documentoId: 'd1',
+      temArquivo: true,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (entrada.method === 'PUT' || entrada.method === 'DELETE') {
+          const texto = await entrada.text();
+          pedidos.push({ metodo: entrada.method, caminho, ...(texto ? { corpo: JSON.parse(texto) } : {}) });
+          return entrada.method === 'DELETE' ? new Response(null, { status: 204 }) : json(completo);
+        }
+        if (caminho.endsWith('/linha-do-tempo')) return json([]);
+        if (caminho.endsWith('/exames')) return json([completo]);
+        return json({
+          ...thor,
+          secoes: ['exames'],
+          exames: [{ id: 'x1', tipoExame: 'Hemograma', dataRealizacao: '2026-11-10' }],
+        });
+      }),
+    );
+    abrirPerfil();
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar o exame Hemograma' }));
+    const janela = await screen.findByRole('dialog');
+    const resultado = within(janela).getByLabelText('Resultado');
+    await userEvent.type(resultado, 'Normal');
+    await userEvent.click(within(janela).getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Exame alterado')).toBeInTheDocument();
+    expect(pedidos[0]).toEqual({
+      metodo: 'PUT',
+      caminho: '/v1/exames/x1',
+      corpo: {
+        tipoExame: 'Hemograma',
+        dataRealizacao: '2026-11-10',
+        laboratorio: 'Lab Vet',
+        resultado: 'Normal',
+        documentoId: 'd1',
+      },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir o exame Hemograma' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Excluir' }));
+    expect(await screen.findByText('Exame Hemograma excluído do histórico')).toBeInTheDocument();
+    expect(pedidos[1]).toMatchObject({ metodo: 'DELETE', caminho: '/v1/exames/x1' });
   });
 
   it('CT-22-02: deve mostrar que o pet não está liberado', async () => {

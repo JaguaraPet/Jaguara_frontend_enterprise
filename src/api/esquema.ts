@@ -2267,6 +2267,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exames/{exameId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exameId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Alterar exame (UC-36)
+         * @description Substitui os dados do exame, com as regras do registro: data não futura e laudo do próprio pet. A empresa precisa dos escopos EXAMES e EDICAO_CLINICA (RN15, RN30).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    exameId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExameEntrada"];
+                };
+            };
+            responses: {
+                /** @description Exame alterado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Exame"];
+                    };
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+                422: components["responses"]["Validacao"];
+            };
+        };
+        post?: never;
+        /**
+         * Excluir exame do histórico (UC-36)
+         * @description O registro clínico fica invalidado, não apagado, e sai do histórico; o documento do laudo continua nos documentos do pet.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    exameId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exame excluído do histórico. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                403: components["responses"]["SemPermissao"];
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pets/{petId}/alergias": {
         parameters: {
             query?: never;
@@ -9821,6 +9896,11 @@ export interface components {
                 dataProximaDose?: string;
             }[];
             exames?: {
+                /**
+                 * Format: uuid
+                 * @description Para alterar ou excluir por /exames/{exameId}.
+                 */
+                id?: string;
                 tipoExame?: string;
                 /** Format: date */
                 dataRealizacao?: string;
@@ -9834,6 +9914,11 @@ export interface components {
                 dataInicio?: string;
             }[];
             alergias?: {
+                /**
+                 * Format: uuid
+                 * @description Para alterar ou excluir por /alergias/{alergiaId}.
+                 */
+                id?: string;
                 tipo?: string;
                 descricao?: string;
                 gravidade?: string;
