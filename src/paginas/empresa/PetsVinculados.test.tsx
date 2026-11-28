@@ -72,6 +72,22 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
     expect(screen.queryByText('Thor')).not.toBeInTheDocument();
   });
 
+  it('deve abrir filtrado pelo tutor quando vem da lista de clientes', async () => {
+    entrar();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => json([thor, { ...thor, id: 'p2', nome: 'Mia', tutorNome: 'Outra Pessoa' }])),
+    );
+    render(
+      <MemoryRouter initialEntries={['/pets?busca=Mia']}>
+        <PetsVinculados />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Mia')).toBeInTheDocument();
+    expect(screen.getByLabelText('Buscar por pet, raça ou tutor')).toHaveValue('Mia');
+    expect(screen.queryByText('Thor')).not.toBeInTheDocument();
+  });
+
   it('CT-22-01: deve mostrar só as seções liberadas e a alergia grave em destaque', async () => {
     entrar();
     vi.stubGlobal(

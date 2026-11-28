@@ -52,6 +52,7 @@ describe('UC-24 · Agenda semanal na web', () => {
               servicoNome: 'Banho',
               petNome: 'Thor',
               profissionalNome: 'Dra. Júlia',
+              confirmadoEm: '2026-11-17T12:00:00Z',
             },
           ],
           solicitacoesPendentes: [{ id: 's1' }],
@@ -66,6 +67,8 @@ describe('UC-24 · Agenda semanal na web', () => {
     const quarta = await screen.findByRole('region', { name: /qua/i });
     expect(within(quarta).getByText('Banho')).toBeInTheDocument();
     expect(within(quarta).getByText('Thor')).toBeInTheDocument();
+    // UC-49: a confirmação de presença do tutor aparece também na Agenda.
+    expect(within(quarta).getByText('Confirmado')).toBeInTheDocument();
     expect(screen.getByText('1 pedido de agendamento espera resposta')).toBeInTheDocument();
     expect(consultas[0]).toContain('semana=2026-11-16');
 

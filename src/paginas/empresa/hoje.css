@@ -27,13 +27,30 @@
   background: var(--estampa-pele-lado) left / 100% 100% no-repeat;
 }
 
-@media (max-width: 480px) {
+/*
+ * Celular: o cartão fica alto e a faixa da esquerda esticava as pintas. Aqui a pelagem vira um canto no
+ * alto à direita, na proporção certa (como o cartão de festa do app), e o texto usa a largura toda.
+ */
+@media (max-width: 600px) {
   .hoje__cabecalho {
-    padding-left: 56px;
+    gap: var(--espaco-md);
+    padding: var(--espaco-lg);
   }
 
   .hoje__cabecalho::before {
-    width: 40px;
+    inset: 0 0 auto auto;
+    width: 84px;
+    height: 43px;
+    background: var(--estampa-pele) right top / 100% 100% no-repeat;
+  }
+
+  /* A data divide a linha com o canto; o título começa logo abaixo dele. */
+  .hoje__data {
+    padding-right: 80px;
+  }
+
+  .hoje__cabecalho h1 {
+    font-size: 24px;
   }
 }
 

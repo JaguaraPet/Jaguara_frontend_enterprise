@@ -3,8 +3,16 @@ import { useSearchParams } from 'react-router';
 import { Abas } from '../../componentes/Abas';
 import { Icone } from '../../componentes/Icone';
 import type { NomeIcone } from '../../componentes/icones';
-import { escolherMovimento, escolherTema, useMovimentoReduzido, usePreferenciaTema } from '../../tema/modo';
-import type { PreferenciaTema } from '../../tema/modo';
+import {
+  escolherEscala,
+  escolherMovimento,
+  escolherTema,
+  fatorDaEscala,
+  useMovimentoReduzido,
+  usePreferenciaEscala,
+  usePreferenciaTema,
+} from '../../tema/modo';
+import type { PreferenciaEscala, PreferenciaTema } from '../../tema/modo';
 import { Privacidade } from './Privacidade';
 import { MeusDados } from './MeusDados';
 import { Seguranca } from './Seguranca';
@@ -16,6 +24,15 @@ const PARTES: { chave: Parte; rotulo: string }[] = [
   { chave: 'aparencia', rotulo: 'Aparência' },
   { chave: 'seguranca', rotulo: 'Segurança' },
   { chave: 'privacidade', rotulo: 'Privacidade' },
+];
+
+const ESCALAS: { valor: PreferenciaEscala; rotulo: string }[] = [
+  { valor: 'auto', rotulo: 'Automático' },
+  { valor: '90', rotulo: '90%' },
+  { valor: '100', rotulo: '100%' },
+  { valor: '110', rotulo: '110%' },
+  { valor: '125', rotulo: '125%' },
+  { valor: '150', rotulo: '150%' },
 ];
 
 const TEMAS: { valor: PreferenciaTema; rotulo: string; icone: NomeIcone; detalhe: string }[] = [
@@ -40,6 +57,7 @@ export function Configuracoes({ aba = 'dados', partes: so }: { aba?: Parte; part
   const setParte = (p: Parte) => setEscolha({ pedida, parte: p });
   const tema = usePreferenciaTema();
   const movimentoReduzido = useMovimentoReduzido();
+  const escala = usePreferenciaEscala();
 
   return (
     <div className="pagina configuracoes">
@@ -69,6 +87,30 @@ export function Configuracoes({ aba = 'dados', partes: so }: { aba?: Parte; part
                   <Icone nome={t.icone} tamanho={24} />
                   <span className="configuracoes__tema-rotulo">{t.rotulo}</span>
                   <span className="configuracoes__tema-detalhe">{t.detalhe}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section className="cartao" aria-labelledby="titulo-escala">
+            <h2 id="titulo-escala" className="cartao__titulo">
+              Tamanho da tela
+            </h2>
+            <p className="configuracoes__tema-detalhe">
+              No automático, tudo cresce em monitores grandes para não sobrar espaço vazio
+              {escala === 'auto' ? ` (agora em ${Math.round(fatorDaEscala('auto') * 100)}%)` : ''}.
+            </p>
+            <div className="configuracoes__escalas" role="radiogroup" aria-labelledby="titulo-escala">
+              {ESCALAS.map((e) => (
+                <label key={e.valor} className={`configuracoes__escala${escala === e.valor ? ' configuracoes__escala--ativa' : ''}`}>
+                  <input
+                    type="radio"
+                    name="escala"
+                    value={e.valor}
+                    checked={escala === e.valor}
+                    onChange={() => escolherEscala(e.valor)}
+                  />
+                  {e.rotulo}
                 </label>
               ))}
             </div>

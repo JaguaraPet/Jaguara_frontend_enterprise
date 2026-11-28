@@ -97,7 +97,7 @@ export function Chat({ conectar = conectarTempoReal }: { conectar?: ConectarTemp
   const atual = conversas?.find((c) => c.id === aberta);
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <h1>Conversas</h1>
       {conversas === null ? (
         <p role="status">Carregando…</p>
@@ -108,7 +108,7 @@ export function Chat({ conectar = conectarTempoReal }: { conectar?: ConectarTemp
           mensagem="Os tutores que são clientes ou têm agendamento conversam com a empresa pelo app."
         />
       ) : (
-        <div className="chat">
+        <div className="chat preenche">
           <ul className="chat__lista" aria-label="Conversas">
             {conversas.map((c) => (
               <li key={c.id}>

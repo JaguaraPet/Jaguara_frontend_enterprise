@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../api/cliente';
-import { Alerta, Botao, Cartao } from '../../componentes';
+import { Alerta, Botao, Icone } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
 import { lerCsv, linhasDaPlanilha, MODELO_CSV, type LinhaImportacao } from './planilha';
 
@@ -22,8 +22,10 @@ export function ImportarClientes({ empresaId, aoTerminar }: { empresaId: string;
   const [declarou, setDeclarou] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [nomeArquivo, setNomeArquivo] = useState<string | null>(null);
 
   async function ler(arquivo: File) {
+    setNomeArquivo(arquivo.name);
     setResultado(null);
     setErro(null);
     const { linhas: lidas, reconhecidas } = linhasDaPlanilha(lerCsv(await arquivo.text()));
@@ -58,16 +60,28 @@ export function ImportarClientes({ empresaId, aoTerminar }: { empresaId: string;
   }
 
   return (
-    <Cartao titulo="Importar clientes" subtitulo="Traga sua lista de clientes e pets de uma planilha (CSV).">
+    <div className="importar">
+      <p className="pagina__descricao">Traga sua lista de clientes e pets de uma planilha (CSV).</p>
       <ol className="importar__passos">
         <li>
           Baixe o <a href={modelo} download="modelo-clientes-jaguara.csv">modelo de planilha</a> ou use a sua: no Excel ou
           no Google Planilhas, salve como CSV. Só a coluna Nome é obrigatória.
         </li>
         <li>
-          <label className="admin__selecao">
-            Escolha o arquivo CSV
-            <input type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && void ler(e.target.files[0])} />
+          <span className="importar__rotulo">Escolha o arquivo CSV</span>
+          {/* Área grande para clicar ou soltar o arquivo, no lugar do botão cinza do navegador. */}
+          <label className={`importar__arquivo${nomeArquivo ? ' importar__arquivo--escolhido' : ''}`}>
+            <Icone nome="file-upload-outline" tamanho={28} />
+            <span>
+              <strong>{nomeArquivo ?? 'Clique para escolher a planilha'}</strong>
+              <span>{nomeArquivo ? 'Clique para trocar de arquivo' : 'ou arraste o arquivo CSV até aqui'}</span>
+            </span>
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Escolha o arquivo CSV"
+              onChange={(e) => e.target.files?.[0] && void ler(e.target.files[0])}
+            />
           </label>
         </li>
       </ol>
@@ -121,6 +135,6 @@ export function ImportarClientes({ empresaId, aoTerminar }: { empresaId: string;
           </Botao>
         </>
       )}
-    </Cartao>
+    </div>
   );
 }

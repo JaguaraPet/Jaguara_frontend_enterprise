@@ -16,10 +16,11 @@
 .admin__selecao select {
   min-height: var(--alvo-toque-minimo);
   padding: 0 var(--espaco-md);
+  padding-right: 40px;
   border: 1px solid var(--cor-texto-secundario);
   border-radius: var(--raio-padrao);
   font: var(--fonte-corpo);
-  background: var(--cor-fundo);
+  background-color: var(--cor-elevado);
   color: var(--cor-texto);
 }
 
@@ -46,7 +47,23 @@
 
 .admin__acoes {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--espaco-sm);
+}
+
+/*
+ * Na tabela, a coluna de ações continua sendo uma célula (com flex ela saía do alinhamento das outras
+ * colunas): os botões ficam lado a lado e começam na mesma linha do título "Ações".
+ */
+td.admin__acoes {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+td.admin__acoes > * {
+  margin: 2px var(--espaco-sm) 2px 0;
+  vertical-align: middle;
 }
 
 /* Gestão de contas (UC-28): filtros em linha, detalhes em pares rótulo e valor. */
@@ -168,4 +185,9 @@
 .admin__eventos label {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Data e hora não precisam da largura toda do formulário. */
+.admin__selecao :is(input[type='date'], input[type='datetime-local'], input[type='time']) {
+  max-width: 280px;
 }

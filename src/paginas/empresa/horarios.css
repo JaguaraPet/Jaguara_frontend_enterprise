@@ -15,6 +15,11 @@
   margin-left: auto;
 }
 
+.horarios__subtitulo {
+  margin: var(--espaco-xs) 0 0;
+  color: var(--cor-texto-secundario);
+}
+
 .horarios__nota {
   margin: var(--espaco-md) 0 0;
   color: var(--cor-texto-secundario);
@@ -47,29 +52,52 @@
 .horarios__semana > li {
   display: grid;
   grid-template-columns: 100px 1fr;
-  align-items: center;
+  align-items: start;
   gap: var(--espaco-md);
   padding: var(--espaco-sm) 0;
   border-bottom: 1px solid var(--cor-borda);
 }
 
+/*
+ * Os horários do dia ficam um embaixo do outro, na ordem da hora, todos com a mesma largura: a hora,
+ * a etiqueta e os botões caem nas mesmas colunas em todos os dias.
+ */
 .horarios__semana ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-sm);
+  display: grid;
+  gap: var(--espaco-xs);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .horarios__semana ul li {
-  display: flex;
+  display: grid;
+  grid-template-columns: 18px 8.5em 7em minmax(0, 1fr);
   align-items: center;
-  gap: var(--espaco-xs);
-  padding: 0 var(--espaco-sm);
+  column-gap: var(--espaco-sm);
+  width: 100%;
+  max-width: 620px;
+  min-height: 48px;
+  padding: var(--espaco-xs) var(--espaco-sm) var(--espaco-xs) var(--espaco-md);
   border-radius: var(--raio-padrao);
   background: var(--cor-superficie);
   font-variant-numeric: tabular-nums;
+}
+
+.horarios__icone {
+  display: inline-flex;
+}
+
+.horarios__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-sm);
+}
+
+/* A continuação do plantão ocupa a etiqueta e os botões com o "plantão de segunda". */
+.horarios__continua .horarios__origem {
+  grid-column: 3 / -1;
 }
 
 /* Plantão (UC-24 FA7): lua e etiqueta no dia em que começa; no dia seguinte, a continuação tracejada. */
@@ -81,8 +109,7 @@
   white-space: nowrap;
 }
 
-.horarios__plantao > svg,
-.horarios__continua > svg {
+.horarios__icone svg {
   flex-shrink: 0;
   color: var(--cor-secundaria);
 }
@@ -98,7 +125,6 @@
 }
 
 .horarios__semana ul li.horarios__continua {
-  min-height: var(--alvo-toque-minimo);
   border: 1px dashed var(--cor-secundaria);
   background: transparent;
 }
@@ -125,7 +151,14 @@
   color: var(--cor-secundaria);
 }
 
+/* O nome do dia fica na altura do primeiro horário. */
+.horarios__semana > li > strong {
+  padding-top: 13px;
+}
+
 .horarios__vazio {
+  display: inline-block;
+  padding-top: 13px;
   color: var(--cor-texto-secundario);
 }
 
@@ -137,7 +170,13 @@
   }
 
   .horarios__semana ul li {
-    flex-wrap: wrap;
+    grid-template-columns: 18px auto 1fr;
+    row-gap: var(--espaco-xs);
+  }
+
+  .horarios__acoes {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
   }
 
   .horarios__novo {

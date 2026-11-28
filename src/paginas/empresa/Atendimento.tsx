@@ -428,7 +428,7 @@ export function RegistrarAtendimento() {
                         {receitas.length > 1 && (
                           <div className="atendimento__receita-topo">
                             <strong>Medicamento {i + 1}</strong>
-                            <Botao variante="texto" onClick={() => setReceitas((atuais) => atuais.filter((_, j) => j !== i))}>
+                            <Botao variante="perigo-suave" onClick={() => setReceitas((atuais) => atuais.filter((_, j) => j !== i))}>
                               Remover
                             </Botao>
                           </div>

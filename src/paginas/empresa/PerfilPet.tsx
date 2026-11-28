@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao, Dialogo } from '../../componentes';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import { MOTIVO, SECAO, TIPO_ITEM, dataBr } from './pets';
 import '../admin/admin.css';
+import '../admin/logs.css';
 import './pets.css';
 import { Icone } from '../../componentes/Icone';
 
@@ -19,6 +22,19 @@ type TipoAlergia = 'ALERGIA' | 'RESTRICAO_ALIMENTAR' | 'RESTRICAO_MEDICAMENTOSA'
 type Aviso = { tipo: 'sucesso' | 'erro'; titulo: string; mensagem?: string };
 
 const GRAVIDADE: Record<string, string> = { LEVE: 'leve', MODERADA: 'moderada', GRAVE: 'grave' };
+
+const VIAS = ['Oral', 'Tópica', 'Injetável', 'Ocular', 'Otológica', 'Inalatória', 'Outra'];
+
+const VACINA_VAZIA = { nomeVacina: '', dataAplicacao: '', dataProximaDose: '', responsavelAplicacao: '', lote: '' };
+const MEDICAMENTO_VAZIO = {
+  medicamento: '',
+  dosagem: '',
+  viaAdministracao: 'Oral',
+  intervaloHoras: '12',
+  dataInicio: '',
+  dataFim: '',
+  horaPrimeiraDose: '08:00',
+};
 
 /**
  * Perfil do pet para a empresa (UC-22, RN26): só as seções liberadas pelo tutor, a linha do
@@ -35,7 +51,13 @@ export function PerfilPet() {
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [versao, setVersao] = useState(0);
   const [exame, setExame] = useState({ tipo: '', data: '', resultado: '' });
-  const [registrando, setRegistrando] = useState<'exame' | 'alergia' | null>(null);
+  const [registrando, setRegistrando] = useState<'exame' | 'alergia' | 'vacina' | 'medicamento' | null>(null);
+  const [vacina, setVacina] = useState(VACINA_VAZIA);
+  const [medicamento, setMedicamento] = useState(MEDICAMENTO_VAZIO);
+  const [salvandoNovo, setSalvandoNovo] = useState(false);
+  // Linha do tempo do mais recente ao mais antigo, em páginas como as outras listas.
+  const linhaRecente = useMemo(() => [...(linha ?? [])].reverse(), [linha]);
+  const paginasLinha = usePaginacao(linhaRecente, 10);
   const [exameAberto, setExameAberto] = useState<{ modo: 'alterar' | 'excluir'; exame: Exame } | null>(null);
   const [erroExame, setErroExame] = useState<string | null>(null);
   const [salvandoExame, setSalvandoExame] = useState(false);
@@ -178,6 +200,62 @@ export function PerfilPet() {
     setVersao((v) => v + 1);
   }
 
+  /** Vacina aplicada pela empresa (UC-13): precisa do escopo de vacinas com edição clínica (RN15). */
+  async function registrarVacina(evento: FormEvent) {
+    evento.preventDefault();
+    setSalvandoNovo(true);
+    const { error } = await api.POST('/pets/{petId}/vacinacoes', {
+      params: { path: { petId } },
+      body: {
+        nomeVacina: vacina.nomeVacina,
+        dataAplicacao: vacina.dataAplicacao,
+        responsavelAplicacao: vacina.responsavelAplicacao,
+        ...(vacina.dataProximaDose ? { dataProximaDose: vacina.dataProximaDose } : {}),
+        ...(vacina.lote ? { lote: vacina.lote } : {}),
+      },
+    });
+    setSalvandoNovo(false);
+    setAviso(
+      error
+        ? { tipo: 'erro', titulo: 'Vacina não registrada', mensagem: mensagemDoErro(error) }
+        : { tipo: 'sucesso', titulo: `Vacina ${vacina.nomeVacina} registrada` },
+    );
+    if (!error) {
+      setVacina(VACINA_VAZIA);
+      setRegistrando(null);
+      setVersao((v) => v + 1);
+    }
+  }
+
+  /** Medicamento receitado pela empresa (UC-14): os lembretes das doses vão para o tutor. */
+  async function registrarMedicamento(evento: FormEvent) {
+    evento.preventDefault();
+    setSalvandoNovo(true);
+    const { error } = await api.POST('/pets/{petId}/tratamentos', {
+      params: { path: { petId } },
+      body: {
+        medicamento: medicamento.medicamento,
+        dosagem: medicamento.dosagem,
+        viaAdministracao: medicamento.viaAdministracao,
+        intervaloHoras: Number(medicamento.intervaloHoras),
+        dataInicio: medicamento.dataInicio,
+        horaPrimeiraDose: medicamento.horaPrimeiraDose,
+        ...(medicamento.dataFim ? { dataFim: medicamento.dataFim } : {}),
+      },
+    });
+    setSalvandoNovo(false);
+    setAviso(
+      error
+        ? { tipo: 'erro', titulo: 'Medicamento não registrado', mensagem: mensagemDoErro(error) }
+        : { tipo: 'sucesso', titulo: `Medicamento ${medicamento.medicamento} registrado` },
+    );
+    if (!error) {
+      setMedicamento(MEDICAMENTO_VAZIO);
+      setRegistrando(null);
+      setVersao((v) => v + 1);
+    }
+  }
+
   async function registrarAlergia(evento: FormEvent) {
     evento.preventDefault();
     const { error } = await api.POST('/pets/{petId}/alergias', { params: { path: { petId } }, body: alergia });
@@ -227,6 +305,12 @@ export function PerfilPet() {
         {perfil.especie} · {perfil.raca} · {perfil.sexo === 'FEMEA' ? 'Fêmea' : 'Macho'}
         {perfil.idade !== undefined ? ` · ${perfil.idade} ${perfil.idade === 1 ? 'ano' : 'anos'}` : ''}
       </p>
+      {perfil.tutorNome && (
+        <p className="pets__tutor">
+          <Icone nome="account-outline" tamanho={18} />
+          Tutor: <strong>{perfil.tutorNome}</strong>
+        </p>
+      )}
       <p className="pets__etiquetas">
         {perfil.motivos.map((m) => (
           <span key={m} className="pets__etiqueta">
@@ -251,6 +335,12 @@ export function PerfilPet() {
       <div className="perfil__grade">
         {liberada('vacinas') && (
           <Cartao titulo={SECAO.vacinas}>
+            {podeEditar && (
+              <Botao variante="secundaria" onClick={() => setRegistrando('vacina')}>
+                <Icone nome="needle" tamanho={18} />
+                Registrar vacina
+              </Botao>
+            )}
             {perfil.vacinas?.length ? (
               <ul className="perfil__lista">
                 {perfil.vacinas.map((v, i) => (
@@ -269,6 +359,7 @@ export function PerfilPet() {
           <Cartao titulo={SECAO.exames}>
             {podeEditar && (
               <Botao variante="secundaria" onClick={() => setRegistrando('exame')}>
+                <Icone nome="file-document-outline" tamanho={18} />
                 Registrar exame
               </Botao>
             )}
@@ -285,7 +376,7 @@ export function PerfilPet() {
                         <Botao variante="texto" onClick={() => void abrirExame('alterar', e.id!)} aria-label={`Alterar o exame ${e.tipoExame}`}>
                           Alterar
                         </Botao>
-                        <Botao variante="texto" onClick={() => void abrirExame('excluir', e.id!)} aria-label={`Excluir o exame ${e.tipoExame}`}>
+                        <Botao variante="perigo-suave" onClick={() => void abrirExame('excluir', e.id!)} aria-label={`Excluir o exame ${e.tipoExame}`}>
                           Excluir
                         </Botao>
                       </span>
@@ -300,6 +391,12 @@ export function PerfilPet() {
         )}
         {liberada('medicamentos') && (
           <Cartao titulo={SECAO.medicamentos}>
+            {podeEditar && (
+              <Botao variante="secundaria" onClick={() => setRegistrando('medicamento')}>
+                <Icone nome="pill" tamanho={18} />
+                Registrar medicamento
+              </Botao>
+            )}
             {perfil.medicamentos?.length ? (
               <ul className="perfil__lista">
                 {perfil.medicamentos.map((m, i) => (
@@ -317,6 +414,7 @@ export function PerfilPet() {
           <Cartao titulo={SECAO.alergias}>
             {podeEditar && (
               <Botao variante="secundaria" onClick={() => setRegistrando('alergia')}>
+                <Icone nome="alert-outline" tamanho={18} />
                 Registrar alergia
               </Botao>
             )}
@@ -332,7 +430,7 @@ export function PerfilPet() {
                         {(['alterar', 'excluir'] as const).map((modo) => (
                           <Botao
                             key={modo}
-                            variante="texto"
+                            variante={modo === 'excluir' ? 'perigo-suave' : 'texto'}
                             aria-label={`${modo === 'alterar' ? 'Alterar' : 'Excluir'} a alergia ${a.descricao}`}
                             onClick={() => {
                               setErroAlergia(null);
@@ -365,16 +463,41 @@ export function PerfilPet() {
           {linha.length === 0 ? (
             <p>Nada registrado.</p>
           ) : (
-            <ol className="perfil__linha">
-              {[...linha].reverse().map((i, n) => (
-                <li key={`${i.referenciaId}-${n}`}>
-                  <time dateTime={i.data}>{dataBr(i.data)}</time>
-                  <span>
-                    <strong>{TIPO_ITEM[i.tipo ?? ''] ?? i.tipo}</strong> · {i.titulo}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <>
+              <div className="logs__tabela">
+                <table className="tabela-responsiva">
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">Tipo</th>
+                      <th scope="col">Descrição</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginasLinha.itens.map((i, n) => (
+                      <tr key={`${i.referenciaId}-${n}`}>
+                        <td data-rotulo="Data">
+                          <time dateTime={i.data}>{dataBr(i.data)}</time>
+                        </td>
+                        <td data-rotulo="Tipo">
+                          <strong>{TIPO_ITEM[i.tipo ?? ''] ?? i.tipo}</strong>
+                        </td>
+                        <td data-rotulo="Descrição" className="perfil__descricao">
+                          {i.titulo}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Paginacao
+                pagina={paginasLinha.pagina}
+                total={paginasLinha.total}
+                quantidade={paginasLinha.quantidade}
+                aoMudar={paginasLinha.setPagina}
+                rotulo="Páginas da linha do tempo"
+              />
+            </>
           )}
         </Cartao>
       )}
@@ -407,6 +530,128 @@ export function PerfilPet() {
                 />
                 <Campo rotulo="Resultado" value={exame.resultado} onChange={(e) => setExame({ ...exame, resultado: e.target.value })} />
               </form>
+      </Dialogo>
+
+      <Dialogo
+        aberto={registrando === 'vacina'}
+        titulo="Registrar vacina"
+        aoFechar={() => setRegistrando(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setRegistrando(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-registrar-vacina" carregando={salvandoNovo}>
+              Registrar vacina
+            </Botao>
+          </>
+        }
+      >
+        <p>Precisa das vacinas e da edição clínica liberadas pelo tutor.</p>
+        {aviso?.tipo === 'erro' && <Alerta tipo="erro" titulo={aviso.titulo} mensagem={aviso.mensagem} />}
+        <form id="form-registrar-vacina" className="dialogo__campos" onSubmit={(e) => void registrarVacina(e)} aria-label="Registrar vacina">
+          <Campo rotulo="Vacina" value={vacina.nomeVacina} onChange={(e) => setVacina({ ...vacina, nomeVacina: e.target.value })} required />
+          <Campo
+            rotulo="Aplicada em"
+            type="date"
+            value={vacina.dataAplicacao}
+            onChange={(e) => setVacina({ ...vacina, dataAplicacao: e.target.value })}
+            required
+          />
+          <Campo
+            rotulo="Próxima dose (opcional)"
+            type="date"
+            value={vacina.dataProximaDose}
+            onChange={(e) => setVacina({ ...vacina, dataProximaDose: e.target.value })}
+            ajuda="O tutor recebe o lembrete na véspera."
+          />
+          <Campo
+            rotulo="Quem aplicou"
+            value={vacina.responsavelAplicacao}
+            onChange={(e) => setVacina({ ...vacina, responsavelAplicacao: e.target.value })}
+            required
+          />
+          <Campo rotulo="Lote (opcional)" value={vacina.lote} onChange={(e) => setVacina({ ...vacina, lote: e.target.value })} />
+        </form>
+      </Dialogo>
+
+      <Dialogo
+        aberto={registrando === 'medicamento'}
+        titulo="Registrar medicamento"
+        aoFechar={() => setRegistrando(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setRegistrando(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-registrar-medicamento" carregando={salvandoNovo}>
+              Registrar medicamento
+            </Botao>
+          </>
+        }
+      >
+        <p>Precisa dos medicamentos e da edição clínica liberados pelo tutor. O tutor recebe os lembretes das doses.</p>
+        {aviso?.tipo === 'erro' && <Alerta tipo="erro" titulo={aviso.titulo} mensagem={aviso.mensagem} />}
+        <form
+          id="form-registrar-medicamento"
+          className="dialogo__campos"
+          onSubmit={(e) => void registrarMedicamento(e)}
+          aria-label="Registrar medicamento"
+        >
+          <Campo
+            rotulo="Medicamento"
+            value={medicamento.medicamento}
+            onChange={(e) => setMedicamento({ ...medicamento, medicamento: e.target.value })}
+            required
+          />
+          <Campo
+            rotulo="Dose"
+            value={medicamento.dosagem}
+            onChange={(e) => setMedicamento({ ...medicamento, dosagem: e.target.value })}
+            placeholder="Ex.: 1 comprimido"
+            required
+          />
+          <label className="admin__selecao">
+            Via
+            <select value={medicamento.viaAdministracao} onChange={(e) => setMedicamento({ ...medicamento, viaAdministracao: e.target.value })}>
+              {VIAS.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Campo
+            rotulo="De quantas em quantas horas"
+            type="number"
+            min={1}
+            max={168}
+            value={medicamento.intervaloHoras}
+            onChange={(e) => setMedicamento({ ...medicamento, intervaloHoras: e.target.value })}
+            required
+          />
+          <Campo
+            rotulo="Começa em"
+            type="date"
+            value={medicamento.dataInicio}
+            onChange={(e) => setMedicamento({ ...medicamento, dataInicio: e.target.value })}
+            required
+          />
+          <Campo
+            rotulo="Hora da primeira dose"
+            type="time"
+            value={medicamento.horaPrimeiraDose}
+            onChange={(e) => setMedicamento({ ...medicamento, horaPrimeiraDose: e.target.value })}
+            required
+          />
+          <Campo
+            rotulo="Termina em (opcional)"
+            type="date"
+            value={medicamento.dataFim}
+            onChange={(e) => setMedicamento({ ...medicamento, dataFim: e.target.value })}
+            ajuda="Sem data, fica em uso até alguém encerrar."
+          />
+        </form>
       </Dialogo>
 
       <Dialogo

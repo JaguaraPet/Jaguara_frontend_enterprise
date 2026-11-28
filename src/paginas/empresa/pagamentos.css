@@ -30,3 +30,20 @@
 .pagamentos__total small {
   grid-column: 1 / -1;
 }
+
+/* Cada meio de pagamento numa pílula de cor própria, para achar o PIX ou o cartão de relance. */
+.pagamentos__meio {
+  display: inline-block;
+  padding: 0 var(--espaco-sm);
+  border-radius: 999px;
+  font: var(--fonte-legenda);
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  background: var(--cor-superficie);
+  color: var(--cor-texto-secundario);
+}
+
+.pagamentos__meio--pix { background: var(--cor-suave-info); color: var(--cor-secundaria); }
+.pagamentos__meio--cartao_credito { background: var(--cor-suave-alerta); color: var(--cor-alerta); }
+.pagamentos__meio--cartao_debito { background: var(--cor-suave-sucesso); color: var(--cor-sucesso); }

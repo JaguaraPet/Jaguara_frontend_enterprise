@@ -101,3 +101,69 @@ export function useMovimentoReduzido(): boolean {
     return () => ouvintes.delete(ouvinte);
   }, lerMovimentoReduzido);
 }
+
+/** Tamanho da interface: automático (cresce em monitores grandes) ou um tamanho fixo. */
+export type PreferenciaEscala = 'auto' | '90' | '100' | '110' | '125' | '150';
+
+const CHAVE_ESCALA = 'jaguara.escala';
+const ESCALAS: PreferenciaEscala[] = ['auto', '90', '100', '110', '125', '150'];
+
+function lerEscala(): PreferenciaEscala {
+  try {
+    const salva = localStorage.getItem(CHAVE_ESCALA);
+    return ESCALAS.includes(salva as PreferenciaEscala) ? (salva as PreferenciaEscala) : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+/**
+ * No automático, a tela cresce junto com a largura a partir de 1600 px, até 140%: num monitor 2.5K a
+ * Enterprise deixa de ficar pequena no meio de muito espaço vazio. Arredonda de 5 em 5%.
+ */
+export function escalaAutomatica(largura: number): number {
+  const fator = Math.min(1.4, Math.max(1, largura / 1600));
+  return Math.round(fator * 20) / 20;
+}
+
+/** O zoom que vale agora para a preferência, em fator (1 = 100%). */
+export function fatorDaEscala(preferencia: PreferenciaEscala, largura = window.innerWidth): number {
+  if (ehSitePublico()) return 1;
+  return preferencia === 'auto' ? escalaAutomatica(largura) : Number(preferencia) / 100;
+}
+
+/**
+ * Aplica o zoom no <html>. A variável --zoom deixa as alturas de tela cheia (100vh) certas, porque o
+ * zoom também aumenta as medidas da janela.
+ */
+export function aplicarEscala(preferencia = lerEscala()): void {
+  const fator = fatorDaEscala(preferencia);
+  const raiz = document.documentElement;
+  raiz.style.zoom = fator === 1 ? '' : String(fator);
+  raiz.style.setProperty('--zoom', String(fator));
+}
+
+export function escolherEscala(preferencia: PreferenciaEscala): void {
+  try {
+    if (preferencia === 'auto') localStorage.removeItem(CHAVE_ESCALA);
+    else localStorage.setItem(CHAVE_ESCALA, preferencia);
+  } catch {
+    // Sem armazenamento: vale só até recarregar.
+  }
+  aplicarEscala(preferencia);
+  ouvintes.forEach((o) => o());
+}
+
+export function usePreferenciaEscala(): PreferenciaEscala {
+  return useSyncExternalStore((ouvinte) => {
+    ouvintes.add(ouvinte);
+    return () => ouvintes.delete(ouvinte);
+  }, lerEscala);
+}
+
+/** No automático, refaz a conta quando a janela muda de tamanho. */
+export function observarEscala(): void {
+  window.addEventListener('resize', () => {
+    if (lerEscala() === 'auto') aplicarEscala('auto');
+  });
+}

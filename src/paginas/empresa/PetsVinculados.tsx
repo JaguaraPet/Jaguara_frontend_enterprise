@@ -26,10 +26,12 @@ export function PetsVinculados() {
   const empresaId = usuario?.empresaId ?? '';
   const [pets, setPets] = useState<Pet[] | null>(null);
   const [erro, setErro] = useState(false);
-  const [busca, setBusca] = useState('');
+  const local = useLocation();
+  // Vindo da lista de clientes (/pets?busca=Nome), já abre filtrando pelos pets do tutor.
+  const [busca, setBusca] = useState(() => new URLSearchParams(local.search).get('busca') ?? '');
   const [motivo, setMotivo] = useState<Motivo | ''>('');
   // Volta da tela de cadastro com a mensagem do pet cadastrado.
-  const aviso = (useLocation().state as { aviso?: string } | null)?.aviso;
+  const aviso = (local.state as { aviso?: string } | null)?.aviso;
   const podeCadastrar = usuario?.permissoes.includes('cliente:editar') ?? false;
 
   useEffect(() => {

@@ -59,6 +59,10 @@
     padding-top: var(--espaco-sm);
   }
 
+  .tabela-responsiva td.admin__acoes > * {
+    margin: 0;
+  }
+
   .tabela-responsiva td[data-rotulo='']::before,
   .tabela-responsiva td[data-rotulo='Ações']::before {
     display: none;

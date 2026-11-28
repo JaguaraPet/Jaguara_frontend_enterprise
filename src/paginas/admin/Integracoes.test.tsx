@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -58,6 +58,8 @@ const google = {
 
 describe('Integrações e webhooks na administração (UC-27, UC-30)', () => {
   afterEach(() => {
+    // Desmonta a tela antes de tirar o fetch falso: senão uma busca atrasada vai para a rede de verdade.
+    cleanup();
     vi.unstubAllGlobals();
   });
 

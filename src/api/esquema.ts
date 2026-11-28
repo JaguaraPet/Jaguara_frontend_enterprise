@@ -4829,6 +4829,8 @@ export interface paths {
                             agendamentos?: (components["schemas"]["Agendamento"] & {
                                 servicoNome?: string;
                                 petNome?: string;
+                                /** @description Responsável no app ou, sem app, o cliente da empresa. */
+                                tutorNome?: string;
                                 profissionalNome?: string;
                                 recursoNome?: string;
                             })[];

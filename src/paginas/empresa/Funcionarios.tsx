@@ -182,7 +182,7 @@ export function Funcionarios() {
                           <Botao variante="texto" onClick={() => abrirEdicao(f)} aria-label={`Alterar ${f.nome}`}>
                             Alterar
                           </Botao>
-                          <Botao variante="texto" onClick={() => setDesligando(f)} aria-label={`Desligar ${f.nome}`}>
+                          <Botao variante="perigo-suave" onClick={() => setDesligando(f)} aria-label={`Desligar ${f.nome}`}>
                             Desligar
                           </Botao>
                         </>
