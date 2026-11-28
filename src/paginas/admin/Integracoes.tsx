@@ -1,37 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import { Link, useLocation } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao } from '../../componentes';
-import { mensagemDoErro } from './erros';
+import { Alerta, Botao, Icone } from '../../componentes';
+import { TIPOS_INTEGRACAO } from './itensIntegracao';
 import './logs.css';
 import './admin.css';
 
 type Integracao = components['schemas']['Integracao'];
 type Tipo = NonNullable<Integracao['tipo']>;
+type Aviso = { tipo: 'sucesso' | 'erro' | 'alerta'; titulo: string; mensagem?: string };
 
-const TIPOS: { valor: Tipo; rotulo: string }[] = [
-  { valor: 'CALENDARIO', rotulo: 'Calendário' },
-  { valor: 'PAGAMENTO', rotulo: 'Pagamento' },
-  { valor: 'PLATAFORMA_VETERINARIA', rotulo: 'Plataforma veterinária' },
-  { valor: 'NOTIFICACAO', rotulo: 'Notificação' },
-  { valor: 'OUTRA', rotulo: 'Outra' },
-];
+const rotuloTipo = (tipo?: Tipo) => TIPOS_INTEGRACAO.find((t) => t.valor === tipo)?.rotulo ?? '-';
 
-const rotuloTipo = (tipo?: Tipo) => TIPOS.find((t) => t.valor === tipo)?.rotulo ?? '-';
-
-/** Integrações com provedores externos (UC-27, RN33): credenciais cifradas, nunca exibidas. */
+/**
+ * Integrações com provedores externos (UC-27, RN33): a lista com testar, ativar e desativar;
+ * cadastrar, alterar e excluir abrem uma tela própria. Credenciais cifradas, nunca exibidas.
+ */
 export function Integracoes() {
   const [lista, setLista] = useState<Integracao[] | null>(null);
   const [erroLista, setErroLista] = useState(false);
-  const [aviso, setAviso] = useState<{ tipo: 'sucesso' | 'erro' | 'alerta'; titulo: string; mensagem?: string } | null>(
-    null,
-  );
-  const [nome, setNome] = useState('');
-  const [tipo, setTipo] = useState<Tipo>('CALENDARIO');
-  const [endpointUrl, setEndpointUrl] = useState('');
-  const [credenciais, setCredenciais] = useState('');
-  const [salvando, setSalvando] = useState(false);
+  const [aviso, setAviso] = useState<Aviso | null>((useLocation().state as { aviso?: Aviso } | null)?.aviso ?? null);
 
   // Cada mudança incrementa a versão e a lista é buscada de novo.
   const [versao, setVersao] = useState(0);
@@ -48,24 +37,6 @@ export function Integracoes() {
       ativo = false;
     };
   }, [versao]);
-
-  async function criar(evento: FormEvent) {
-    evento.preventDefault();
-    setSalvando(true);
-    const { error } = await api.POST('/admin/integracoes', {
-      body: { nome, tipo, endpointUrl, credenciais },
-    });
-    setSalvando(false);
-    if (error) {
-      setAviso({ tipo: 'erro', titulo: 'Integração não salva', mensagem: mensagemDoErro(error) });
-      return;
-    }
-    setAviso({ tipo: 'sucesso', titulo: 'Integração salva', mensagem: 'As credenciais foram guardadas cifradas.' });
-    setNome('');
-    setEndpointUrl('');
-    setCredenciais('');
-    carregar();
-  }
 
   async function testar(integracao: Integracao) {
     const { data } = await api.POST('/admin/integracoes/{integracaoId}/teste', {
@@ -87,45 +58,15 @@ export function Integracoes() {
   }
 
   return (
-    <div className="pagina">
-      <h1>Integrações</h1>
+    <div className="pagina pagina--tela">
+      <div className="pagina__cabecalho">
+        <h1>Integrações</h1>
+        <Link className="botao-link botao-link--primaria" to="/admin/integracoes/nova">
+          <Icone nome="plus" tamanho={18} />
+          Nova integração
+        </Link>
+      </div>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
-
-      <Cartao titulo="Nova integração" subtitulo="Use o endereço HTTPS do provedor e a chave de acesso.">
-        <form className="admin__formulario" onSubmit={criar} aria-label="Nova integração">
-          <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
-          <label className="admin__selecao">
-            Tipo
-            <select value={tipo} onChange={(e) => setTipo(e.target.value as Tipo)}>
-              {TIPOS.map((t) => (
-                <option key={t.valor} value={t.valor}>
-                  {t.rotulo}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Campo
-            rotulo="Endereço do serviço"
-            type="url"
-            placeholder="https://"
-            value={endpointUrl}
-            onChange={(e) => setEndpointUrl(e.target.value)}
-            required
-          />
-          <Campo
-            rotulo="Credenciais"
-            type="password"
-            autoComplete="off"
-            ajuda="Guardadas cifradas; depois de salvar, não aparecem mais."
-            value={credenciais}
-            onChange={(e) => setCredenciais(e.target.value)}
-            required
-          />
-          <Botao type="submit" carregando={salvando}>
-            Salvar integração
-          </Botao>
-        </form>
-      </Cartao>
 
       {erroLista && <Alerta tipo="erro" titulo="Não foi possível carregar as integrações" />}
       {lista === null ? (
@@ -133,7 +74,7 @@ export function Integracoes() {
       ) : lista.length === 0 ? (
         <Alerta tipo="info" titulo="Nenhuma integração cadastrada" />
       ) : (
-        <div className="logs__tabela" role="region" aria-label="Integrações cadastradas" tabIndex={0}>
+        <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Integrações cadastradas" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -157,6 +98,9 @@ export function Integracoes() {
                     <Botao variante="secundaria" onClick={() => void testar(i)}>
                       Testar
                     </Botao>
+                    <Link className="botao botao--texto" to={`/admin/integracoes/${i.id}`} aria-label={`Alterar ${i.nome}`}>
+                      Alterar
+                    </Link>
                     <Botao variante="texto" onClick={() => void alternar(i)}>
                       {i.ativa ? 'Desativar' : 'Ativar'}
                     </Botao>

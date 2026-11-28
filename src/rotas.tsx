@@ -3,6 +3,8 @@ import type { RouteObject } from 'react-router';
 import { LayoutComMenu } from './layout/LayoutComMenu';
 import { Contas } from './paginas/admin/Contas';
 import { Integracoes } from './paginas/admin/Integracoes';
+import { EditarIntegracao } from './paginas/admin/EditarIntegracao';
+import { EditarWebhook } from './paginas/admin/EditarWebhook';
 import { itensAdmin } from './paginas/admin/itensAdmin';
 import { Logs } from './paginas/admin/Logs';
 import { PainelAdmin } from './paginas/admin/PainelAdmin';
@@ -140,7 +142,11 @@ export const rotas: RouteObject[] = [
       { index: true, element: <PainelAdmin /> },
       { path: 'logs', element: <Logs /> },
       { path: 'integracoes', element: <Integracoes /> },
+      { path: 'integracoes/nova', element: <EditarIntegracao /> },
+      { path: 'integracoes/:integracaoId', element: <EditarIntegracao /> },
       { path: 'webhooks', element: <Webhooks /> },
+      { path: 'webhooks/novo', element: <EditarWebhook /> },
+      { path: 'webhooks/:webhookId', element: <EditarWebhook /> },
       { path: 'usuarios', element: <Contas /> },
       { path: 'permissoes', element: <PermissoesGlobais /> },
       { path: 'chamados', element: <Chamados /> },
