@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { enviarArquivo } from '../../api/arquivos';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Dialogo, Icone } from '../../componentes';
+import { Alerta, Botao, Campo, Dialogo, Icone, Janela } from '../../componentes';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
@@ -133,8 +133,9 @@ export function Clientes() {
         </div>
         {podeEditar && (
           <div className="clientes__acoes">
-            <Botao variante="secundaria" onClick={() => setImportando((v) => !v)}>
-              {importando ? 'Fechar importação' : 'Importar planilha'}
+            <Botao variante="secundaria" onClick={() => setImportando(true)}>
+              <Icone nome="upload" tamanho={18} />
+              Importar planilha
             </Botao>
             <Link className="botao-link botao-link--primaria" to="/clientes/novo">
               <Icone nome="plus" tamanho={18} />
@@ -144,7 +145,9 @@ export function Clientes() {
         )}
       </div>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
-      {importando && podeEditar && <ImportarClientes empresaId={empresaId} aoTerminar={() => setVersao((v) => v + 1)} />}
+      <Janela aberto={importando && podeEditar} titulo="Importar clientes" aoFechar={() => setImportando(false)}>
+        <ImportarClientes empresaId={empresaId} aoTerminar={() => setVersao((v) => v + 1)} />
+      </Janela>
       <Dialogo
         aberto={!!revogando}
         titulo={`Registrar a revogação de ${revogando?.nome ?? ''}?`}
@@ -236,7 +239,11 @@ export function Clientes() {
               {paginas.itens.map((c) => (
                 <tr key={c.id}>
                   <td>{c.codigo}</td>
-                  <td>{c.nome}</td>
+                  <td>
+                    <Link className="clientes__tutor" to={`/pets?busca=${encodeURIComponent(c.nome ?? '')}`} title="Ver os pets deste tutor">
+                      {c.nome}
+                    </Link>
+                  </td>
                   <td>{[c.email, c.telefone].filter(Boolean).join(' · ') || '-'}</td>
                   <td>{c.possuiConta ? 'Sim' : 'Não'}</td>
                   <td>
@@ -291,7 +298,7 @@ export function Clientes() {
                         )
                       )}
                       {c.ativo && c.consentimento === 'VIGENTE' && (
-                        <Botao variante="texto" aria-label={`Registrar revogação de ${c.nome}`} onClick={() => setRevogando(c)}>
+                        <Botao variante="perigo-suave" aria-label={`Registrar revogação de ${c.nome}`} onClick={() => setRevogando(c)}>
                           Revogação
                         </Botao>
                       )}

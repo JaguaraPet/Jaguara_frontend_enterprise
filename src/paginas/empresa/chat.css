@@ -3,7 +3,33 @@
   display: grid;
   grid-template-columns: minmax(220px, 300px) 1fr;
   gap: var(--espaco-md);
-  min-height: 60vh;
+  min-height: calc(60vh / var(--zoom, 1));
+}
+
+/*
+ * No computador a conversa ocupa toda a altura que sobra na janela (tela fixa, como as listas):
+ * as mensagens rolam por dentro e a caixa de escrever fica sempre embaixo, em qualquer escala.
+ */
+@media (min-width: 769px) {
+  .chat {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .chat__lista,
+  .chat__conversa-aberta {
+    min-height: 0;
+  }
+
+  .chat__lista {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .chat__mensagens {
+    min-height: 0;
+    max-height: none !important;
+  }
 }
 
 .chat__lista {
@@ -63,8 +89,10 @@
   flex-direction: column;
   gap: var(--espaco-md);
   padding: var(--espaco-md);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-padrao);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .chat__mensagens {
@@ -76,7 +104,7 @@
   padding: 0;
   list-style: none;
   overflow-y: auto;
-  max-height: 55vh;
+  max-height: calc(55vh / var(--zoom, 1));
 }
 
 .chat__mensagens li {
@@ -94,8 +122,10 @@
 
 .chat__minha {
   align-self: flex-end;
-  background: var(--cor-primaria);
-  color: var(--cor-sobre-primaria);
+  /* Amarelo claro, não o da marca cheio: o texto longo fica mais leve de ler. */
+  border: 1px solid color-mix(in srgb, var(--cor-primaria) 45%, transparent);
+  background: color-mix(in srgb, var(--cor-primaria) 28%, var(--cor-elevado));
+  color: var(--cor-texto);
 }
 
 .chat__autor {
@@ -114,6 +144,9 @@
   padding: var(--espaco-sm) var(--espaco-md);
   border: 1px solid var(--cor-texto-secundario);
   border-radius: var(--raio-padrao);
+  /* Sem isso, o modo escuro do navegador pinta a caixa de cinza. */
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
   font: var(--fonte-corpo);
   resize: vertical;
 }

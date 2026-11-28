@@ -1,6 +1,6 @@
 /* Layout com menu lateral, responsivo de 360 a 1920 px (RNF04). */
 .layout {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom, 1));
   display: grid;
   grid-template-columns: 240px 1fr;
   grid-template-rows: auto 1fr;
@@ -24,6 +24,7 @@
   margin: 0;
   font: var(--fonte-titulo-2);
   color: var(--cor-texto);
+  text-decoration: none;
 }
 
 .layout__marca span {
@@ -55,6 +56,23 @@
 }
 
 .layout__abrir-menu {
+  display: none;
+}
+
+/* Sair com o ícone e o nome lado a lado (no celular fica só o ícone). */
+.layout__sair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+}
+
+.layout__empresa-textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.layout__empresa-area {
   display: none;
 }
 
@@ -248,19 +266,50 @@
   color: var(--cor-texto);
 }
 
+/* Cada seção separada por uma linha fina, para o título não se confundir com os itens. */
 .layout__grupo + .layout__grupo {
-  margin-top: var(--espaco-lg);
+  margin-top: var(--espaco-md);
+  padding-top: var(--espaco-md);
+  border-top: 1px solid var(--cor-borda);
 }
 
 .layout__grupo-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
   margin: 0 0 var(--espaco-xs);
   padding: 0 var(--espaco-md);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   font: var(--fonte-legenda);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cor-texto-secundario);
+  color: var(--cor-destaque);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* Clicar no título recolhe ou abre a seção; a seta gira para mostrar o estado. */
+.layout__grupo-titulo:hover {
+  background: var(--cor-superficie);
+}
+
+.layout__grupo-titulo:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.layout__grupo-titulo .icone {
+  transition: transform 0.2s ease;
+}
+
+.layout__grupo--recolhida .layout__grupo-titulo .icone {
+  transform: rotate(-90deg);
 }
 
 /* Identidade Selvagem: a estampa do fundo vem do :root; menu e topo translúcidos por cima. */
@@ -338,7 +387,7 @@
   /* O menu é uma gaveta opaca que entra pela esquerda; a página fica escurecida atrás. */
   .layout__menu {
     right: auto;
-    width: min(320px, 86vw);
+    width: min(320px, calc(86vw / var(--zoom, 1)));
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--cor-elevado);
@@ -396,16 +445,87 @@
   }
 }
 
-/* Celular estreito: só a pata da marca, para sobrar espaço ao nome da empresa. */
-@media (max-width: 480px) {
+/*
+ * Topo no celular (escolhido pelo Ricardo em 25/11): uma linha só, com menu, configurações e sair em
+ * ícones redondos do mesmo tamanho. A marca vira a pata num quadrado amarelo (ou a logo da clínica,
+ * quando há), centralizada, e o nome da clínica ganha o espaço todo, com "Enterprise" embaixo.
+ */
+@media (max-width: 768px) {
+  .layout__topo {
+    min-height: 60px;
+  }
+
+  .layout__abrir-menu,
+  .layout__sair {
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-color: var(--cor-cartao-borda);
+    border-radius: 50%;
+    background: var(--cor-elevado);
+  }
+
+  .layout__rotulo-sair {
+    display: none;
+  }
+
+  .layout__usuario .botao-tema {
+    width: 40px;
+    height: 40px;
+  }
+
   .layout__marca {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--cor-primaria);
     font-size: 0;
   }
 
   .layout__marca::before {
-    width: 22px;
-    height: 22px;
-    margin-right: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    vertical-align: 0;
+    color: var(--cor-sobre-primaria);
+  }
+
+  /* Com a logo da clínica, ela faz o papel da marca. */
+  .layout__topo--com-logo .layout__marca {
+    display: none;
+  }
+
+  .layout__logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .layout__empresa {
+    padding-left: 0;
+    border-left: 0;
+    line-height: 1.15;
+  }
+
+  .layout__empresa-nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--fonte-corpo);
+    font-weight: 700;
+  }
+
+  .layout__empresa-area {
+    display: block;
+    font: var(--fonte-legenda);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cor-destaque);
   }
 }
 
@@ -415,7 +535,7 @@
  */
 @media (min-width: 769px) {
   .layout {
-    height: 100vh;
+    height: calc(100vh / var(--zoom, 1));
     overflow: hidden;
     grid-template-rows: auto minmax(0, 1fr);
   }
@@ -563,4 +683,18 @@
     flex-shrink: 0;
     gap: var(--espaco-sm);
   }
+}
+
+/* Itens do menu com ícone: o ícone fica um pouco mais apagado que o nome, menos no item aberto. */
+.layout__menu a {
+  gap: var(--espaco-sm);
+}
+
+.layout__menu a svg {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.layout__menu a.active svg {
+  color: inherit;
 }

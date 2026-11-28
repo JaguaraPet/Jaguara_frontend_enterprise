@@ -36,6 +36,7 @@
 
 .logs__tabela th,
 .logs__tabela td {
+  vertical-align: middle;
   text-align: left;
   padding: var(--espaco-sm) var(--espaco-md);
   border-bottom: 1px solid var(--cor-borda);

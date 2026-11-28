@@ -23,6 +23,108 @@
   box-sizing: border-box;
 }
 
+/*
+ * Caixas de texto e listas sem estilo próprio usam as cores do tema; sem isso, no modo escuro o
+ * navegador as pinta de cinza. :where não pesa nada, então qualquer estilo de página vence.
+ */
+:where(textarea, select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'])) {
+  background-color: var(--cor-elevado);
+  color: var(--cor-texto);
+}
+
+/*
+ * Campo sem estilo próprio (datas, horas, listas dentro de tabelas) fica igual aos do produto:
+ * mesma altura, borda, cantos e letra. As páginas que têm o seu continuam valendo.
+ */
+:where(
+    textarea,
+    select,
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'])
+  ) {
+  box-sizing: border-box;
+  min-height: var(--alvo-toque-minimo);
+  padding: 0 var(--espaco-md);
+  border: 1px solid var(--cor-texto-secundario);
+  border-radius: var(--raio-padrao);
+  font: var(--fonte-corpo);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:where(textarea) {
+  padding: var(--espaco-sm) var(--espaco-md);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+:where(textarea, select, input):hover:not(:disabled, [type='checkbox'], [type='radio'], [type='file']) {
+  border-color: var(--cor-texto);
+}
+
+:where(textarea, select, input):focus-visible:not([type='checkbox'], [type='radio']) {
+  outline: none;
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 1px var(--cor-destaque);
+}
+
+/* Lista de opções com a seta do produto no lugar da nativa (que mudava de navegador para navegador). */
+:where(select) {
+  appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* Calendário e relógio nativos seguem o modo claro ou escuro escolhido no Jaguara. */
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+}
+
+:where(input[type='date'], input[type='datetime-local'], input[type='time'])::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+/* Escolher arquivo no formato dos botões secundários, em vez do botão cinza do navegador. */
+input[type='file'] {
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+input[type='file']::file-selector-button {
+  min-height: 40px;
+  margin-right: var(--espaco-md);
+  padding: 0 var(--espaco-lg);
+  border: 1.5px solid var(--cor-secundaria);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-secundaria);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+input[type='file']::file-selector-button:hover {
+  background: var(--cor-superficie);
+}
+
+/* Tudo que se clica mostra a mãozinha. */
+:where(a[href], button:not(:disabled), summary, label:has(> input[type='checkbox'], > input[type='radio']), [role='button'], [role='tab']) {
+  cursor: pointer;
+}
+
 /* O atributo hidden vence o display das classes (abas escondem as partes com ele). */
 [hidden] {
   display: none !important;
@@ -57,7 +159,7 @@ h2 {
 }
 
 .inicio {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom, 1));
   display: grid;
   place-content: center;
   justify-items: center;
@@ -103,7 +205,7 @@ h2 {
 }
 
 .carregando {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom, 1));
   display: grid;
   place-content: center;
   color: var(--cor-texto-secundario);
@@ -111,7 +213,7 @@ h2 {
 }
 
 .entrar {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom, 1));
   display: grid;
   place-items: center;
   padding: var(--espaco-lg);

@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 
-type Variante = 'primaria' | 'secundaria' | 'perigo' | 'texto';
+type Variante = 'primaria' | 'secundaria' | 'perigo' | 'perigo-suave' | 'texto';
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: Variante;

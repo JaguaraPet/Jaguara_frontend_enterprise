@@ -6,4 +6,5 @@ export { Campo } from './Campo';
 export { Cartao } from './Cartao';
 export { Dialogo } from './Dialogo';
 export { Icone } from './Icone';
+export { Janela } from './Janela';
 export type { NomeIcone } from './icones';

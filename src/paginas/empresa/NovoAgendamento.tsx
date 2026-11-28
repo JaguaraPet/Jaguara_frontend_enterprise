@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
@@ -16,6 +16,13 @@ interface Opcao {
   id: string;
   nome: string;
 }
+/** O que já estava escolhido quando a pessoa foi cadastrar o pet (UC-39 FA7). */
+interface Rascunho {
+  servicoId: string;
+  data: string;
+  profissionalId: string;
+  recursoId: string;
+}
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -24,20 +31,24 @@ const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', curr
 export function NovoAgendamento() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
+  const volta = useLocation().state as { aviso?: string; rascunho?: Rascunho } | null;
+  const rascunho = volta?.rascunho;
+  const avisoDaVolta = volta?.aviso;
   const [pets, setPets] = useState<Pet[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [profissionais, setProfissionais] = useState<Opcao[]>([]);
   const [recursos, setRecursos] = useState<Opcao[]>([]);
   const [petId, setPetId] = useState('');
-  const [servicoId, setServicoId] = useState('');
-  const [data, setData] = useState('');
+  const [servicoId, setServicoId] = useState(rascunho?.servicoId ?? '');
+  const [data, setData] = useState(rascunho?.data ?? '');
   const [horarios, setHorarios] = useState<string[] | null>(null);
   const [inicio, setInicio] = useState('');
-  const [profissionalId, setProfissionalId] = useState('');
-  const [recursoId, setRecursoId] = useState('');
+  const [profissionalId, setProfissionalId] = useState(rascunho?.profissionalId ?? '');
+  const [recursoId, setRecursoId] = useState(rascunho?.recursoId ?? '');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [criado, setCriado] = useState<string | null>(null);
+  const [carregou, setCarregou] = useState(false);
 
   useEffect(() => {
     if (!empresaId) return;
@@ -52,6 +63,7 @@ export function NovoAgendamento() {
       setServicos((s.data ?? []).filter((x) => x.ativo !== false));
       setProfissionais((f.data ?? []).filter((x) => x.ativo !== false).map((x) => ({ id: x.id!, nome: x.nome! })));
       setRecursos((r.data ?? []).filter((x) => x.ativo !== false).map((x) => ({ id: x.id!, nome: x.nome })));
+      setCarregou(true);
     });
   }, [empresaId]);
 
@@ -108,6 +120,22 @@ export function NovoAgendamento() {
 
   const servico = servicos.find((s) => s.id === servicoId);
 
+  /** Vai cadastrar o pet e volta com o que já foi escolhido (UC-39 FA7). */
+  const cadastrarPet = (
+    <Link
+      className="botao-link"
+      to="/pets/novo"
+      state={{
+        voltar: '/agenda/novo',
+        rotuloVoltar: 'Voltar para o agendamento',
+        rascunho: { servicoId, data, profissionalId, recursoId } satisfies Rascunho,
+      }}
+    >
+      <Icone nome="plus" tamanho={18} />
+      Cadastrar pet
+    </Link>
+  );
+
   if (criado) {
     return (
       <div className="pagina pagina--formulario">
@@ -130,13 +158,35 @@ export function NovoAgendamento() {
       </p>
       <h1>Novo agendamento</h1>
       {erro && <Alerta tipo="erro" titulo="Agendamento não criado" mensagem={erro} />}
+      {avisoDaVolta && <Alerta tipo="sucesso" titulo={avisoDaVolta} mensagem="Escolha o pet na lista para continuar." />}
 
-      {pets.length === 0 ? (
-        <Alerta
-          tipo="info"
-          titulo="Nenhum pet vinculado"
-          mensagem="A empresa agenda pets de clientes ou que os tutores compartilharam com ela."
-        />
+      {!carregou ? (
+        <p role="status">Carregando…</p>
+      ) : servicos.length === 0 ? (
+        <div className="novo-agendamento__falta">
+          <Alerta
+            tipo="alerta"
+            titulo="Nenhum serviço ativo"
+            mensagem="Para agendar, cadastre ou reative um serviço no catálogo."
+          />
+          <p className="admin__acoes">
+            <Link className="botao-link botao-link--primaria" to="/catalogo/servicos/novo">
+              Cadastrar serviço
+            </Link>
+            <Link className="botao-link botao-link--discreto" to="/catalogo">
+              Ver o catálogo
+            </Link>
+          </p>
+        </div>
+      ) : pets.length === 0 ? (
+        <div className="novo-agendamento__falta">
+          <Alerta
+            tipo="info"
+            titulo="Nenhum pet vinculado"
+            mensagem="A empresa agenda pets de clientes ou que os tutores compartilharam com ela. Cadastre o pet do cliente para continuar."
+          />
+          <p className="admin__acoes">{cadastrarPet}</p>
+        </div>
       ) : (
         <Cartao titulo="Dados do agendamento">
           <form className="novo-agendamento" onSubmit={agendar} aria-label="Novo agendamento">
@@ -151,6 +201,7 @@ export function NovoAgendamento() {
                 ))}
               </select>
             </label>
+            <p className="novo-agendamento__atalho">O pet não está na lista? {cadastrarPet}</p>
             <label className="admin__selecao">
               Serviço
               <select value={servicoId} onChange={(e) => escolherServico(e.target.value)} required>

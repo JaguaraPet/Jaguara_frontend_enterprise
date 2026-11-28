@@ -181,7 +181,11 @@ export function Pagamentos() {
                       {p.pet ? ` · ${p.pet}` : ''}
                     </td>
                     <td>{reais(p.valor)}</td>
-                    <td>{METODO[p.metodo] ?? p.metodo}</td>
+                    <td>
+                      <span className={`pagamentos__meio pagamentos__meio--${p.metodo.toLowerCase()}`}>
+                        {METODO[p.metodo] ?? p.metodo}
+                      </span>
+                    </td>
                     <td>
                       {STATUS[p.status] ?? p.status}
                       {p.reembolso && (

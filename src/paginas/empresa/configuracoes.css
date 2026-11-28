@@ -76,3 +76,50 @@
   display: grid;
   gap: var(--espaco-lg);
 }
+
+/* Tamanho da tela: pílulas lado a lado, a escolhida em amarelo. */
+.configuracoes__escalas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-sm);
+}
+
+.configuracoes__escala {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--espaco-lg);
+  border: 1.5px solid var(--cor-cartao-borda);
+  border-radius: 999px;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.configuracoes__escala:hover {
+  border-color: var(--cor-primaria);
+}
+
+.configuracoes__escala:active {
+  transform: scale(0.97);
+}
+
+.configuracoes__escala:focus-within {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.configuracoes__escala--ativa {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+
+/* O rádio fica escondido: a pílula inteira é a opção. */
+.configuracoes__escala input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}

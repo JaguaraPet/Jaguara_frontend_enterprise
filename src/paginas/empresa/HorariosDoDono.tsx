@@ -230,8 +230,10 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
                         className="horarios__continua"
                         title={`Continuação do plantão de ${rotuloDia(h.diaSemana).toLowerCase()}`}
                       >
-                        <Icone nome="weather-night" tamanho={16} />
-                        <span>até {h.horaFim}</span>
+                        <span className="horarios__icone">
+                          <Icone nome="weather-night" tamanho={16} />
+                        </span>
+                        <span className="horarios__hora">até {h.horaFim}</span>
                         <span className="horarios__origem">plantão de {rotuloDia(h.diaSemana).toLowerCase()}</span>
                       </li>
                     ))}
@@ -240,24 +242,33 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
                       const nome = descrever(d.valor, h.horaInicio, h.horaFim);
                       return (
                         <li key={h.id} className={plantao ? 'horarios__plantao' : undefined}>
-                          {plantao && <Icone nome="weather-night" tamanho={16} />}
-                          <span>
+                          <span className="horarios__icone">{plantao && <Icone nome="weather-night" tamanho={16} />}</span>
+                          <span className="horarios__hora">
                             {h.horaInicio} às {h.horaFim}
                           </span>
-                          {plantao && (
-                            <span className="horarios__etiqueta">
-                              {h.horaInicio === h.horaFim ? 'Plantão 24h' : 'Plantão'}
-                            </span>
-                          )}
+                          <span className="horarios__marca">
+                            {plantao && (
+                              <span className="horarios__etiqueta">
+                                {h.horaInicio === h.horaFim ? 'Plantão 24h' : 'Plantão'}
+                              </span>
+                            )}
+                          </span>
                           {podeEditar && (
-                            <>
-                              <Botao variante="texto" onClick={() => abrir('alterar', h)} aria-label={`Alterar ${nome}`}>
+                            <span className="horarios__acoes">
+                              <Botao variante="texto" className="botao--compacto" onClick={() => abrir('alterar', h)} aria-label={`Alterar ${nome}`}>
+                                <Icone nome="pencil-outline" tamanho={16} />
                                 Alterar
                               </Botao>
-                              <Botao variante="texto" onClick={() => abrir('remover', h)} aria-label={`Remover ${nome}`}>
+                              <Botao
+                                variante="perigo-suave"
+                                className="botao--compacto"
+                                onClick={() => abrir('remover', h)}
+                                aria-label={`Remover ${nome}`}
+                              >
+                                <Icone nome="delete-outline" tamanho={16} />
                                 Remover
                               </Botao>
-                            </>
+                            </span>
                           )}
                         </li>
                       );

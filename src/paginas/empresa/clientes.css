@@ -110,3 +110,76 @@
     inset: 0 auto auto 0;
   }
 }
+
+/* O nome do tutor abre a lista de pets já filtrada por ele. */
+.clientes__tutor {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.clientes__tutor:hover {
+  color: var(--cor-destaque);
+  text-decoration-color: currentColor;
+}
+
+/* Importar planilha: área tracejada para clicar ou soltar o arquivo. */
+.importar {
+  display: grid;
+  gap: var(--espaco-md);
+}
+
+.importar__rotulo {
+  display: block;
+  margin-bottom: var(--espaco-xs);
+  font: var(--fonte-legenda);
+  font-weight: 600;
+}
+
+.importar__arquivo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-md);
+  padding: var(--espaco-lg);
+  border: 2px dashed color-mix(in srgb, var(--cor-secundaria) 55%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--cor-secundaria) 6%, transparent);
+  color: var(--cor-secundaria);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.importar__arquivo:hover,
+.importar__arquivo:focus-within {
+  border-color: var(--cor-secundaria);
+  background: color-mix(in srgb, var(--cor-secundaria) 12%, transparent);
+}
+
+.importar__arquivo > span {
+  display: grid;
+  gap: 2px;
+}
+
+.importar__arquivo strong {
+  color: var(--cor-texto);
+}
+
+.importar__arquivo span span {
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.importar__arquivo--escolhido {
+  border-style: solid;
+}
+
+/* O campo de arquivo cobre a área toda (sem aparecer), para o clique e o soltar funcionarem. */
+.importar__arquivo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

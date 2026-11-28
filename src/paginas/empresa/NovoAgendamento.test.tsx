@@ -1,8 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../../api/sessao';
+import { CadastrarPet } from './CadastrarPet';
 import { NovoAgendamento } from './NovoAgendamento';
 
 const json = (corpo: unknown, status = 200) =>
@@ -105,5 +106,40 @@ describe('UC-39 · Novo agendamento na web', () => {
     await userEvent.selectOptions(screen.getByLabelText('Serviço'), 's1');
     await userEvent.type(screen.getByLabelText('Data'), '2026-11-26');
     expect(await screen.findByText('Nenhum horário livre nesta data.')).toBeInTheDocument();
+  });
+
+  it('UC-39 FA4: deve avisar quando não há serviço ativo e levar ao catálogo', async () => {
+    entrar();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/servicos')) return json([{ id: 's1', nome: 'Banho', preco: 60, duracaoMinutos: 60, ativo: false }]);
+        return json([]);
+      }),
+    );
+    abrir();
+    expect(await screen.findByText('Nenhum serviço ativo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cadastrar serviço' })).toHaveAttribute('href', '/catalogo/servicos/novo');
+  });
+
+  it('UC-39 FA7: deve ir cadastrar o pet e voltar sem perder o que já foi escolhido', async () => {
+    entrar();
+    servidor(() => json({}, 201));
+    render(
+      <MemoryRouter initialEntries={['/agenda/novo']}>
+        <Routes>
+          <Route path="/agenda/novo" element={<NovoAgendamento />} />
+          <Route path="/pets/novo" element={<CadastrarPet />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('option', { name: /Banho/ });
+    await userEvent.selectOptions(screen.getByLabelText('Serviço'), 's1');
+    await userEvent.type(screen.getByLabelText('Data'), '2026-11-25');
+    await userEvent.click(screen.getByRole('link', { name: 'Cadastrar pet' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Voltar para o agendamento' }));
+    expect(await screen.findByLabelText('Serviço')).toHaveValue('s1');
+    expect(screen.getByLabelText('Data')).toHaveValue('2026-11-25');
   });
 });

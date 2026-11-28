@@ -67,7 +67,10 @@ export function Horarios() {
 
   return (
     <div className="pagina pagina--tela">
-      <h1>Horários</h1>
+      <header>
+        <h1>Expediente</h1>
+        <p className="horarios__subtitulo">Horários de funcionamento de cada profissional e sala, que definem as vagas da agenda.</p>
+      </header>
 
       {nenhumDono ? (
         <Alerta

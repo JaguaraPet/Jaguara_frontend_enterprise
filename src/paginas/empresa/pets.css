@@ -141,3 +141,21 @@
   display: inline-flex;
   gap: var(--espaco-xs);
 }
+
+/* Quem é o tutor, logo abaixo da espécie e da raça. */
+.pets__tutor {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.pets__tutor strong {
+  color: var(--cor-texto);
+}
+
+/* A descrição da linha do tempo pode ser longa: quebra a linha em vez de alargar a tabela. */
+.perfil__descricao {
+  white-space: normal !important;
+}

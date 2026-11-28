@@ -37,3 +37,19 @@
   background: var(--cor-superficie);
   font-weight: 600;
 }
+
+.novo-agendamento__atalho {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-xs);
+  font-weight: 400;
+  color: var(--cor-texto-secundario);
+}
+
+.novo-agendamento__falta {
+  display: grid;
+  gap: var(--espaco-sm);
+}

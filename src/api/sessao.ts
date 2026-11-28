@@ -75,9 +75,21 @@ function guardar(tokens: Tokens) {
   avisar();
 }
 
+/** Seções recolhidas no menu lateral (LayoutComMenu); cada login começa com todas abertas. */
+export const CHAVE_MENU_RECOLHIDO = 'jaguara.menu.recolhidas';
+
+function esquecerMenuRecolhido() {
+  try {
+    localStorage.removeItem(CHAVE_MENU_RECOLHIDO);
+  } catch {
+    // ignora
+  }
+}
+
 function limpar() {
   accessToken = null;
   usuario = null;
+  esquecerMenuRecolhido();
   try {
     localStorage.removeItem(CHAVE_REFRESH);
     localStorage.removeItem(CHAVE_DEMONSTRACAO);
@@ -131,6 +143,7 @@ export const sessao = {
   async entrar(email: string, senha: string, codigo?: string): Promise<Usuario> {
     const resposta = await postar('/auth/login', { email, senha, ...(codigo ? { codigo } : {}) });
     if (!resposta.ok) throw new ErroApi((await resposta.json()) as Problema);
+    esquecerMenuRecolhido();
     guardar((await resposta.json()) as Tokens);
     return usuario!;
   },
@@ -139,6 +152,7 @@ export const sessao = {
   async entrarNaDemonstracao(): Promise<Usuario> {
     const resposta = await postar('/demonstracao', undefined);
     if (!resposta.ok) throw new ErroApi((await resposta.json()) as Problema);
+    esquecerMenuRecolhido();
     const { sessao: tokens, ...demonstracao } = (await resposta.json()) as Demonstracao & {
       sessao: Tokens;
     };

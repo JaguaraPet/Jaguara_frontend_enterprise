@@ -295,7 +295,7 @@ export function Hoje() {
                       </span>
                       {item.status === 'AGENDADO' && (
                         <Link className="hoje-item__acao" to={`/agenda/${item.id}/atendimento`}>
-                          Atender
+                          Registrar
                         </Link>
                       )}
                     </div>

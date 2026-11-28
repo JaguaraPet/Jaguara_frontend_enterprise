@@ -214,10 +214,17 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
                               {hora(a.dataHoraInicio!)}
                               {a.dataHoraFim && `–${hora(a.dataHoraFim)}`}
                             </span>
-                            {status !== 'agendado' && (
+                            {status !== 'agendado' ? (
                               <span className={`agenda__status agenda__status--${status}`}>
                                 {STATUS[a.status ?? ''] ?? a.status}
                               </span>
+                            ) : (
+                              a.confirmadoEm && (
+                                <span className="agenda__status agenda__status--confirmado" title="O tutor confirmou a presença">
+                                  <Icone nome="check" tamanho={12} />
+                                  Confirmado
+                                </span>
+                              )
                             )}
                           </div>
                           <button
@@ -233,17 +240,30 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
                               {a.servicoNome ?? 'Serviço'}
                             </strong>
                           </button>
-                          <span className="agenda__pet">{a.petNome ?? 'Pet'}</span>
-                          <span className="agenda__detalhe" title={detalhe}>
-                            {detalhe || ' '}
+                          {/* Quem é quem no cartão: pet, tutor e profissional (ou a sala, sem profissional). */}
+                          <span className="agenda__pet">
+                            <span className="agenda__papel">Pet</span>
+                            {a.petNome ?? 'Pet'}
                           </span>
+                          {a.tutorNome && (
+                            <span className="agenda__detalhe" title={`Tutor: ${a.tutorNome}`}>
+                              <span className="agenda__papel">Tutor</span>
+                              {a.tutorNome}
+                            </span>
+                          )}
+                          {detalhe && (
+                            <span className="agenda__detalhe" title={detalhe}>
+                              <span className="agenda__papel">{a.profissionalNome ? 'Prof.' : 'Local'}</span>
+                              {detalhe}
+                            </span>
+                          )}
                           {podeAtender &&
                           ((a.status === 'AGENDADO' && diaDoInstante(a.dataHoraInicio!) <= diaHoje) ||
                             a.status === 'REALIZADO') ? (
                             <Link
                               className={`agenda__acao${a.status === 'REALIZADO' ? ' agenda__acao--ver' : ''}`}
                               to={`/agenda/${a.id}/atendimento`}
-                              aria-label={`${a.status === 'REALIZADO' ? 'Ver o atendimento de' : 'Atender'} ${a.petNome ?? 'pet'} às ${hora(a.dataHoraInicio!)}`}
+                              aria-label={`${a.status === 'REALIZADO' ? 'Ver o atendimento de' : 'Registrar o atendimento de'} ${a.petNome ?? 'pet'} às ${hora(a.dataHoraInicio!)}`}
                               state={{
                                 servicoId: a.servicoId,
                                 servicoNome: a.servicoNome,
@@ -251,7 +271,7 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
                                 dataHoraInicio: a.dataHoraInicio,
                               }}
                             >
-                              {a.status === 'REALIZADO' ? 'Ver' : 'Atender'}
+                              {a.status === 'REALIZADO' ? 'Ver' : 'Registrar'}
                             </Link>
                           ) : (
                             <span className="agenda__acao agenda__acao--vazia" aria-hidden="true" />

@@ -1,6 +1,8 @@
 /* Componentes base do UX-02. Foco sempre visível (WCAG 2.4.7). */
 
 .botao {
+  text-decoration: none;
+  user-select: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -26,8 +28,14 @@
 .botao--secundaria:hover:not(:disabled) { background: var(--cor-superficie); }
 .botao--perigo { background: var(--cor-erro); color: var(--cor-sobre-cor); }
 .botao--perigo:hover:not(:disabled) { background: var(--cor-erro-escuro); }
-.botao--texto { background: transparent; color: var(--cor-destaque); }
-.botao--texto:hover:not(:disabled) { background: var(--cor-superficie); }
+/*
+ * Botão de texto com fundo suave da cor: dá para ver que é clicável sem pesar como o principal.
+ * O "perigo-suave" é o mesmo para remover e excluir em listas.
+ */
+.botao--texto { background: color-mix(in srgb, var(--cor-destaque) 11%, transparent); color: var(--cor-destaque); }
+.botao--texto:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-destaque) 20%, transparent); }
+.botao--perigo-suave { background: color-mix(in srgb, var(--cor-erro) 10%, transparent); color: var(--cor-erro); }
+.botao--perigo-suave:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-erro) 18%, transparent); }
 .botao:disabled {
   background: var(--cor-desabilitado);
   border-color: var(--cor-desabilitado);
@@ -177,12 +185,31 @@
   outline-offset: 2px;
 }
 
-/* Toque nos botões: afunda de leve ao clicar. */
+/* Passar o mouse levanta o botão um pouco; clicar afunda de leve. */
+.botao { transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+.botao-link { transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
+@media (hover: hover) {
+  .botao:hover:not(:disabled),
+  .botao-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--cor-texto) 45%, transparent);
+  }
+}
 .botao:active:not(:disabled),
 .botao-link:active {
-  transform: scale(0.97);
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
 }
-.botao { transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }
+
+/* Botões dentro de tabelas e listas: um pouco menores, para a linha não crescer. */
+td .botao,
+td .botao-link,
+.botao--compacto {
+  min-height: 36px;
+  padding: 0 var(--espaco-lg);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
 
 /* Caixas de seleção e opções no estilo do produto (as nativas destoavam). */
 input[type='checkbox'],
@@ -263,6 +290,9 @@ label:has(> input[type='radio']) {
 .rolagem-interna {
   max-height: 440px;
   overflow-y: auto;
+  /* Botões e etiquetas não encostam na barra de rolagem (com a escala alta ela ficava colada). */
+  scrollbar-gutter: stable;
+  padding-right: var(--espaco-md);
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--cor-borda) transparent;
@@ -411,9 +441,10 @@ label:has(> input[type='radio']) {
 .filtros select {
   min-height: var(--alvo-toque-minimo);
   padding: 0 var(--espaco-md);
+  padding-right: 40px;
   border: 1px solid var(--cor-texto-secundario);
   border-radius: var(--raio-padrao);
-  background: var(--cor-elevado);
+  background-color: var(--cor-elevado);
   color: var(--cor-texto);
   font: var(--fonte-corpo);
 }
@@ -427,7 +458,7 @@ label:has(> input[type='radio']) {
 
 /* Janela por cima da página (Dialogo): caixa central, fundo escurecido e ações no rodapé. */
 .dialogo {
-  width: min(480px, calc(100vw - 32px));
+  width: min(480px, calc(100vw / var(--zoom, 1) - 32px));
   padding: 0;
   border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-cartao);
@@ -466,4 +497,73 @@ label:has(> input[type='radio']) {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--espaco-sm);
+}
+
+/* Janela grande de cadastro (Janela e as rotas EmJanela): rola por dentro e tem o X no canto. */
+.janela {
+  width: min(820px, calc(100vw / var(--zoom, 1) - 32px));
+  max-height: calc(100vh / var(--zoom, 1) - 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.janela[open] {
+  animation: janela-entra 0.18s ease-out;
+}
+
+@keyframes janela-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.janela__caixa {
+  position: relative;
+  padding: var(--espaco-xl);
+}
+
+.janela__fechar {
+  position: absolute;
+  top: var(--espaco-md);
+  right: var(--espaco-md);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 50%;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.janela__fechar:hover {
+  background: var(--cor-superficie);
+}
+
+.janela__fechar:active {
+  transform: scale(0.94);
+}
+
+.janela__fechar:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+/* A tela de cadastro dentro da janela: sem margens de página e sem o "voltar" (o X fecha). */
+.janela .pagina {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.janela .pagina > p:first-child:has(> .botao-link--discreto) {
+  display: none;
+}
+
+.janela .pagina > h1:first-of-type {
+  padding-right: 48px;
+  font: var(--fonte-titulo-2);
 }

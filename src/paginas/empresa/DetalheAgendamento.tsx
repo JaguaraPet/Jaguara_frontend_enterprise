@@ -10,6 +10,7 @@ import '../admin/admin.css';
 export type AgendamentoDaAgenda = components['schemas']['Agendamento'] & {
   servicoNome?: string;
   petNome?: string;
+  tutorNome?: string;
   profissionalNome?: string;
   recursoNome?: string;
 };

@@ -2271,6 +2271,7 @@ paths:
                           properties:
                             servicoNome: { type: string }
                             petNome: { type: string }
+                            tutorNome: { type: string, description: 'Responsável no app ou, sem app, o cliente da empresa.' }
                             profissionalNome: { type: string }
                             recursoNome: { type: string }
                   solicitacoesPendentes:
