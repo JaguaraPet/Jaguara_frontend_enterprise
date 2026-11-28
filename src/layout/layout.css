@@ -452,3 +452,17 @@
   z-index: 1;
   background: var(--cor-elevado);
 }
+
+/* Quem está logado, no topo: nome em cima, perfil embaixo. */
+.layout__pessoa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+
+.layout__pessoa strong {
+  color: var(--cor-texto);
+  font-weight: 700;
+}
+

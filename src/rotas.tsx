@@ -114,7 +114,12 @@ export const rotas: RouteObject[] = [
     path: '/admin',
     element: (
       <RotaProtegida tipos={['ADMINISTRADOR']} entrar="/admin/entrar">
-        <LayoutComMenu area="Administração" itens={itensAdmin} sairPara="/admin/entrar" />
+        <LayoutComMenu
+          area="Administração"
+          itens={itensAdmin}
+          sairPara="/admin/entrar"
+          configuracoes="/admin/configuracoes"
+        />
       </RotaProtegida>
     ),
     children: [
@@ -126,6 +131,7 @@ export const rotas: RouteObject[] = [
       { path: 'permissoes', element: <PermissoesGlobais /> },
       { path: 'chamados', element: <Chamados /> },
       { path: 'verificacoes', element: <Verificacoes /> },
+      { path: 'configuracoes', element: <Configuracoes aba="seguranca" partes={['aparencia', 'seguranca']} /> },
       ...itensAdmin
         .filter(
           (item) => !['/admin', '/admin/logs', '/admin/integracoes', '/admin/webhooks', '/admin/usuarios', '/admin/permissoes', '/admin/chamados', '/admin/verificacoes'].includes(item.caminho),

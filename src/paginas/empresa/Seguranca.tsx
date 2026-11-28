@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { api } from '../../api/cliente';
 import { Alerta, Botao, Campo } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
+import { TrocarSenha } from './TrocarSenha';
 import './seguranca.css';
 
 interface Situacao {
@@ -13,7 +14,10 @@ interface Situacao {
   exigido: boolean;
 }
 
-/** Verificação em duas etapas da conta: QR Code do aplicativo autenticador e códigos de recuperação. */
+/**
+ * Segurança da conta: trocar a senha pelo link do e-mail e a verificação em duas etapas (QR Code do
+ * aplicativo autenticador e códigos de recuperação).
+ */
 export function Seguranca({ embutida = false }: { embutida?: boolean }) {
   const [parametros] = useSearchParams();
   const [situacao, setSituacao] = useState<Situacao | null>(null);
@@ -90,6 +94,8 @@ export function Seguranca({ embutida = false }: { embutida?: boolean }) {
         />
       )}
       {erro && <Alerta tipo="erro" titulo="Algo deu errado" mensagem={erro} />}
+
+      <TrocarSenha />
 
       {codigos && (
         <section className="seguranca__bloco" aria-labelledby="titulo-codigos">
