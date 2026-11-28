@@ -27,6 +27,7 @@ import { Avaliacoes } from './paginas/empresa/Avaliacoes';
 import { Plano } from './paginas/empresa/Plano';
 import { CadastrarPet } from './paginas/empresa/CadastrarPet';
 import { Configuracoes } from './paginas/empresa/Configuracoes';
+import { Atividade } from './paginas/empresa/Atividade';
 import { Solicitacoes } from './paginas/empresa/Solicitacoes';
 import { PerfilPet } from './paginas/empresa/PerfilPet';
 import { PetsVinculados } from './paginas/empresa/PetsVinculados';
@@ -97,8 +98,9 @@ export const rotas: RouteObject[] = [
       { path: 'seguranca', element: <Configuracoes aba="seguranca" /> },
       { path: 'privacidade', element: <Configuracoes aba="privacidade" /> },
       { path: 'configuracoes', element: <Configuracoes /> },
+      { path: 'atividade', element: <Atividade /> },
       ...itensEmpresa
-        .filter((item) => !['/', '/agenda', '/horarios', '/solicitacoes', '/catalogo', '/funcionarios', '/perfis', '/clientes', '/chat', '/pets', '/indicadores', '/relatorios', '/pagamentos', '/privacidade', '/avaliacoes', '/plano', '/seguranca', '/configuracoes'].includes(item.caminho))
+        .filter((item) => !['/', '/agenda', '/horarios', '/solicitacoes', '/catalogo', '/funcionarios', '/perfis', '/clientes', '/chat', '/pets', '/indicadores', '/relatorios', '/pagamentos', '/privacidade', '/avaliacoes', '/plano', '/seguranca', '/configuracoes', '/atividade'].includes(item.caminho))
         .map((item) => ({ path: item.caminho.slice(1), element: <EmConstrucao titulo={item.rotulo} /> })),
     ],
   },
