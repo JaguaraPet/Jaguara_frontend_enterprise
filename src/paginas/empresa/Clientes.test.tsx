@@ -1,8 +1,10 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../../api/sessao';
 import { Clientes } from './Clientes';
+import { EditarCliente } from './EditarCliente';
 
 const json = (corpo: unknown, status = 200) =>
   Promise.resolve(
@@ -61,7 +63,11 @@ describe('UC-21 · Clientes na web', () => {
       clientes.push(novo);
       return json({ ...novo, urlEnvioTermo: 'https://s3/termo' }, 201);
     });
-    render(<Clientes />);
+    render(
+      <MemoryRouter>
+        <Clientes />
+      </MemoryRouter>,
+    );
     await userEvent.click(await screen.findByRole('button', { name: '+ Novo cliente' }));
     await screen.findByText('Nenhum cliente cadastrado');
     await userEvent.type(screen.getByLabelText('Nome'), 'Carla Souza');
@@ -99,7 +105,11 @@ describe('UC-21 · Clientes na web', () => {
       { id: 'c2', codigo: 'CLI-002', nome: 'Davi', possuiConta: false, ativo: true, consentimento: 'PENDENTE', linkTermo: 'https://web/termo/abc' },
     ];
     servidor(clientes, () => json({ ...clientes[0], id: 'c3', nome: 'Eva' }, 201));
-    render(<Clientes />);
+    render(
+      <MemoryRouter>
+        <Clientes />
+      </MemoryRouter>,
+    );
     await userEvent.click(await screen.findByRole('button', { name: '+ Novo cliente' }));
     const linha = (await screen.findByText('Davi')).closest('tr')!;
     expect(within(linha).getByText('Aguardando o aceite')).toBeInTheDocument();
@@ -115,10 +125,57 @@ describe('UC-21 · Clientes na web', () => {
     entrar();
     const clientes = [{ id: 'c1', codigo: 'CLI-001', nome: 'Carla', possuiConta: true, ativo: true, consentimento: 'VIGENTE' }];
     const enviados = servidor(clientes, () => json(null, 204));
-    render(<Clientes />);
+    render(
+      <MemoryRouter>
+        <Clientes />
+      </MemoryRouter>,
+    );
     await userEvent.click(await screen.findByRole('button', { name: 'Registrar revogação de Carla' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar revogação' }));
     expect(await screen.findByText('Revogação registrada')).toBeInTheDocument();
     expect(enviados[0].caminho).toBe('/empresas/e1/clientes/c1/consentimento/revogacao');
+  });
+
+  it('CT-21-07: deve corrigir nome e contato numa tela própria e voltar à lista', async () => {
+    entrar();
+    const clientes = [
+      {
+        id: 'c1',
+        codigo: 'CLI-001',
+        nome: 'Joana',
+        email: 'joana@exemplo.com',
+        telefone: '11999990000',
+        cpf: '***.456.789-**',
+        possuiConta: false,
+        ativo: true,
+        consentimento: 'VIGENTE',
+        possuiTermoAnexado: true,
+        observacoes: 'Prefere manhã',
+      },
+    ];
+    const enviados = servidor(clientes, (corpo) => json({ ...clientes[0], ...corpo }));
+    render(
+      <MemoryRouter initialEntries={['/clientes']}>
+        <Routes>
+          <Route path="/clientes" element={<Clientes />} />
+          <Route path="/clientes/:clienteId" element={<EditarCliente />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await userEvent.click(await screen.findByRole('link', { name: 'Alterar dados de Joana' }));
+    const nome = await screen.findByLabelText('Nome');
+    expect(screen.getByLabelText('Observações')).toHaveValue('Prefere manhã');
+    expect(screen.getByLabelText('CPF')).toBeDisabled();
+    await userEvent.clear(nome);
+    await userEvent.type(nome, 'Joana Prado');
+    await userEvent.clear(screen.getByLabelText('Telefone'));
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar alteração' }));
+    expect(await screen.findByText('Dados de Joana Prado alterados')).toBeInTheDocument();
+    expect(enviados).toEqual([
+      {
+        caminho: '/empresas/e1/clientes/c1',
+        corpo: { nome: 'Joana Prado', email: 'joana@exemplo.com', telefone: '', observacoes: 'Prefere manhã' },
+      },
+    ]);
   });
 });

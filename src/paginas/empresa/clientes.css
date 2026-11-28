@@ -15,6 +15,27 @@
   outline-offset: 2px;
 }
 
+.clientes__observacoes {
+  grid-column: 1 / -1;
+}
+
+.clientes__observacoes textarea {
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-texto-secundario);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: var(--fonte-corpo);
+  resize: vertical;
+}
+
+.clientes__nota {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
 .clientes__acoes {
   display: flex;
   flex-wrap: wrap;

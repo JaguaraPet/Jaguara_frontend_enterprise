@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link, useLocation } from 'react-router';
 import { enviarArquivo } from '../../api/arquivos';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
@@ -45,6 +46,7 @@ export function Clientes() {
   const [novo, setNovo] = useState(false);
   const [termo, setTermo] = useState<File | null>(null);
   const [importando, setImportando] = useState(false);
+  const avisoDeOutraTela = (useLocation().state as { aviso?: string } | null)?.aviso;
 
   useEffect(() => {
     if (!empresaId) return;
@@ -198,7 +200,11 @@ export function Clientes() {
           </div>
         )}
       </div>
-      {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
+      {aviso ? (
+        <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />
+      ) : (
+        avisoDeOutraTela && <Alerta tipo="sucesso" titulo={avisoDeOutraTela} />
+      )}
       {importando && podeEditar && <ImportarClientes empresaId={empresaId} aoTerminar={() => setVersao((v) => v + 1)} />}
       {revogando && (
         <>
@@ -338,6 +344,11 @@ export function Clientes() {
                   </td>
                   {podeEditar && (
                     <td className="admin__acoes">
+                      {c.ativo && (
+                        <Link className="botao botao--texto" to={`/clientes/${c.id}`} aria-label={`Alterar dados de ${c.nome}`}>
+                          Alterar
+                        </Link>
+                      )}
                       {c.ativo && !c.possuiConta && (
                         <Botao
                           variante="secundaria"
