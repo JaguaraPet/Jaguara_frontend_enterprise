@@ -140,3 +140,135 @@
   outline: 3px solid var(--cor-secundaria);
   outline-offset: 2px;
 }
+
+/* Links de ação com cara de botão: pílula com borda, sem sublinhado. */
+.botao-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-xs);
+  min-height: 40px;
+  padding: 0 var(--espaco-lg);
+  border: 1.5px solid var(--cor-secundaria);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-secundaria);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.botao-link:hover { background: var(--cor-superficie); }
+.botao-link--primaria {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.botao-link--primaria:hover { background: var(--cor-primaria-escura); border-color: var(--cor-primaria-escura); }
+.botao-link--discreto { border-color: var(--cor-borda); color: var(--cor-texto); }
+.botao-link:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+/* Toque nos botões: afunda de leve ao clicar. */
+.botao:active:not(:disabled),
+.botao-link:active {
+  transform: scale(0.97);
+}
+.botao { transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }
+
+/* Caixas de seleção e opções no estilo do produto (as nativas destoavam). */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--cor-texto-secundario);
+  border-radius: 7px;
+  background: var(--cor-elevado);
+  vertical-align: -5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+input[type='radio'] { border-radius: 50%; }
+input[type='checkbox']::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--cor-sobre-primaria);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 6.98L9 18.98L3.52 13.5L4.92 12.09L9 16.17L19.59 5.58L21 6.98Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: scale(0);
+  transition: transform 0.15s ease;
+}
+input[type='radio']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-sobre-primaria);
+  transform: scale(0);
+  transition: transform 0.15s ease;
+}
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+}
+input[type='checkbox']:checked::before,
+input[type='radio']:checked::before {
+  transform: scale(1);
+}
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--cor-destaque);
+}
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  background: var(--cor-desabilitado);
+  border-color: var(--cor-borda);
+  cursor: not-allowed;
+}
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']) {
+  cursor: pointer;
+}
+
+/* Entrada suave do conteúdo ao trocar de página. */
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.layout__conteudo > *,
+.cartao {
+  animation: surgir 0.22s ease-out both;
+}
+
+/* Listas longas rolam dentro do próprio bloco, em vez de esticar a página. */
+.rolagem-interna {
+  max-height: 440px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-borda) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

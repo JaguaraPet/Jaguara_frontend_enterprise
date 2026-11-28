@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { Icone } from '../componentes/Icone';
 import type { NomeIcone } from '../componentes/icones';
-import { caminhoSite, URL_APK, urlEnterprise, urlTutor } from './enderecos';
+import { caminhoSite, URL_APK, urlEnterprise } from './enderecos';
 
 const PASSOS = [
   {
@@ -33,10 +33,11 @@ const PARA_TUTORES = [
   ['Agenda com as clínicas', 'Pedidos de agendamento, confirmação de presença e pagamento pelo app.'],
   ['Você decide quem vê', 'Compartilhe só o que quiser, com quem quiser, e desfaça quando quiser.'],
   ['Para a família toda', 'Mais de um responsável por pet, cada um com o próprio acesso.'],
+  ['Se ele se perder', 'Um toque gera o cartaz com foto e QR Code; quem achar fala com você sem ver o seu telefone.'],
 ];
 
 const PERGUNTAS = [
-  ['O app é pago?', 'Não. O app do tutor é gratuito. Quem paga é a empresa que usa o Jaguara Enterprise.'],
+  ['O app é pago?', 'Não. O app do tutor é gratuito. O assistente virtual é opcional, no plano PANTERA. Quem paga pelo sistema é a empresa que usa o Jaguara Enterprise.'],
   [
     'A clínica vê todos os dados do meu pet?',
     'Só o que você compartilhar, e só enquanto você quiser. Vacinas, exames e alergias ficam fechados até você liberar.',
@@ -77,8 +78,8 @@ export function Inicio() {
                     Android em breve
                   </span>
                 )}
-                <a className="site-botao site-botao--contorno" href={urlTutor()}>
-                  Usar no navegador
+                <a className="site-botao site-botao--contorno" href={`${urlEnterprise()}/demonstracao?como=tutor`}>
+                  Ver a demonstração
                 </a>
               </div>
             </article>
@@ -131,6 +132,20 @@ export function Inicio() {
                 <p>{texto}</p>
               </article>
             ))}
+            <article className="site-cartao site-cartao--baixar">
+              <h3>Baixe o app, é de graça</h3>
+              <p>Android pelo link direto; no iPhone, use no navegador e adicione à tela de início.</p>
+              <div className="site-cartao__acoes">
+                {URL_APK && (
+                  <a className="site-botao" href={URL_APK}>
+                    Baixar para Android
+                  </a>
+                )}
+                <a className="site-botao site-botao--contorno" href={`${urlEnterprise()}/demonstracao?como=tutor`}>
+                  Ver a demonstração no navegador
+                </a>
+              </div>
+            </article>
           </div>
         </div>
       </section>

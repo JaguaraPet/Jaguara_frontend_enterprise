@@ -3,7 +3,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--estampa-fundo) repeat var(--cor-fundo);
+  background: var(--veu-estampa), var(--estampa-fundo) repeat var(--cor-fundo);
+  background-attachment: fixed;
   color: var(--cor-texto);
 }
 
@@ -154,7 +155,8 @@
 .site-botao--claro {
   background: var(--cor-branco);
   border-color: var(--cor-branco);
-  color: var(--cor-secundaria) !important;
+  /* Verde da mata sobre o branco: legível nos dois modos (o azul-petróleo do escuro não era). */
+  color: var(--cor-mata) !important;
 }
 
 .site-botao--claro:hover {
@@ -165,6 +167,7 @@
 .site-botao--contorno-claro {
   background: transparent;
   border-color: rgb(255 255 255 / 70%);
+  color: var(--cor-branco) !important;
 }
 
 .site-botao--contorno-claro:hover {
@@ -175,6 +178,7 @@
 .site-botao--whats {
   background: #1f7a4d;
   border-color: #1f7a4d;
+  color: var(--cor-branco) !important;
 }
 
 .site-botao--whats:hover {
@@ -775,4 +779,17 @@
   align-items: center;
   gap: var(--espaco-xs);
   margin: var(--espaco-xs) 0 0;
+}
+
+/* Cartão de baixar o app, no fim da grade para tutores, em destaque. */
+.site-cartao--baixar {
+  border-color: var(--cor-primaria);
+  background: var(--cor-destaque-fundo);
+}
+
+.site-cartao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-sm);
+  margin-top: var(--espaco-sm);
 }

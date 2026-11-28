@@ -7,9 +7,20 @@
 :root {
   font: var(--fonte-corpo);
   color: var(--cor-texto);
-  /* Estampa de onça tom sobre tom (identidade Selvagem). */
-  background: var(--estampa-fundo) repeat var(--cor-fundo);
+  /* Estampa de onça tom sobre tom, bem apagada por um véu da cor do fundo para não atrapalhar a leitura. */
+  background: var(--veu-estampa), var(--estampa-fundo) repeat var(--cor-fundo);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
+  --veu-estampa: linear-gradient(
+    color-mix(in srgb, var(--cor-fundo) 80%, transparent),
+    color-mix(in srgb, var(--cor-fundo) 80%, transparent)
+  );
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -184,6 +195,7 @@ a:focus-visible {
   background:
     radial-gradient(900px 420px at 0% 0%, rgb(31 94 59 / 16%), transparent 60%),
     radial-gradient(700px 380px at 100% 100%, rgb(245 179 1 / 14%), transparent 60%),
+    var(--veu-estampa),
     var(--estampa-fundo) repeat,
     var(--cor-fundo);
 }

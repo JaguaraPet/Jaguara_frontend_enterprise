@@ -22,7 +22,7 @@ export function Painel() {
       <div className="pagina__grade">
         {atalhos.map((item) => (
           <Cartao key={item.caminho} titulo={item.rotulo} subtitulo={item.descricao}>
-            <Link to={item.caminho}>Abrir</Link>
+            <Link className="botao-link" to={item.caminho}>Abrir</Link>
           </Cartao>
         ))}
       </div>

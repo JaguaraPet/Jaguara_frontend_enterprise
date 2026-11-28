@@ -15,7 +15,7 @@ export function PainelAdmin() {
           .filter((item) => item.caminho !== '/admin')
           .map((item) => (
             <Cartao key={item.caminho} titulo={item.rotulo} subtitulo={item.descricao}>
-              <Link to={item.caminho}>Abrir</Link>
+              <Link className="botao-link" to={item.caminho}>Abrir</Link>
             </Cartao>
           ))}
       </div>

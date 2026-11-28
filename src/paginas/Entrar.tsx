@@ -124,12 +124,10 @@ export function Entrar({ tipos, titulo, destino, rodape = true }: Props) {
         <Botao type="submit" larguraTotal carregando={enviando}>
           {pedeCodigo ? 'Confirmar código' : 'Entrar'}
         </Botao>
-        {rodape && (
-          <div className="entrar__links">
-            <Link to="/recuperar-senha">Esqueci minha senha</Link>
-            <Link to="/cadastro">Cadastrar minha empresa</Link>
-          </div>
-        )}
+        <div className="entrar__links">
+          <Link className="botao-link botao-link--discreto" to="/recuperar-senha">Esqueci minha senha</Link>
+          {rodape && <Link className="botao-link botao-link--discreto" to="/cadastro">Cadastrar minha empresa</Link>}
+        </div>
         {rodape && (
           <p className="entrar__demonstracao">
             Quer conhecer antes? <Link to="/demonstracao">Experimente a demonstração</Link>

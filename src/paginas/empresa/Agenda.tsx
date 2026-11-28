@@ -7,6 +7,7 @@ import { useUsuario } from '../../sessao/useUsuario';
 import { diaDoInstante, diasDaSemana, hora, inicioDaSemana, rotuloDia, rotuloSemana, somarDias } from './semana';
 import './agenda.css';
 import './atendimento.css';
+import { Icone } from '../../componentes/Icone';
 
 type Agendamento = components['schemas']['Agendamento'] & {
   servicoNome?: string;
@@ -114,7 +115,7 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
 
       {podeAgendar && (
         <p>
-          <Link to="/agenda/novo">+ Novo agendamento</Link>
+          <Link className="botao-link botao-link--primaria" to="/agenda/novo"><Icone nome="plus" tamanho={18} />Novo agendamento</Link>
         </p>
       )}
 
@@ -163,7 +164,7 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
               mensagem="Responda em Solicitações para o horário entrar na agenda."
             />
           )}
-          {agenda.pendentes.length > 0 && <Link to="/solicitacoes">Ver solicitações</Link>}
+          {agenda.pendentes.length > 0 && <Link className="botao-link" to="/solicitacoes">Ver solicitações</Link>}
           <div className="agenda__dias">
             {dias.map((dia) => {
               const doDia = agenda.agendamentos.filter((a) => a.dataHoraInicio && diaDoInstante(a.dataHoraInicio) === dia);

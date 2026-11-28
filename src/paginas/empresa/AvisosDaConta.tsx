@@ -71,7 +71,7 @@ export function AvisosDaConta({ empresaId, podeVer }: { empresaId: string; podeV
       {avisos.map((a) => (
         <div key={a.titulo}>
           <Alerta tipo={a.tipo} titulo={a.titulo} mensagem={a.mensagem} />
-          {a.link && <Link to={a.link.para}>{a.link.texto}</Link>}
+          {a.link && <Link className="botao-link" to={a.link.para}>{a.link.texto}</Link>}
         </div>
       ))}
     </>

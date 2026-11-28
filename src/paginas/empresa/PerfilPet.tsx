@@ -9,6 +9,7 @@ import { useUsuario } from '../../sessao/useUsuario';
 import { MOTIVO, SECAO, TIPO_ITEM, dataBr } from './pets';
 import '../admin/admin.css';
 import './pets.css';
+import { Icone } from '../../componentes/Icone';
 
 type Perfil = components['schemas']['PerfilPetEmpresa'];
 type Item = components['schemas']['ItemLinhaDoTempo'];
@@ -96,7 +97,7 @@ export function PerfilPet() {
     return (
       <div className="pagina">
         <p>
-          <Link to="/pets">‹ Pets vinculados</Link>
+          <Link className="botao-link botao-link--discreto" to="/pets"><Icone nome="arrow-left" tamanho={18} />Pets vinculados</Link>
         </p>
         <Alerta tipo="erro" titulo="Perfil indisponível" mensagem={erro} />
       </div>
@@ -110,7 +111,7 @@ export function PerfilPet() {
   return (
     <div className="pagina">
       <p>
-        <Link to="/pets">‹ Pets vinculados</Link>
+        <Link className="botao-link botao-link--discreto" to="/pets"><Icone nome="arrow-left" tamanho={18} />Pets vinculados</Link>
       </p>
       <div className="pets__cabecalho">
         {perfil.fotoUrl ? (

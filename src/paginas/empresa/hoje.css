@@ -261,9 +261,45 @@
 }
 
 .hoje-item__acao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 var(--espaco-lg);
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
   font: var(--fonte-legenda);
   font-weight: 700;
-  color: var(--cor-destaque);
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.hoje-item__acao:hover {
+  background: var(--cor-primaria-escura);
+}
+
+.hoje-item__acao:active {
+  transform: scale(0.97);
+}
+
+/* Cada bloco rola por dentro: a página da tela Hoje cabe quase toda na tela. */
+.hoje-agenda.rolagem-interna {
+  max-height: 520px;
+}
+
+.hoje__lateral .rolagem-interna {
+  max-height: 300px;
+}
+
+.hoje-item__pet a {
+  color: var(--cor-texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hoje-item__pet a:hover {
+  color: var(--cor-secundaria);
+  text-decoration: underline;
 }
 
 .hoje-situacao {

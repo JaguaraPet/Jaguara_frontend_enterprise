@@ -336,3 +336,17 @@
     margin-right: 0;
   }
 }
+
+/* No computador o menu lateral fica parado: só o conteúdo rola. */
+@media (min-width: 769px) {
+  .layout__menu {
+    position: sticky;
+    top: 60px;
+    align-self: start;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cor-borda) transparent;
+  }
+}

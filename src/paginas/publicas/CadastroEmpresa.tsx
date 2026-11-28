@@ -201,7 +201,7 @@ export function CadastroEmpresa() {
             titulo="Sobre a verificação da empresa"
             mensagem="Se o seu nome está no quadro de sócios do CNPJ, a empresa já aparece para os tutores. Senão, você já pode montar serviços, agenda e equipe, e a equipe Jaguara confere o CNPJ em até 1 dia útil antes de a empresa aparecer no app."
           />
-          <Link to="/entrar">Ir para o login</Link>
+          <Link className="botao-link" to="/entrar">Ir para o login</Link>
         </div>
       </main>
     );
@@ -459,7 +459,7 @@ export function CadastroEmpresa() {
           </div>
         </form>
         <div className="entrar__links">
-          <Link to="/entrar">Já tenho conta</Link>
+          <Link className="botao-link" to="/entrar">Já tenho conta</Link>
         </div>
       </div>
     </main>

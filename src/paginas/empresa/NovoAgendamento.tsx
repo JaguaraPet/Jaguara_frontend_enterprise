@@ -8,6 +8,7 @@ import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
 import './novo-agendamento.css';
+import { Icone } from '../../componentes/Icone';
 
 type Pet = components['schemas']['PetVinculado'];
 type Servico = components['schemas']['Servico'];
@@ -113,7 +114,7 @@ export function NovoAgendamento() {
         <h1>Novo agendamento</h1>
         <Alerta tipo="sucesso" titulo="Agendamento criado" mensagem={`${criado}. O tutor foi avisado.`} />
         <p className="admin__acoes">
-          <Link to="/agenda">Ver a agenda</Link>
+          <Link className="botao-link" to="/agenda">Ver a agenda</Link>
           <Botao variante="texto" onClick={() => setCriado(null)}>
             Agendar outro
           </Botao>
@@ -125,7 +126,7 @@ export function NovoAgendamento() {
   return (
     <div className="pagina">
       <p>
-        <Link to="/agenda">‹ Voltar para a agenda</Link>
+        <Link className="botao-link botao-link--discreto" to="/agenda"><Icone nome="arrow-left" tamanho={18} />Voltar para a agenda</Link>
       </p>
       <h1>Novo agendamento</h1>
       {erro && <Alerta tipo="erro" titulo="Agendamento não criado" mensagem={erro} />}
