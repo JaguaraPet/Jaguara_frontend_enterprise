@@ -109,6 +109,8 @@ describe('UC-23 · Registrar atendimento na web', () => {
     expect(await screen.findByText('Atendimento registrado')).toBeInTheDocument();
     expect(enviado).toEqual({
       procedimentosRealizados: 'Exame físico e vacina',
+      // UC-23: o horário real do atendimento vai junto (padrão: o agendado, se já passou, ou agora).
+      atendidoEm: expect.any(String),
       itens: [
         { servicoId: 's1', quantidade: 1 },
         { servicoId: 's2', quantidade: 1 },
