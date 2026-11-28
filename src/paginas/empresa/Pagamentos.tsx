@@ -3,6 +3,8 @@ import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo } from '../../componentes';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import '../admin/admin.css';
 import '../admin/logs.css';
 import './indicadores.css';
@@ -34,6 +36,8 @@ const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateSt
 
 /** Pagamentos recebidos pela empresa (UC-45), com pedidos de reembolso dos tutores. */
 export function Pagamentos() {
+  const [busca, setBusca] = useState('');
+  const [meio, setMeio] = useState('');
   const [status, setStatus] = useState<Status>('');
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
@@ -81,8 +85,17 @@ export function Pagamentos() {
   const total = confirmados.reduce((t, p) => t + p.valor, 0);
   const pedidos = (lista ?? []).filter((p) => p.reembolso?.status === 'EM_ANALISE').length;
 
+  // Busca e meio filtram na tela o que já veio do período escolhido.
+  const termo = busca.trim().toLowerCase();
+  const filtrados = (lista ?? []).filter(
+    (p) =>
+      (!meio || p.metodo === meio) &&
+      (!termo || [p.contraparte, p.descricao, p.pet].some((v) => v?.toLowerCase().includes(termo))),
+  );
+  const paginas = usePaginacao(filtrados, 25);
+
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <h1>Pagamentos</h1>
       <RecebimentoDireto />
       <form className="indicadores__filtros" onSubmit={aplicar} aria-label="Filtrar pagamentos">
@@ -102,6 +115,18 @@ export function Pagamentos() {
         <Botao type="submit" variante="secundaria">
           Filtrar
         </Botao>
+        <Campo rotulo="Buscar por tutor, serviço ou pet" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <label className="admin__selecao">
+          Meio
+          <select value={meio} onChange={(e) => setMeio(e.target.value)}>
+            <option value="">Todos</option>
+            {Object.entries(METODO).map(([valor, rotulo]) => (
+              <option key={valor} value={valor}>
+                {rotulo}
+              </option>
+            ))}
+          </select>
+        </label>
       </form>
 
       {erro && <Alerta tipo="erro" titulo="Não foi possível carregar os pagamentos" />}
@@ -131,7 +156,7 @@ export function Pagamentos() {
               <small>{confirmados.length} pagamentos confirmados</small>
             </div>
           </div>
-          <div className="logs__tabela" role="region" aria-label="Pagamentos recebidos" tabIndex={0}>
+          <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Pagamentos recebidos" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -144,7 +169,7 @@ export function Pagamentos() {
                 </tr>
               </thead>
               <tbody>
-                {lista.map((p) => (
+                {paginas.itens.map((p) => (
                   <tr key={p.id}>
                     <td>{dataHora(p.dataHora)}</td>
                     <td>{p.contraparte}</td>
@@ -167,7 +192,15 @@ export function Pagamentos() {
                 ))}
               </tbody>
             </table>
+            {filtrados.length === 0 && <p className="agenda__vazio">Nenhum pagamento com essa busca.</p>}
           </div>
+          <Paginacao
+            pagina={paginas.pagina}
+            total={paginas.total}
+            quantidade={paginas.quantidade}
+            aoMudar={paginas.setPagina}
+            rotulo="Páginas de pagamentos"
+          />
         </>
       )}
     </div>

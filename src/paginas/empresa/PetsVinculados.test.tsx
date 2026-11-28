@@ -68,7 +68,7 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
     expect(screen.getByText('Compartilhado pelo tutor')).toBeInTheDocument();
     expect(screen.getByText('Liberado: Vacinas, Alergias')).toBeInTheDocument();
     expect(screen.getByText('Só o perfil básico')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Buscar por nome ou raça'), 'mia');
+    await userEvent.type(screen.getByLabelText('Buscar por pet, raça ou tutor'), 'mia');
     expect(screen.queryByText('Thor')).not.toBeInTheDocument();
   });
 

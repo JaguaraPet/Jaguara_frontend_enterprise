@@ -117,3 +117,29 @@
   padding-bottom: var(--espaco-md);
   border-bottom: 1px solid var(--cor-borda);
 }
+
+/* Perfis de acesso: as permissões em colunas, para caber mais na tela. */
+/* Grupos de permissões em colunas que se encaixam: um grupo grande não deixa buraco ao lado. */
+.admin__grupos {
+  columns: 3 260px;
+  column-gap: var(--espaco-md);
+}
+
+.admin__grupos .admin__eventos {
+  break-inside: avoid;
+  margin-bottom: var(--espaco-md);
+  width: 100%;
+}
+
+.admin__eventos legend {
+  padding: 0 var(--espaco-xs);
+}
+
+/* Nome e descrição do perfil lado a lado, na largura do cartão. */
+.perfis__cartao .admin__matriz > .admin__formulario {
+  max-width: none;
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 2fr);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

@@ -19,6 +19,7 @@ export function Funcionarios() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const podeEditar = usuario?.permissoes.includes('funcionario:editar') ?? false;
+  const [convidando, setConvidando] = useState(false);
   const [lista, setLista] = useState<Funcionario[] | null>(null);
   const [perfis, setPerfis] = useState<Perfil[]>([]);
   const [nome, setNome] = useState('');
@@ -69,6 +70,7 @@ export function Funcionarios() {
     setCpf('');
     setEmail('');
     setCargo('');
+    setConvidando(false);
     setVersao((v) => v + 1);
   }
 
@@ -100,8 +102,11 @@ export function Funcionarios() {
   }
 
   return (
-    <div className="pagina">
-      <h1>Funcionários</h1>
+    <div className="pagina pagina--tela">
+      <div className="pagina__cabecalho">
+        <h1>Equipe</h1>
+        {podeEditar && !convidando && <Botao onClick={() => setConvidando(true)}>+ Convidar funcionário</Botao>}
+      </div>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 
       {desligando && (
@@ -120,7 +125,7 @@ export function Funcionarios() {
         </div>
       )}
 
-      {podeEditar && (
+      {podeEditar && convidando && (
         <Cartao titulo="Novo funcionário" subtitulo="A pessoa recebe um convite por e-mail para criar a senha.">
           <form className="admin__formulario" onSubmit={cadastrar} aria-label="Novo funcionário">
             <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
@@ -149,6 +154,9 @@ export function Funcionarios() {
             <Botao type="submit" carregando={salvando}>
               Enviar convite
             </Botao>
+            <Botao variante="texto" onClick={() => setConvidando(false)}>
+              Cancelar
+            </Botao>
           </form>
         </Cartao>
       )}
@@ -158,7 +166,7 @@ export function Funcionarios() {
       ) : lista.length === 0 ? (
         <Alerta tipo="info" titulo="Nenhum funcionário cadastrado" />
       ) : (
-        <div className="logs__tabela" role="region" aria-label="Equipe" tabIndex={0}>
+        <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Equipe" tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Icone } from '../../componentes';
+import { Abas } from '../../componentes/Abas';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import './hoje.css';
@@ -63,7 +64,7 @@ function situacao(item: ItemAgenda): { rotulo: string; classe: string } {
 /** Telefone em link de WhatsApp com a mensagem pronta para lembrar da vacina. */
 function linkWhatsApp(telefone: string, tutor: string | null, pet: string, vacina: string) {
   const numero = telefone.replace(/\D/g, '');
-  const texto = `Olá${tutor ? `, ${tutor.split(' ')[0]}` : ''}! A ${vacina} do ${pet} está chegando. Quer agendar?`;
+  const texto = `Olá${tutor ? `, ${tutor.split(' ')[0]}` : ''}! A ${vacina} de ${pet} está chegando. Quer agendar?`;
   return `https://wa.me/55${numero}?text=${encodeURIComponent(texto)}`;
 }
 
@@ -81,7 +82,7 @@ function CartaoPedido({ pedido, aoResponder }: { pedido: Pedido; aoResponder: (t
     });
     setEnviando(false);
     if (error) return setErro(mensagemDoErro(error));
-    aoResponder(`${pedido.servicoNome} do ${pedido.petNome} entrou na agenda. O tutor foi avisado.`);
+    aoResponder(`${pedido.servicoNome} de ${pedido.petNome} entrou na agenda. O tutor foi avisado.`);
   }
 
   async function recusar(evento: FormEvent) {
@@ -93,7 +94,7 @@ function CartaoPedido({ pedido, aoResponder }: { pedido: Pedido; aoResponder: (t
     });
     setEnviando(false);
     if (error) return setErro(mensagemDoErro(error));
-    aoResponder(`Pedido do ${pedido.petNome} recusado. O tutor recebeu o motivo.`);
+    aoResponder(`Pedido de ${pedido.petNome} recusado. O tutor recebeu o motivo.`);
   }
 
   return (
@@ -142,6 +143,8 @@ function CartaoPedido({ pedido, aoResponder }: { pedido: Pedido; aoResponder: (t
   );
 }
 
+type Lado = 'pedidos' | 'vacinas' | 'cobrancas';
+
 /**
  * Tela inicial da empresa: o dia da clínica num lugar só. Agenda de hoje por horário, pedidos
  * para responder ali mesmo, quem avisar sobre vacina e o que falta receber.
@@ -151,6 +154,9 @@ export function Hoje() {
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [lado, setLado] = useState<Lado>('pedidos');
+  // Hora de abrir a tela: o Atender só aparece nos horários que já começaram.
+  const [agora] = useState(() => Date.now());
 
   const empresaId = usuario?.empresaId;
   const [versao, setVersao] = useState(0);
@@ -181,11 +187,19 @@ export function Hoje() {
   }
 
   const ativos = resumo.agenda.filter((a) => a.status !== 'CANCELADO');
+  // O lado direito fica em abas: pedidos, vacinas e, se houver, cobranças em aberto.
+  const temCobrancas = !!resumo.cobrancas && resumo.cobrancas.total > 0;
+  const abasLado: { chave: Lado; rotulo: string }[] = [
+    { chave: 'pedidos', rotulo: `Pedidos (${resumo.solicitacoes.total})` },
+    { chave: 'vacinas', rotulo: `Vacinas (${resumo.vacinas.length})` },
+    ...(temCobrancas ? [{ chave: 'cobrancas' as const, rotulo: `Cobranças (${resumo.cobrancas!.total})` }] : []),
+  ];
+  const ladoAtivo = lado === 'cobrancas' && !temCobrancas ? 'pedidos' : lado;
   const atendidos = ativos.filter((a) => a.status === 'REALIZADO').length;
   const proximo = ativos.find((a) => a.status === 'AGENDADO' && new Date(a.fim) > new Date());
 
   return (
-    <div className="pagina hoje">
+    <div className="pagina pagina--tela hoje">
       <header className="hoje__cabecalho">
         <div>
           <p className="hoje__data">{dataLonga(resumo.data)}</p>
@@ -228,7 +242,7 @@ export function Hoje() {
         )}
       </section>
 
-      <div className="hoje__colunas">
+      <div className="hoje__colunas preenche">
         <section className="hoje-bloco" aria-labelledby="titulo-agenda">
           <div className="hoje-bloco__topo">
             <h2 id="titulo-agenda">Agenda de hoje</h2>
@@ -275,7 +289,7 @@ export function Hoje() {
                         {s.classe === 'confirmado' && <Icone nome="check" />}
                         {s.rotulo}
                       </span>
-                      {item.status === 'AGENDADO' && (
+                      {item.status === 'AGENDADO' && new Date(item.inicio).getTime() <= agora && (
                         <Link className="hoje-item__acao" to={`/agenda/${item.id}/atendimento`}>
                           Atender
                         </Link>
@@ -288,8 +302,9 @@ export function Hoje() {
           )}
         </section>
 
-        <div className="hoje__lateral">
-          <section className="hoje-bloco" aria-labelledby="titulo-pedidos">
+        <section className="hoje-bloco hoje__lateral" aria-label="Pendências">
+          <Abas abas={abasLado} ativa={ladoAtivo} aoMudar={setLado} rotulo="Pendências" id="hoje-lado" />
+          <section className="hoje-painel" id="hoje-lado-painel" role="tabpanel" aria-labelledby="titulo-pedidos" hidden={ladoAtivo !== 'pedidos'}>
             <div className="hoje-bloco__topo">
               <h2 id="titulo-pedidos">Pedidos de agendamento</h2>
               {resumo.solicitacoes.total > resumo.solicitacoes.itens.length && (
@@ -314,7 +329,7 @@ export function Hoje() {
             )}
           </section>
 
-          <section className="hoje-bloco" aria-labelledby="titulo-vacinas">
+          <section className="hoje-painel" role="tabpanel" aria-labelledby="titulo-vacinas" hidden={ladoAtivo !== 'vacinas'}>
             <div className="hoje-bloco__topo">
               <h2 id="titulo-vacinas">Vacinas para avisar</h2>
             </div>
@@ -348,7 +363,7 @@ export function Hoje() {
           </section>
 
           {resumo.cobrancas && resumo.cobrancas.total > 0 && (
-            <section className="hoje-bloco" aria-labelledby="titulo-cobrancas">
+            <section className="hoje-painel" role="tabpanel" aria-labelledby="titulo-cobrancas" hidden={ladoAtivo !== 'cobrancas'}>
               <div className="hoje-bloco__topo">
                 <h2 id="titulo-cobrancas">Cobranças em aberto</h2>
                 <Link className="botao-link" to="/pagamentos">Pagamentos</Link>
@@ -366,7 +381,7 @@ export function Hoje() {
               </ul>
             </section>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

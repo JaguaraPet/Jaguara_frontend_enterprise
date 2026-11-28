@@ -5,6 +5,7 @@ import type { components } from '../../api/esquema';
 import { Alerta, Botao, Cartao } from '../../componentes';
 import { mensagemDoErro } from './erros';
 import './admin.css';
+import { nomeDoModulo } from './modulos';
 
 type Perfil = components['schemas']['PerfilGlobal'];
 type Permissao = {
@@ -120,19 +121,23 @@ export function PermissoesGlobais() {
           {perfil && (
             <Cartao titulo={perfil.nome} subtitulo={perfil.descricao ?? CATEGORIA[perfil.categoria]}>
               <form className="admin__matriz" onSubmit={salvar} aria-label={`Permissões de ${perfil.nome}`}>
-                {modulos.map((m) => (
-                  <fieldset key={m} className="admin__eventos">
-                    <legend>{m}</legend>
-                    {opcoes
-                      .filter((p) => p.modulo === m)
-                      .map((p) => (
-                        <label key={p.codigo}>
-                          <input type="checkbox" checked={marcadas.includes(p.codigo)} onChange={() => alternar(p.codigo)} />
-                          {p.descricao} <code>{p.codigo}</code>
-                        </label>
-                      ))}
-                  </fieldset>
-                ))}
+                <div className="admin__grupos">
+                  {modulos.map((m) => (
+                    <fieldset key={m} className="admin__eventos">
+                      <legend>{nomeDoModulo(m)}</legend>
+                      {opcoes
+                        .filter((p) => p.modulo === m)
+                        .map((p) => (
+                          <label key={p.codigo}>
+                            <input type="checkbox" checked={marcadas.includes(p.codigo)} onChange={() => alternar(p.codigo)} />
+                            <span>
+                              {p.descricao} <code>{p.codigo}</code>
+                            </span>
+                          </label>
+                        ))}
+                    </fieldset>
+                  ))}
+                </div>
                 {marcadas.length === 0 && (
                   <Alerta tipo="alerta" titulo="Marque ao menos uma permissão" mensagem="Um perfil sem permissão não é aceito." />
                 )}

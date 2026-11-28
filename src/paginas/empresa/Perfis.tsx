@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
+import { nomeDoModulo } from '../admin/modulos';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
@@ -114,7 +115,7 @@ export function Perfis() {
   const valido = nome.trim().length >= 3 && marcadas.length > 0;
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <h1>Perfis de acesso</h1>
       <p>Cada funcionário usa um perfil, e o perfil define o que ele vê e faz no Jaguara.</p>
       {perfis === null ? (
@@ -137,25 +138,27 @@ export function Perfis() {
             <Alerta tipo="info" titulo="Perfil da conta da empresa" mensagem="O Proprietário tem todas as permissões e não pode ser alterado." />
           )}
           {!edita && <Alerta tipo="info" titulo="Somente leitura" mensagem="Seu perfil pode ver, mas não alterar, os perfis de acesso." />}
-          <Cartao titulo={perfil ? perfil.nome : 'Novo perfil'} subtitulo={perfil?.descricao}>
+          <Cartao titulo={perfil ? perfil.nome : 'Novo perfil'} subtitulo={perfil?.descricao} className="perfis__cartao preenche preenche--rola">
             <form className="admin__matriz" onSubmit={(e) => void salvar(e)} aria-label="Perfil de acesso">
               <fieldset disabled={somenteLeitura} className="admin__formulario">
                 <Campo rotulo="Nome do perfil" value={nome} onChange={(e) => setNome(e.target.value)} minLength={3} maxLength={60} required />
                 <Campo rotulo="Descrição (opcional)" value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={255} />
               </fieldset>
-              {modulos.map((m) => (
-                <fieldset key={m} className="admin__eventos" disabled={somenteLeitura}>
-                  <legend>{m}</legend>
-                  {catalogo
-                    .filter((p) => p.modulo === m)
-                    .map((p) => (
-                      <label key={p.codigo}>
-                        <input type="checkbox" checked={marcadas.includes(p.codigo)} onChange={() => alternar(p.codigo)} />
-                        {p.descricao} <code>{p.codigo}</code>
-                      </label>
-                    ))}
-                </fieldset>
-              ))}
+              <div className="admin__grupos">
+                {modulos.map((m) => (
+                  <fieldset key={m} className="admin__eventos" disabled={somenteLeitura}>
+                    <legend>{nomeDoModulo(m)}</legend>
+                    {catalogo
+                      .filter((p) => p.modulo === m)
+                      .map((p) => (
+                        <label key={p.codigo} title={p.codigo}>
+                          <input type="checkbox" checked={marcadas.includes(p.codigo)} onChange={() => alternar(p.codigo)} />
+                          {p.descricao}
+                        </label>
+                      ))}
+                  </fieldset>
+                ))}
+              </div>
               {!somenteLeitura && marcadas.length === 0 && (
                 <Alerta tipo="alerta" titulo="Marque ao menos uma permissão" mensagem="Um perfil sem permissão não é aceito." />
               )}

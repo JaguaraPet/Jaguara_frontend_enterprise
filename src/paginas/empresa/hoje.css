@@ -460,3 +460,39 @@
 .hoje-lista__whats:hover {
   background: var(--cor-suave-info);
 }
+
+/* Abas do lado direito: pedidos, vacinas e cobranças. */
+.hoje__lateral .abas {
+  margin-bottom: 0;
+}
+
+.hoje-painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+  min-height: 0;
+}
+
+/* No computador as duas colunas ocupam o resto da tela e cada lista rola por dentro. */
+@media (min-width: 769px) {
+  .hoje__colunas.preenche {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .hoje__colunas > .hoje-bloco {
+    min-height: 0;
+  }
+
+  .hoje-painel:not([hidden]) {
+    flex: 1 1 0;
+  }
+
+  .hoje__colunas .rolagem-interna,
+  .hoje-agenda.rolagem-interna,
+  .hoje__lateral .rolagem-interna {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+}

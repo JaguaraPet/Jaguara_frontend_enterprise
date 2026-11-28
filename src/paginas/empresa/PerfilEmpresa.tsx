@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo } from '../../componentes';
+import { Abas } from '../../componentes/Abas';
 import { useUsuario } from '../../sessao/useUsuario';
 import { urlSite } from '../../site/enderecos';
 import { mensagemDoErro } from '../admin/erros';
@@ -20,6 +21,13 @@ const FORMAS: { valor: Forma; rotulo: string }[] = [
   { valor: 'BOLETO', rotulo: 'Boleto' },
 ];
 
+type Parte = 'pagina' | 'contato' | 'regras';
+const PARTES: { chave: Parte; rotulo: string }[] = [
+  { chave: 'pagina', rotulo: 'Sua página' },
+  { chave: 'contato', rotulo: 'Contato e horário' },
+  { chave: 'regras', rotulo: 'Pagamento e cancelamento' },
+];
+
 /**
  * Perfil público da empresa: o que o tutor vê no app ao escolher onde agendar e na página
  * /e/{endereço}, que a empresa divulga no Instagram e no WhatsApp.
@@ -27,6 +35,7 @@ const FORMAS: { valor: Forma; rotulo: string }[] = [
 export function PerfilEmpresa() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
+  const [parte, setParte] = useState<Parte>('pagina');
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: 'sucesso' | 'erro'; titulo: string; mensagem?: string } | null>(null);
@@ -106,8 +115,16 @@ export function PerfilEmpresa() {
 
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 
-      <form className="perfil-empresa__form" onSubmit={(e) => void salvar(e)}>
-        <section className="perfil-empresa__bloco" aria-labelledby="titulo-pagina">
+      <Abas abas={PARTES} ativa={parte} aoMudar={setParte} rotulo="Partes do perfil" id="perfil-empresa" />
+
+      <form
+        className="perfil-empresa__form"
+        id="perfil-empresa-painel"
+        role="tabpanel"
+        aria-labelledby={`perfil-empresa-aba-${parte}`}
+        onSubmit={(e) => void salvar(e)}
+      >
+        <section className="perfil-empresa__bloco" aria-labelledby="titulo-pagina" hidden={parte !== 'pagina'}>
           <h2 id="titulo-pagina">Sua página</h2>
           <Campo
             rotulo="Endereço da página"
@@ -127,7 +144,7 @@ export function PerfilEmpresa() {
           </label>
         </section>
 
-        <section className="perfil-empresa__bloco" aria-labelledby="titulo-contato">
+        <section className="perfil-empresa__bloco" aria-labelledby="titulo-contato" hidden={parte !== 'contato'}>
           <h2 id="titulo-contato">Contato e horário</h2>
           <div className="perfil-empresa__grade">
             <Campo
@@ -155,7 +172,7 @@ export function PerfilEmpresa() {
           </p>
         </section>
 
-        <section className="perfil-empresa__bloco" aria-labelledby="titulo-regras">
+        <section className="perfil-empresa__bloco" aria-labelledby="titulo-regras" hidden={parte !== 'regras'}>
           <h2 id="titulo-regras">Pagamento e cancelamento</h2>
           <fieldset className="perfil-empresa__formas">
             <legend>Formas de pagamento aceitas</legend>

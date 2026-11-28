@@ -3,6 +3,8 @@ import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
@@ -38,6 +40,7 @@ export function Clientes() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const podeEditar = usuario?.permissoes.includes('cliente:editar') ?? false;
+  const [busca, setBusca] = useState('');
   const [lista, setLista] = useState<Cliente[] | null>(null);
   const [especies, setEspecies] = useState<Especie[]>([]);
   const [form, setForm] = useState(VAZIO);
@@ -182,8 +185,14 @@ export function Clientes() {
     setVersao((v) => v + 1);
   }
 
+  const procurado = busca.trim().toLowerCase();
+  const filtrados = (lista ?? []).filter(
+    (c) => !procurado || [c.nome, c.codigo, c.email, c.telefone].some((v) => v?.toLowerCase().includes(procurado)),
+  );
+  const paginas = usePaginacao(filtrados, 25);
+
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <div className="pagina__cabecalho">
         <div>
           <h1>Clientes</h1>
@@ -295,12 +304,18 @@ export function Clientes() {
         </Cartao>
       )}
 
+      {lista !== null && lista.length > 0 && (
+        <div className="filtros">
+          <Campo rotulo="Buscar por nome, código, e-mail ou telefone" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        </div>
+      )}
       {lista === null ? (
         <p role="status">Carregando…</p>
       ) : lista.length === 0 ? (
         <Alerta tipo="info" titulo="Nenhum cliente cadastrado" />
       ) : (
-        <div className="logs__tabela" role="region" aria-label="Clientes" tabIndex={0}>
+        <>
+        <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Clientes" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -313,7 +328,7 @@ export function Clientes() {
               </tr>
             </thead>
             <tbody>
-              {lista.map((c) => (
+              {paginas.itens.map((c) => (
                 <tr key={c.id}>
                   <td>{c.codigo}</td>
                   <td>{c.nome}</td>
@@ -377,6 +392,14 @@ export function Clientes() {
             </tbody>
           </table>
         </div>
+        <Paginacao
+          pagina={paginas.pagina}
+          total={paginas.total}
+          quantidade={paginas.quantidade}
+          aoMudar={paginas.setPagina}
+          rotulo="Páginas de clientes"
+        />
+        </>
       )}
     </div>
   );

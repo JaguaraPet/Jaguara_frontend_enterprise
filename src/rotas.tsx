@@ -25,9 +25,8 @@ import { Perfis } from './paginas/empresa/Perfis';
 import { PerfilEmpresa } from './paginas/empresa/PerfilEmpresa';
 import { Avaliacoes } from './paginas/empresa/Avaliacoes';
 import { Plano } from './paginas/empresa/Plano';
-import { Seguranca } from './paginas/empresa/Seguranca';
+import { CadastrarPet } from './paginas/empresa/CadastrarPet';
 import { Configuracoes } from './paginas/empresa/Configuracoes';
-import { Privacidade } from './paginas/empresa/Privacidade';
 import { Solicitacoes } from './paginas/empresa/Solicitacoes';
 import { PerfilPet } from './paginas/empresa/PerfilPet';
 import { PetsVinculados } from './paginas/empresa/PetsVinculados';
@@ -40,6 +39,8 @@ import { CadastroEmpresa } from './paginas/publicas/CadastroEmpresa';
 import { Demonstracao } from './paginas/publicas/Demonstracao';
 import { ConfirmarEmail, PrimeiroAcesso } from './paginas/publicas/ConfirmarEmail';
 import { RecuperarSenha, RedefinirSenha } from './paginas/publicas/RecuperarSenha';
+import { TermoCliente } from './paginas/publicas/TermoCliente';
+import { NaoEncontrada } from './paginas/publicas/NaoEncontrada';
 import { RotaProtegida } from './sessao/RotaProtegida';
 import { rotasDoSite } from './site/rotasSite';
 import { AvisosPagamento } from './tempo-real/AvisosPagamento';
@@ -53,6 +54,7 @@ export const rotas: RouteObject[] = [
   { path: '/cadastro', element: <CadastroEmpresa /> },
   { path: '/demonstracao', element: <Demonstracao /> },
   { path: '/confirmar-email', element: <ConfirmarEmail /> },
+  { path: '/termo/:token', element: <TermoCliente /> },
   { path: '/primeiro-acesso', element: <PrimeiroAcesso /> },
   { path: '/recuperar-senha', element: <RecuperarSenha /> },
   { path: '/redefinir-senha', element: <RedefinirSenha /> },
@@ -84,6 +86,7 @@ export const rotas: RouteObject[] = [
       { path: 'clientes', element: <Clientes /> },
       { path: 'chat', element: <Chat /> },
       { path: 'pets', element: <PetsVinculados /> },
+      { path: 'pets/novo', element: <CadastrarPet /> },
       { path: 'pets/:petId', element: <PerfilPet /> },
       { path: 'indicadores', element: <Indicadores /> },
       { path: 'relatorios', element: <Relatorios /> },
@@ -91,8 +94,8 @@ export const rotas: RouteObject[] = [
       { path: 'perfil-empresa', element: <PerfilEmpresa /> },
       { path: 'avaliacoes', element: <Avaliacoes /> },
       { path: 'plano', element: <Plano /> },
-      { path: 'seguranca', element: <Seguranca /> },
-      { path: 'privacidade', element: <Privacidade /> },
+      { path: 'seguranca', element: <Configuracoes aba="seguranca" /> },
+      { path: 'privacidade', element: <Configuracoes aba="privacidade" /> },
       { path: 'configuracoes', element: <Configuracoes /> },
       ...itensEmpresa
         .filter((item) => !['/', '/agenda', '/horarios', '/solicitacoes', '/catalogo', '/funcionarios', '/perfis', '/clientes', '/chat', '/pets', '/indicadores', '/relatorios', '/pagamentos', '/privacidade', '/avaliacoes', '/plano', '/seguranca', '/configuracoes'].includes(item.caminho))
@@ -139,6 +142,11 @@ export const rotas: RouteObject[] = [
 
   // Catálogo dos componentes, só em desenvolvimento.
   ...(import.meta.env.DEV ? [{ path: '/componentes', element: <Componentes /> }] : []),
+
+  // Endereço que não existe: página amigável em vez do erro padrão.
+  { path: '*', element: <NaoEncontrada /> },
 ];
 
-export const roteador = createBrowserRouter(rotas);
+export const roteador = createBrowserRouter(
+  rotas.map((r) => ({ ...r, errorElement: r.errorElement ?? <NaoEncontrada erro /> })),
+);

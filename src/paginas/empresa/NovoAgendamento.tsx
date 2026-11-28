@@ -110,7 +110,7 @@ export function NovoAgendamento() {
 
   if (criado) {
     return (
-      <div className="pagina">
+      <div className="pagina pagina--formulario">
         <h1>Novo agendamento</h1>
         <Alerta tipo="sucesso" titulo="Agendamento criado" mensagem={`${criado}. O tutor foi avisado.`} />
         <p className="admin__acoes">
@@ -124,7 +124,7 @@ export function NovoAgendamento() {
   }
 
   return (
-    <div className="pagina">
+    <div className="pagina pagina--formulario">
       <p>
         <Link className="botao-link botao-link--discreto" to="/agenda"><Icone nome="arrow-left" tamanho={18} />Voltar para a agenda</Link>
       </p>

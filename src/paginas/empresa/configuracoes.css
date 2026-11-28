@@ -71,3 +71,8 @@
   flex-wrap: wrap;
   gap: var(--espaco-sm);
 }
+
+.configuracoes__painel {
+  display: grid;
+  gap: var(--espaco-lg);
+}

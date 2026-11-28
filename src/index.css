@@ -23,6 +23,11 @@
   box-sizing: border-box;
 }
 
+/* O atributo hidden vence o display das classes (abas escondem as partes com ele). */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
 }

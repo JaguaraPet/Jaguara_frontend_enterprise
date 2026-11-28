@@ -232,7 +232,7 @@
 
 .barra-demonstracao__opiniao {
   background: var(--cor-branco);
-  color: var(--cor-secundaria) !important;
+  color: var(--cor-mata) !important;
   border-color: var(--cor-branco) !important;
 }
 
@@ -337,16 +337,118 @@
   }
 }
 
-/* No computador o menu lateral fica parado: só o conteúdo rola. */
+/*
+ * No computador a Enterprise ocupa a janela inteira e não rola: topo e menu ficam parados, e cada
+ * região rola por dentro (o menu, o conteúdo e, nas páginas, as listas e os painéis).
+ */
 @media (min-width: 769px) {
-  .layout__menu {
-    position: sticky;
-    top: 60px;
-    align-self: start;
-    height: calc(100vh - 60px);
+  .layout {
+    height: 100vh;
+    overflow: hidden;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .layout__menu,
+  .layout__conteudo {
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--cor-borda) transparent;
   }
+}
+
+/*
+ * Páginas "de tela" (pagina--tela) cabem na janela: o cabeçalho fica parado e só a parte marcada
+ * com "preenche" ocupa o resto e rola por dentro.
+ */
+@media (min-width: 769px) {
+  .layout__conteudo {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .layout__conteudo > *,
+  .pagina--tela > * {
+    flex-shrink: 0;
+  }
+
+  .layout__conteudo > .pagina--tela {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .pagina--tela > .preenche {
+    flex: 1 1 0;
+    min-height: 16rem;
+  }
+
+  .preenche--rola {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cor-borda) transparent;
+  }
+
+  /*
+   * Nas telas fixas, a borda de baixo esmaece em vez de cortar seco, mostrando que a lista
+   * continua. O espaço extra no fim deixa o último item inteiro e nítido ao chegar no fim.
+   */
+  .pagina--tela .preenche--rola {
+    padding-bottom: var(--espaco-xl);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--espaco-xl)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--espaco-xl)), transparent);
+  }
+}
+
+/*
+ * Telas de formulário (novo agendamento, atendimento, cadastrar pet): uma coluna centralizada, com
+ * título, avisos, etapas e campos da mesma largura, sem faixa vazia ao lado.
+ */
+.pagina--formulario {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.pagina--formulario .admin__formulario,
+.pagina--formulario .novo-agendamento,
+.pagina--formulario .atendimento__formulario {
+  max-width: none;
+}
+
+/* Voltar para a página anterior, no começo do topo. */
+.layout__voltar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 50%;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.layout__voltar:hover {
+  background: var(--cor-superficie);
+}
+
+.layout__voltar:active {
+  transform: scale(0.94);
+}
+
+.layout__voltar:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+/* Tabelas que rolam por dentro mantêm o cabeçalho das colunas à vista. */
+.preenche--rola thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cor-elevado);
 }

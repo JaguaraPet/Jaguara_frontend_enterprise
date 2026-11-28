@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/cliente';
 import { sessao } from '../api/sessao';
 import { useUsuario } from '../sessao/useUsuario';
@@ -41,6 +41,9 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
   );
   const grupos = [...new Set(visiveis.map((item) => item.grupo ?? ''))];
   const nomeEmpresa = useNomeEmpresa(usuario?.empresaId ?? null);
+  // O React Router guarda a posição no histórico (idx); acima de 0 há uma página anterior no sistema.
+  useLocation();
+  const podeVoltar = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
 
   return (
     <div className="layout">
@@ -54,6 +57,11 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
         >
           Menu
         </button>
+        {podeVoltar && (
+          <button type="button" className="layout__voltar" onClick={() => void navegar(-1)} aria-label="Voltar para a página anterior" title="Voltar">
+            <Icone nome="arrow-left" tamanho={20} />
+          </button>
+        )}
         <p className="layout__marca">
           Jaguara <span>{area}</span>
         </p>
