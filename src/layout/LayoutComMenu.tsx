@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/cliente';
 import { sessao } from '../api/sessao';
+import { useConta } from '../sessao/useConta';
 import { useUsuario } from '../sessao/useUsuario';
 import { BarraDemonstracao } from './BarraDemonstracao';
 import { BotaoTema } from '../componentes/BotaoTema';
@@ -34,6 +35,7 @@ interface Props {
  */
 export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: Props) {
   const usuario = useUsuario();
+  const conta = useConta();
   const navegar = useNavigate();
   const [aberto, setAberto] = useState(false);
   const visiveis = itens.filter(
@@ -67,7 +69,10 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
         </p>
         {nomeEmpresa && <p className="layout__empresa">{nomeEmpresa}</p>}
         <div className="layout__usuario">
-          <span>{usuario?.perfil}</span>
+          <Link className="layout__pessoa" to={configuracoes ? `${configuracoes}?aba=dados` : '#'} title={conta?.email}>
+            {conta?.nome && <strong>{conta.nome}</strong>}
+            <span>{usuario?.perfil}</span>
+          </Link>
           {configuracoes ? (
             <Link className="botao-tema" to={configuracoes} aria-label="Configurações" title="Configurações">
               <Icone nome="cog-outline" tamanho={20} />

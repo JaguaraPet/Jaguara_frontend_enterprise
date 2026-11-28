@@ -16,6 +16,7 @@ describe('Configurações da Enterprise', () => {
         <Configuracoes />
       </MemoryRouter>,
     );
+    await userEvent.click(screen.getByRole('tab', { name: 'Aparência' }));
     await userEvent.click(screen.getByRole('radio', { name: /Escuro/ }));
     expect(screen.getByRole('radio', { name: /Escuro/ })).toBeChecked();
     expect(document.documentElement.dataset.tema).toBe('escuro');
@@ -28,6 +29,7 @@ describe('Configurações da Enterprise', () => {
         <Configuracoes />
       </MemoryRouter>,
     );
+    await userEvent.click(screen.getByRole('tab', { name: 'Aparência' }));
     await userEvent.click(screen.getByRole('checkbox', { name: /Reduzir as animações/ }));
     expect(document.documentElement.dataset.movimento).toBe('reduzido');
     expect(screen.getByRole('checkbox', { name: /Reduzir as animações/ })).toBeChecked();

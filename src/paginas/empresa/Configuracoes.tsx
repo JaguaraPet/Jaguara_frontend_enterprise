@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Abas } from '../../componentes/Abas';
 import { Icone } from '../../componentes/Icone';
 import type { NomeIcone } from '../../componentes/icones';
 import { escolherMovimento, escolherTema, useMovimentoReduzido, usePreferenciaTema } from '../../tema/modo';
 import type { PreferenciaTema } from '../../tema/modo';
 import { Privacidade } from './Privacidade';
+import { MeusDados } from './MeusDados';
 import { Seguranca } from './Seguranca';
 import './configuracoes.css';
 
-type Parte = 'aparencia' | 'seguranca' | 'privacidade';
+type Parte = 'dados' | 'aparencia' | 'seguranca' | 'privacidade';
 const PARTES: { chave: Parte; rotulo: string }[] = [
+  { chave: 'dados', rotulo: 'Meus dados' },
   { chave: 'aparencia', rotulo: 'Aparência' },
   { chave: 'seguranca', rotulo: 'Segurança' },
   { chave: 'privacidade', rotulo: 'Privacidade' },
@@ -23,11 +26,18 @@ const TEMAS: { valor: PreferenciaTema; rotulo: string; icone: NomeIcone; detalhe
 
 /**
  * Configurações de quem usa a Enterprise, em abas: aparência e movimento (ficam neste navegador),
- * segurança da conta (verificação em duas etapas) e privacidade. /seguranca e /privacidade abrem a
+ * segurança da conta (trocar a senha pelo e-mail e verificação em duas etapas) e privacidade. /seguranca e /privacidade abrem a
  * aba correspondente.
  */
-export function Configuracoes({ aba = 'aparencia' }: { aba?: Parte }) {
-  const [parte, setParte] = useState<Parte>(aba);
+export function Configuracoes({ aba = 'dados', partes: so }: { aba?: Parte; partes?: Parte[] }) {
+  // A administração usa só parte das abas (aparência e segurança).
+  const partes = so ? PARTES.filter((p) => so.includes(p.chave)) : PARTES;
+  // ?aba=dados (o nome no topo) abre a aba pedida; um clique nas abas troca normalmente.
+  const [parametros] = useSearchParams();
+  const pedida = (partes.some((p) => p.chave === parametros.get('aba')) ? parametros.get('aba') : aba) as Parte;
+  const [escolha, setEscolha] = useState<{ pedida: Parte; parte: Parte }>({ pedida, parte: pedida });
+  const parte = escolha.pedida === pedida ? escolha.parte : pedida;
+  const setParte = (p: Parte) => setEscolha({ pedida, parte: p });
   const tema = usePreferenciaTema();
   const movimentoReduzido = useMovimentoReduzido();
 
@@ -37,7 +47,7 @@ export function Configuracoes({ aba = 'aparencia' }: { aba?: Parte }) {
         <h1>Configurações</h1>
         <p className="configuracoes__ajuda">Do jeito que fica melhor para você.</p>
       </header>
-      <Abas abas={PARTES} ativa={parte} aoMudar={setParte} rotulo="Partes das configurações" id="configuracoes" />
+      <Abas abas={partes} ativa={parte} aoMudar={setParte} rotulo="Partes das configurações" id="configuracoes" />
 
       <div id="configuracoes-painel" role="tabpanel" aria-labelledby={`configuracoes-aba-${parte}`} className="configuracoes__painel">
         {parte === 'aparencia' && (
@@ -83,6 +93,7 @@ export function Configuracoes({ aba = 'aparencia' }: { aba?: Parte }) {
 
           </>
         )}
+        {parte === 'dados' && <MeusDados />}
         {parte === 'seguranca' && <Seguranca embutida />}
         {parte === 'privacidade' && <Privacidade embutida />}
       </div>
