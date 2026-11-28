@@ -170,6 +170,44 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
     expect(pedidos[1]).toMatchObject({ metodo: 'DELETE', caminho: '/v1/exames/x1' });
   });
 
+  it('CT-37-03: deve alterar a gravidade da alergia e excluir com confirmação', async () => {
+    entrar();
+    const pedidos: { metodo: string; caminho: string; corpo?: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (entrada.method === 'PATCH' || entrada.method === 'DELETE') {
+          const texto = await entrada.text();
+          pedidos.push({ metodo: entrada.method, caminho, ...(texto ? { corpo: JSON.parse(texto) } : {}) });
+          return entrada.method === 'DELETE' ? new Response(null, { status: 204 }) : json({ id: 'a1' });
+        }
+        if (caminho.endsWith('/linha-do-tempo')) return json([]);
+        return json({
+          ...thor,
+          secoes: ['alergias'],
+          alergias: [{ id: 'a1', tipo: 'ALERGIA', descricao: 'Frango', gravidade: 'LEVE' }],
+        });
+      }),
+    );
+    abrirPerfil();
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar a alergia Frango' }));
+    const janela = await screen.findByRole('dialog');
+    await userEvent.selectOptions(within(janela).getByLabelText('Gravidade'), 'GRAVE');
+    await userEvent.click(within(janela).getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Alergia alterada')).toBeInTheDocument();
+    expect(pedidos[0]).toEqual({
+      metodo: 'PATCH',
+      caminho: '/v1/alergias/a1',
+      corpo: { tipo: 'ALERGIA', descricao: 'Frango', gravidade: 'GRAVE' },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir a alergia Frango' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Excluir' }));
+    expect(await screen.findByText('Alergia Frango excluída')).toBeInTheDocument();
+    expect(pedidos[1]).toMatchObject({ metodo: 'DELETE', caminho: '/v1/alergias/a1' });
+  });
+
   it('CT-22-02: deve mostrar que o pet não está liberado', async () => {
     entrar(['cliente:ler']);
     vi.stubGlobal('fetch', vi.fn(() => json({ title: 'Acesso negado', detail: 'O tutor não liberou este pet para a sua empresa.' }, 403)));
