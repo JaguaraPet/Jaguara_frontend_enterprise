@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao } from '../../componentes';
+import { Alerta, Botao, Campo, Cartao, Dialogo } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
@@ -14,7 +14,7 @@ type Aviso = { tipo: 'sucesso' | 'erro'; titulo: string; mensagem?: string };
 
 const situacao = (f: Funcionario) => (!f.ativo ? 'Desligado' : f.pendente ? 'Convite enviado' : 'Ativo');
 
-/** Equipe da empresa (UC-19) e troca de perfil de acesso (UC-16, RN20, RN23). */
+/** Equipe da empresa (UC-19), correção de nome e cargo (FA01) e troca de perfil (UC-16, RN20, RN23). */
 export function Funcionarios() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
@@ -31,6 +31,9 @@ export function Funcionarios() {
   const [desligando, setDesligando] = useState<Funcionario | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [versao, setVersao] = useState(0);
+  const [editando, setEditando] = useState<Funcionario | null>(null);
+  const [dados, setDados] = useState({ nome: '', cargo: '' });
+  const [erroEdicao, setErroEdicao] = useState<string | null>(null);
 
   useEffect(() => {
     if (!empresaId) return;
@@ -84,6 +87,30 @@ export function Funcionarios() {
         ? { tipo: 'erro', titulo: 'Perfil não alterado', mensagem: mensagemDoErro(error) }
         : { tipo: 'sucesso', titulo: `Perfil de ${f.nome} alterado`, mensagem: 'Vale a partir do próximo acesso.' },
     );
+    setVersao((v) => v + 1);
+  }
+
+  function abrirEdicao(f: Funcionario) {
+    setEditando(f);
+    setDados({ nome: f.nome ?? '', cargo: f.cargo ?? '' });
+    setErroEdicao(null);
+  }
+
+  async function salvarEdicao(evento: FormEvent) {
+    evento.preventDefault();
+    if (!editando) return;
+    setSalvando(true);
+    const { error } = await api.PATCH('/funcionarios/{funcionarioId}', {
+      params: { path: { funcionarioId: editando.id! } },
+      body: { nome: dados.nome, cargo: dados.cargo },
+    });
+    setSalvando(false);
+    if (error) {
+      setErroEdicao(mensagemDoErro(error));
+      return;
+    }
+    setAviso({ tipo: 'sucesso', titulo: `Dados de ${dados.nome.trim()} alterados` });
+    setEditando(null);
     setVersao((v) => v + 1);
   }
 
@@ -203,11 +230,16 @@ export function Funcionarios() {
                   </td>
                   <td>{situacao(f)}</td>
                   {podeEditar && (
-                    <td>
+                    <td className="admin__acoes">
                       {f.ativo && (
-                        <Botao variante="texto" onClick={() => setDesligando(f)} aria-label={`Desligar ${f.nome}`}>
-                          Desligar
-                        </Botao>
+                        <>
+                          <Botao variante="texto" onClick={() => abrirEdicao(f)} aria-label={`Alterar ${f.nome}`}>
+                            Alterar
+                          </Botao>
+                          <Botao variante="texto" onClick={() => setDesligando(f)} aria-label={`Desligar ${f.nome}`}>
+                            Desligar
+                          </Botao>
+                        </>
                       )}
                     </td>
                   )}
@@ -217,6 +249,29 @@ export function Funcionarios() {
           </table>
         </div>
       )}
+
+      <Dialogo
+        aberto={!!editando}
+        titulo={`Alterar ${editando?.nome ?? 'funcionário'}`}
+        aoFechar={() => setEditando(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setEditando(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-funcionario" carregando={salvando}>
+              Salvar
+            </Botao>
+          </>
+        }
+      >
+        {erroEdicao && <Alerta tipo="erro" titulo="Dados não alterados" mensagem={erroEdicao} />}
+        <form id="form-funcionario" className="dialogo__campos" onSubmit={(e) => void salvarEdicao(e)} aria-label="Dados do funcionário">
+          <Campo rotulo="Nome" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} required />
+          <Campo rotulo="Cargo (opcional)" value={dados.cargo} onChange={(e) => setDados({ ...dados, cargo: e.target.value })} />
+        </form>
+        <p>O e-mail e o CPF não mudam. O perfil de acesso muda direto na lista.</p>
+      </Dialogo>
     </div>
   );
 }

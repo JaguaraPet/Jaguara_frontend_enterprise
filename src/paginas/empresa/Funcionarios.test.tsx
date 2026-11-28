@@ -101,6 +101,36 @@ describe('UC-19 · Funcionários na web', () => {
     expect(await screen.findByText('Desligado')).toBeInTheDocument();
   });
 
+  it('CT-19-03: deve corrigir nome e cargo numa janela, sem mexer no perfil', async () => {
+    entrar();
+    const rafa = { id: 'f1', nome: 'Rafa', email: 'rafa@exemplo.com', cargo: '', perfil: 'Atendente', perfilId: 'p1', ativo: true, pendente: false };
+    let corpo: unknown;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/perfis')) return json(perfis);
+        if (entrada.method === 'PATCH') {
+          corpo = JSON.parse(await entrada.text());
+          Object.assign(rafa, corpo);
+          return json(rafa);
+        }
+        return json([rafa]);
+      }),
+    );
+    render(<Funcionarios />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar Rafa' }));
+    const janela = screen.getByRole('dialog');
+    const nome = within(janela).getByLabelText('Nome');
+    await userEvent.clear(nome);
+    await userEvent.type(nome, 'Rafael Souza');
+    await userEvent.type(within(janela).getByLabelText('Cargo (opcional)'), 'Tosador');
+    await userEvent.click(within(janela).getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Dados de Rafael Souza alterados')).toBeInTheDocument();
+    expect(corpo).toEqual({ nome: 'Rafael Souza', cargo: 'Tosador' });
+    expect(await screen.findByText('Tosador')).toBeInTheDocument();
+  });
+
   it('deve só listar a equipe para quem não pode editar', async () => {
     entrar(['funcionario:ler']);
     vi.stubGlobal(

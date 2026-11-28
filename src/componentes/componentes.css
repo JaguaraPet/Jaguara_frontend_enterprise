@@ -456,6 +456,11 @@ label:has(> input[type='radio']) {
   margin: 0;
 }
 
+.dialogo__campos {
+  display: grid;
+  gap: var(--espaco-md);
+}
+
 .dialogo__acoes {
   display: flex;
   flex-wrap: wrap;
