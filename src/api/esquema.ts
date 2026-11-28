@@ -2909,7 +2909,39 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /**
+         * Alterar evento manual (UC-10)
+         * @description Substitui os dados do evento criado pelo tutor. Confere o conflito de novo, sem contar o próprio evento (RN14), e troca o lembrete pelo do horário novo (RN37). Evento de agendamento ou de outro calendário não muda (409).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    eventoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EventoEntrada"];
+                };
+            };
+            responses: {
+                /** @description Evento alterado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Evento"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+                422: components["responses"]["Validacao"];
+            };
+        };
         post?: never;
         /** Excluir evento manual e cancelar o lembrete (UC-10) */
         delete: {
