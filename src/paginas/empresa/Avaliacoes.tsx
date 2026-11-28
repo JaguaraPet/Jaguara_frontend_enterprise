@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao, Icone } from '../../componentes';
+import { Alerta, Botao, Campo, Icone } from '../../componentes';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { useUsuario } from '../../sessao/useUsuario';
@@ -90,50 +90,62 @@ export function Avaliacoes() {
         </div>
       </div>
       {erro && <Alerta tipo="erro" titulo="Algo deu errado" mensagem={erro} />}
+      {/* Resumo numa faixa baixa: média, barras por nota (que também filtram) e busca. A lista fica com o resto. */}
       {resumo && (
-        <Cartao className="avaliacoes__resumo">
+        <div className="avaliacoes__painel">
           <div className="avaliacoes__media">
             <strong>{resumo.media === null ? '–' : resumo.media.toLocaleString('pt-BR')}</strong>
-            {resumo.media !== null && <Estrelas nota={resumo.media} tamanho="grande" />}
-            <span>
-              {resumo.total} {resumo.total === 1 ? 'avaliação' : 'avaliações'}
+            <span className="avaliacoes__media-texto">
+              {resumo.media !== null && <Estrelas nota={resumo.media} />}
+              <span>
+                {resumo.total} {resumo.total === 1 ? 'avaliação' : 'avaliações'}
+              </span>
             </span>
           </div>
-          <ul className="avaliacoes__barras" aria-label="Avaliações por nota">
-            {[5, 4, 3, 2, 1].map((n) => {
-              const qtd = resumo.distribuicao[n - 1] ?? 0;
-              const pct = resumo.total ? Math.round((qtd / resumo.total) * 100) : 0;
-              return (
-                <li key={n}>
-                  <span className="avaliacoes__nota">
-                    {n} <Icone nome="star" />
-                  </span>
-                  <span className="avaliacoes__barra">
-                    <span style={{ width: `${pct}%` }} />
-                  </span>
-                  <span>{qtd}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </Cartao>
+          {itens.length > 0 && (
+            <div className="avaliacoes__barras" role="group" aria-label="Filtrar por nota">
+              {[5, 4, 3, 2, 1].map((n) => {
+                const qtd = resumo.distribuicao[n - 1] ?? 0;
+                const pct = resumo.total ? Math.round((qtd / resumo.total) * 100) : 0;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    className="avaliacoes__barra-linha"
+                    aria-pressed={nota === n}
+                    aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}: ${qtd}`}
+                    title={nota === n ? 'Mostrar todas' : `Só as de ${n} ${n === 1 ? 'estrela' : 'estrelas'}`}
+                    onClick={() => setNota(nota === n ? 0 : n)}
+                  >
+                    <span className="avaliacoes__nota">
+                      {n} <Icone nome="star" />
+                    </span>
+                    <span className="avaliacoes__barra">
+                      <span style={{ width: `${pct}%` }} />
+                    </span>
+                    <span className="avaliacoes__qtd">{qtd}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {itens.length > 0 && (
+            <div className="avaliacoes__busca">
+              <Campo rotulo="Buscar por tutor, pet ou comentário" value={busca} onChange={(e) => setBusca(e.target.value)} />
+              {nota > 0 && (
+                <button type="button" className="filtros__chip" aria-pressed onClick={() => setNota(0)}>
+                  {nota} {nota === 1 ? 'estrela' : 'estrelas'}
+                  <Icone nome="close" tamanho={14} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       )}
       {resumo && itens.length === 0 && (
         <p className="pagina__descricao">
           Ainda não há avaliações. Depois de cada atendimento registrado, o tutor recebe um convite para avaliar.
         </p>
-      )}
-      {itens.length > 0 && (
-        <div className="filtros">
-          <Campo rotulo="Buscar por tutor, pet ou comentário" value={busca} onChange={(e) => setBusca(e.target.value)} />
-          <div className="filtros__chips" role="group" aria-label="Filtrar por nota">
-            {[0, 5, 4, 3, 2, 1].map((n) => (
-              <button key={n} type="button" className="filtros__chip" aria-pressed={nota === n} onClick={() => setNota(n)}>
-                {n === 0 ? 'Todas' : `${n} ${n === 1 ? 'estrela' : 'estrelas'}`}
-              </button>
-            ))}
-          </div>
-        </div>
       )}
       <ul className="avaliacoes__lista preenche preenche--rola">
         {paginas.itens.map((a) => (

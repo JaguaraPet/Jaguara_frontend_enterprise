@@ -29,12 +29,14 @@
     background: var(--cor-fundo);
   }
 
+  /* O rótulo fica numa coluna à esquerda e o conteúdo corre normal ao lado dele: pílulas e
+     etiquetas guardam o próprio tamanho (num grid elas esticavam até a borda do cartão). */
   .tabela-responsiva td,
   .tabela-responsiva tbody th {
-    display: grid;
-    grid-template-columns: minmax(96px, 38%) 1fr;
-    gap: var(--espaco-sm);
-    padding: var(--espaco-xs) 0;
+    --largura-rotulo: clamp(96px, 38%, 160px);
+    position: relative;
+    min-height: 1.5em;
+    padding: var(--espaco-xs) 0 var(--espaco-xs) calc(var(--largura-rotulo) + var(--espaco-sm));
     border: 0;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -46,6 +48,10 @@
     content: attr(data-rotulo);
     /* O rótulo é só visual: o leitor de tela já anuncia o cabeçalho da coluna. */
     content: attr(data-rotulo) / '';
+    position: absolute;
+    top: var(--espaco-xs);
+    left: 0;
+    width: var(--largura-rotulo);
     font-weight: 600;
     color: var(--cor-texto-secundario);
   }
@@ -56,7 +62,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--espaco-sm);
-    padding-top: var(--espaco-sm);
+    padding: var(--espaco-sm) 0 0;
   }
 
   .tabela-responsiva td.admin__acoes > * {

@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -77,7 +78,11 @@ describe('UC-18 · Relatórios na web', () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: criarUrl, revokeObjectURL: vi.fn() }));
     const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
 
-    render(<Relatorios />);
+    render(
+      <MemoryRouter>
+        <Relatorios  />
+      </MemoryRouter>,
+    );
     expect(screen.queryByRole('option', { name: 'Financeiro (gerencial)' })).not.toBeInTheDocument();
     await preencherPeriodo();
     await userEvent.click(screen.getByRole('button', { name: 'Gerar' }));
@@ -100,7 +105,11 @@ describe('UC-18 · Relatórios na web', () => {
         json({ title: 'Acesso negado', detail: 'Seu perfil não permite este relatório (falta financeiro:ler).' }, 403),
       ),
     );
-    render(<Relatorios />);
+    render(
+      <MemoryRouter>
+        <Relatorios  />
+      </MemoryRouter>,
+    );
     await userEvent.selectOptions(screen.getByLabelText('Relatório'), 'financeiro');
     await preencherPeriodo();
     await userEvent.click(screen.getByRole('button', { name: 'Gerar' }));

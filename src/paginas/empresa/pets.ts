@@ -11,6 +11,11 @@ export const SECAO: Record<string, string> = {
   exames: 'Exames',
   medicamentos: 'Medicamentos',
   alergias: 'Alergias',
+  peso: 'Peso',
+  alimentacao: 'Alimentação',
+  rotinas: 'Rotinas',
+  sintomas: 'Sintomas',
+  cio: 'Cio',
 };
 
 export const TIPO_ITEM: Record<string, string> = {
@@ -19,6 +24,7 @@ export const TIPO_ITEM: Record<string, string> = {
   TRATAMENTO: 'Medicamento',
   EVENTO: 'Compromisso',
   ATENDIMENTO: 'Atendimento',
+  SINTOMA: 'Sintoma',
 };
 
 export const dataBr = (iso?: string) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');

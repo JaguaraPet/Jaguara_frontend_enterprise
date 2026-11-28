@@ -3,6 +3,8 @@ import type { RouteObject } from 'react-router';
 import { Empresas } from './Empresas';
 import { Inicio } from './Inicio';
 import { LayoutSite } from './LayoutSite';
+import { PagamentoConcluido } from './PagamentoConcluido';
+import { PetCompartilhado } from './PetCompartilhado';
 import { PetPerdido } from './PetPerdido';
 import { Vitrine } from './Vitrine';
 
@@ -20,6 +22,8 @@ export function rotasDoSite(base: '' | '/site'): RouteObject[] {
           : [
               { path: 'e/:slug', element: <Vitrine /> },
               { path: 'perdido/:codigo', element: <PetPerdido /> },
+              { path: 'compartilhado/:token', element: <PetCompartilhado /> },
+              { path: 'pagamento-concluido', element: <PagamentoConcluido /> },
               { path: '*', element: <Inicio /> },
             ]),
       ],
@@ -29,6 +33,16 @@ export function rotasDoSite(base: '' | '/site'): RouteObject[] {
       ? [
           { path: '/e/:slug', element: <LayoutSite />, children: [{ index: true, element: <Vitrine /> }] },
           { path: '/perdido/:codigo', element: <LayoutSite />, children: [{ index: true, element: <PetPerdido /> }] },
+          {
+            path: '/pagamento-concluido',
+            element: <LayoutSite />,
+            children: [{ index: true, element: <PagamentoConcluido /> }],
+          },
+          {
+            path: '/compartilhado/:token',
+            element: <LayoutSite />,
+            children: [{ index: true, element: <PetCompartilhado /> }],
+          },
         ]
       : []),
   ];

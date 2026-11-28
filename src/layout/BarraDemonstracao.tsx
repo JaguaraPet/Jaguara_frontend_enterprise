@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { sessao } from '../api/sessao';
+import { useTermos } from '../sessao/useTipoEmpresa';
 
 /** Abre o app do tutor (versão web) já com a tutora da mesma demonstração. */
 function linkDoTutor(urlTutor: string, codigo: string): string {
@@ -13,12 +14,13 @@ function horasRestantes(expiraEm: string): number {
 /** Faixa fixa no topo enquanto a sessão for de uma demonstração. */
 export function BarraDemonstracao() {
   const [demonstracao] = useState(() => sessao.demonstracao);
+  const termos = useTermos();
   if (!demonstracao) return null;
   const horas = horasRestantes(demonstracao.expiraEm);
   return (
     <div className="barra-demonstracao" role="note">
       <p>
-        <strong>Clínica de demonstração.</strong> Os dados são fictícios e somem em{' '}
+        <strong>{termos.nome} de demonstração.</strong> Os dados são fictícios e somem em{' '}
         {horas > 1 ? `${horas} horas` : 'menos de uma hora'}.
       </p>
       <div className="barra-demonstracao__acoes">

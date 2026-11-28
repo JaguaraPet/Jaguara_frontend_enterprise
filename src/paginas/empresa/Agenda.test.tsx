@@ -72,6 +72,14 @@ describe('UC-24 · Agenda semanal na web', () => {
     expect(screen.getByText('1 pedido de agendamento espera resposta')).toBeInTheDocument();
     expect(consultas[0]).toContain('semana=2026-11-16');
 
+    // Visão Dia: uma linha por compromisso, com pet, serviço e quem atende.
+    await userEvent.click(screen.getByRole('button', { name: 'Dia' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Dia anterior' }));
+    const linha = (await screen.findByRole('cell', { name: 'Banho' })).closest('tr')!;
+    expect(within(linha).getByRole('button', { name: 'Thor' })).toBeInTheDocument();
+    expect(within(linha).getByText('Confirmado')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Semana' }));
+
     await userEvent.selectOptions(await screen.findByLabelText('Profissional'), 'f1');
     expect(consultas.at(-1)).toContain('profissionalId=f1');
     await userEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
@@ -130,7 +138,7 @@ describe('UC-24 · Agenda semanal na web', () => {
     const janela = await screen.findByRole('dialog');
     expect(await within(janela).findByText('Ana Souza')).toBeInTheDocument();
     expect(within(janela).getByText('Dipirona')).toBeInTheDocument();
-    expect(within(janela).getByText('Ainda não confirmada')).toBeInTheDocument();
+    expect(within(janela).getByText('Ainda não confirmada pelo tutor')).toBeInTheDocument();
 
     await userEvent.click(within(janela).getByRole('button', { name: 'Remarcar' }));
     const horario = screen.getByLabelText('Horário');

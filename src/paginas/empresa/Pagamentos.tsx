@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
+import { Abas } from '../../componentes/Abas';
 import { Alerta, Botao, Campo } from '../../componentes';
+import { BotoesExportar } from '../../componentes/BotoesExportar';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
+import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
 import '../admin/logs.css';
 import './indicadores.css';
 import './pagamentos.css';
+import { alvoDaConta, METODO, reais, SITUACAO_CONTA, TIPO_CONTA } from './contas';
+import type { AlvoConta, Conta } from './contas';
 import { RecebimentoDireto } from './RecebimentoDireto';
+import { RecebimentoNoLocal } from './RecebimentoNoLocal';
+import { RespostaReembolso } from './RespostaReembolso';
 
 type Pagamento = components['schemas']['PagamentoDetalhado'];
 type Status = '' | 'ACEITO' | 'PENDENTE' | 'RECUSADO' | 'CANCELADO';
+type Aba = 'recebidos' | 'receber' | 'local';
 
 const STATUS: Record<string, string> = {
   ACEITO: 'Confirmado',
@@ -25,90 +32,100 @@ const REEMBOLSO: Record<string, string> = {
   APROVADO: 'Reembolso aprovado',
   NEGADO: 'Reembolso negado',
 };
-const METODO: Record<string, string> = {
-  PIX: 'PIX',
-  CARTAO_CREDITO: 'Crédito',
-  CARTAO_DEBITO: 'Débito',
-  BOLETO: 'Boleto',
-};
 
-const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const data = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
+const hojeIso = () => new Date().toISOString().slice(0, 10);
 
-/** Pagamentos recebidos pela empresa (UC-45), com pedidos de reembolso dos tutores. */
+/**
+ * Pagamentos da empresa (UC-45) em três abas: os recebidos (pelo app e no local), o que falta
+ * receber (atendimentos, pedidos e pacotes sem pagamento, com o "Recebi no local") e o relatório
+ * dos recebidos no local, com quem marcou e a prova. Os filtros aplicam sozinhos.
+ */
 export function Pagamentos() {
+  const usuario = useUsuario();
+  const podeRegistrar = usuario?.permissoes.includes('pagamento:registrar') ?? false;
+  const [aba, setAba] = useState<Aba>(() =>
+    new URLSearchParams(window.location.search).get('aba') === 'receber' ? 'receber' : 'recebidos',
+  );
   const [busca, setBusca] = useState('');
   const [meio, setMeio] = useState('');
   const [status, setStatus] = useState<Status>('');
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
-  const [filtro, setFiltro] = useState<{ status: Status; de: string; ate: string }>({ status: '', de: '', ate: '' });
   const [lista, setLista] = useState<Pagamento[] | null>(null);
+  const [contas, setContas] = useState<Conta[] | null>(null);
   const [erro, setErro] = useState(false);
+  const [versao, setVersao] = useState(0);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [recebendo, setRecebendo] = useState<{ alvo: AlvoConta; descricao: string; saldo: number } | null>(null);
+  const [reembolsoDe, setReembolsoDe] = useState<Pagamento | null>(null);
 
+  // Recebidos e recebidos no local: o servidor filtra situação e período; o resto filtra na tela.
   useEffect(() => {
+    if (aba === 'receber') return;
     let ativo = true;
+    setLista(null);
     void api
       .GET('/pagamentos', {
         params: {
           query: {
-            ...(filtro.status ? { status: filtro.status } : {}),
-            ...(filtro.de ? { de: filtro.de } : {}),
-            ...(filtro.ate ? { ate: filtro.ate } : {}),
+            ...(status ? { status } : {}),
+            ...(de ? { de } : {}),
+            ...(ate ? { ate } : {}),
+            ...(aba === 'local' ? { noLocal: true } : {}),
           },
         },
       })
-      .then(({ data, error }) => {
+      .then(({ data: d, error }) => {
         if (!ativo) return;
         setErro(!!error);
-        setLista(data ?? []);
+        setLista(d ?? []);
       });
     return () => {
       ativo = false;
     };
-  }, [filtro]);
+  }, [aba, status, de, ate, versao]);
 
-  function aplicar(evento: FormEvent) {
-    evento.preventDefault();
-    setLista(null);
-    setFiltro({ status, de, ate });
-  }
+  useEffect(() => {
+    let ativo = true;
+    void api.GET('/contas').then(({ data: d }) => {
+      if (ativo) setContas(d ?? []);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [versao]);
 
   function limpar() {
+    setBusca('');
+    setMeio('');
     setStatus('');
     setDe('');
     setAte('');
-    setLista(null);
-    setFiltro({ status: '', de: '', ate: '' });
   }
 
+  const termo = busca.trim().toLowerCase();
+  const casa = (...valores: (string | undefined)[]) => !termo || valores.some((v) => v?.toLowerCase().includes(termo));
+  const filtrados = (lista ?? []).filter((p) => (!meio || p.metodo === meio) && casa(p.contraparte, p.descricao, p.pet, p.registradoPor));
+  const abertas = (contas ?? []).filter((c) => casa(c.cliente, c.descricao, c.pet));
   const confirmados = (lista ?? []).filter((p) => p.status === 'ACEITO');
   const total = confirmados.reduce((t, p) => t + p.valor, 0);
-  const pedidos = (lista ?? []).filter((p) => p.reembolso?.status === 'EM_ANALISE').length;
+  const aReceber = (contas ?? []).reduce((t, c) => t + c.saldo, 0);
+  const pedidosReembolso = (lista ?? []).filter((p) => p.reembolso?.status === 'EM_ANALISE').length;
+  const paginasPagamentos = usePaginacao(filtrados, 25);
+  const paginasContas = usePaginacao(abertas, 25);
+  const temFiltro = !!(busca || meio || status || de || ate);
 
-  // Busca e meio filtram na tela o que já veio do período escolhido.
-  const termo = busca.trim().toLowerCase();
-  const filtrados = (lista ?? []).filter(
-    (p) =>
-      (!meio || p.metodo === meio) &&
-      (!termo || [p.contraparte, p.descricao, p.pet].some((v) => v?.toLowerCase().includes(termo))),
-  );
-  const paginas = usePaginacao(filtrados, 25);
+  async function verComprovante(id: string) {
+    const { data: d } = await api.GET('/pagamentos/{pagamentoId}/comprovante', { params: { path: { pagamentoId: id } } });
+    if (d?.url) window.open(d.url, '_blank', 'noopener');
+  }
 
-  return (
-    <div className="pagina pagina--tela">
-      <div className="pagamentos__topo">
-        <h1>Pagamentos</h1>
-        {lista && lista.length > 0 && (
-          <p className="pagamentos__total">
-            <span>Recebido no filtro</span>
-            <strong>{reais(total)}</strong>
-            <small>{confirmados.length} pagamentos confirmados</small>
-          </p>
-        )}
-      </div>
-      <RecebimentoDireto />
-      <form className="indicadores__filtros" onSubmit={aplicar} aria-label="Filtrar pagamentos">
+  const filtros = (
+    <div className="pagamentos__filtros" role="group" aria-label="Filtros (aplicam na hora)">
+      <Campo rotulo="Buscar por tutor, serviço ou pet" value={busca} onChange={(e) => setBusca(e.target.value)} />
+      {aba === 'recebidos' && (
         <label className="admin__selecao">
           Situação
           <select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
@@ -120,96 +137,285 @@ export function Pagamentos() {
             ))}
           </select>
         </label>
-        <Campo rotulo="De" type="date" value={de} onChange={(e) => setDe(e.target.value)} />
-        <Campo rotulo="Até" type="date" value={ate} onChange={(e) => setAte(e.target.value)} />
-        <Botao type="submit" variante="secundaria">
-          Filtrar
+      )}
+      {aba !== 'receber' && (
+        <>
+          <label className="admin__selecao">
+            Meio
+            <select value={meio} onChange={(e) => setMeio(e.target.value)}>
+              <option value="">Todos</option>
+              {Object.entries(METODO).map(([valor, rotulo]) => (
+                <option key={valor} value={valor}>
+                  {rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Campo rotulo="De" type="date" value={de} max={ate || hojeIso()} onChange={(e) => setDe(e.target.value)} />
+          <Campo rotulo="Até" type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
+        </>
+      )}
+      {temFiltro && (
+        <Botao variante="texto" onClick={limpar}>
+          Limpar filtros
         </Botao>
-        <Campo rotulo="Buscar por tutor, serviço ou pet" value={busca} onChange={(e) => setBusca(e.target.value)} />
-        <label className="admin__selecao">
-          Meio
-          <select value={meio} onChange={(e) => setMeio(e.target.value)}>
-            <option value="">Todos</option>
-            {Object.entries(METODO).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
-        </label>
-      </form>
+      )}
+    </div>
+  );
 
-      {erro && <Alerta tipo="erro" titulo="Não foi possível carregar os pagamentos" />}
-      {pedidos > 0 && (
+  return (
+    <div className="pagina pagina--tela">
+      <div className="pagamentos__topo">
+        <h1>Pagamentos</h1>
+        {aba === 'receber' ? (
+          contas && (
+            <p className="pagamentos__total">
+              <span>Falta receber</span>
+              <strong>{reais(aReceber)}</strong>
+              <small>{contas.length === 1 ? '1 conta em aberto' : `${contas.length} contas em aberto`}</small>
+            </p>
+          )
+        ) : (
+          lista &&
+          lista.length > 0 && (
+            <p className="pagamentos__total">
+              <span>{aba === 'local' ? 'Recebido no local' : 'Recebido no filtro'}</span>
+              <strong>{reais(total)}</strong>
+              <small>{confirmados.length} pagamentos confirmados</small>
+            </p>
+          )
+        )}
+      </div>
+      {aba === 'recebidos' && <RecebimentoDireto />}
+      <div className="pagamentos__barra">
+        <Abas
+          id="pagamentos"
+          rotulo="Partes dos pagamentos"
+          abas={[
+            { chave: 'recebidos', rotulo: 'Recebidos' },
+            { chave: 'receber', rotulo: contas && contas.length > 0 ? `A receber (${contas.length})` : 'A receber' },
+            { chave: 'local', rotulo: 'Recebidos no local' },
+          ]}
+          ativa={aba}
+          aoMudar={(a) => {
+            setAba(a);
+            setAviso(null);
+          }}
+        />
+        <BotoesExportar
+          arquivo={`pagamentos-${aba === 'receber' ? 'a-receber' : aba === 'local' ? 'no-local' : 'recebidos'}-${hojeIso()}`}
+          aba={aba === 'receber' ? 'A receber' : aba === 'local' ? 'Recebidos no local' : 'Recebidos'}
+          desabilitado={aba === 'receber' ? abertas.length === 0 : filtrados.length === 0}
+          cabecalho={
+            aba === 'receber'
+              ? ['Data', 'Tipo', 'Cliente', 'Pet', 'Descrição', 'Total', 'Pago', 'Falta']
+              : ['Data', 'Tutor', 'Serviço', 'Pet', 'Valor', 'Meio', 'Situação', 'Confirmado em', 'Registrado por', 'Justificativa']
+          }
+          linhas={() =>
+            aba === 'receber'
+              ? abertas.map((c) => [data(c.data), TIPO_CONTA[c.tipo], c.cliente, c.pet, c.descricao, c.total, c.pago, c.saldo])
+              : filtrados.map((p) => [
+                  dataHora(p.dataHora),
+                  p.contraparte,
+                  p.descricao,
+                  p.pet,
+                  p.valor,
+                  METODO[p.metodo] ?? p.metodo,
+                  p.noLocal ? 'No local' : (STATUS[p.status] ?? p.status),
+                  p.dataConfirmacao ? dataHora(p.dataConfirmacao) : '',
+                  p.registradoPor,
+                  p.justificativa,
+                ])
+          }
+        />
+      </div>
+      {filtros}
+
+      {aviso && <Alerta tipo="sucesso" titulo={aviso} />}
+      {erro && aba !== 'receber' && <Alerta tipo="erro" titulo="Não foi possível carregar os pagamentos" />}
+      {aba === 'recebidos' && pedidosReembolso > 0 && (
         <Alerta
           tipo="alerta"
-          titulo={pedidos === 1 ? '1 pedido de reembolso para analisar' : `${pedidos} pedidos de reembolso para analisar`}
-          mensagem="O tutor recebe a resposta pelo Jaguara; o estorno é feito no painel do meio de pagamento."
+          titulo={pedidosReembolso === 1 ? '1 pedido de reembolso para analisar' : `${pedidosReembolso} pedidos de reembolso para analisar`}
+          mensagem="Use Responder na linha do pagamento: aprovado, o Mercado Pago devolve o valor (se foi pago pelo app) ou a equipe devolve no local; negado, o tutor recebe a explicação."
         />
       )}
 
-      {lista === null ? (
-        <p role="status">Carregando…</p>
-      ) : lista.length === 0 ? (
-        <>
-          <Alerta tipo="info" titulo="Nenhum pagamento encontrado para o filtro selecionado" />
-          <Botao variante="texto" onClick={limpar}>
-            Limpar filtros
-          </Botao>
-        </>
-      ) : (
-        <>
-          <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Pagamentos recebidos" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Data</th>
-                  <th scope="col">Tutor</th>
-                  <th scope="col">Serviço</th>
-                  <th scope="col">Valor</th>
-                  <th scope="col">Meio</th>
-                  <th scope="col">Situação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginas.itens.map((p) => (
-                  <tr key={p.id}>
-                    <td>{dataHora(p.dataHora)}</td>
-                    <td>{p.contraparte}</td>
-                    <td>
-                      {p.descricao}
-                      {p.pet ? ` · ${p.pet}` : ''}
-                    </td>
-                    <td>{reais(p.valor)}</td>
-                    <td>
-                      <span className={`pagamentos__meio pagamentos__meio--${p.metodo.toLowerCase()}`}>
-                        {METODO[p.metodo] ?? p.metodo}
-                      </span>
-                    </td>
-                    <td>
-                      {STATUS[p.status] ?? p.status}
-                      {p.reembolso && (
-                        <>
-                          {' · '}
-                          <span title={p.reembolso.motivo}>{REEMBOLSO[p.reembolso.status ?? ''] ?? p.reembolso.status}</span>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {filtrados.length === 0 && <p className="agenda__vazio">Nenhum pagamento com essa busca.</p>}
-          </div>
-          <Paginacao
-            pagina={paginas.pagina}
-            total={paginas.total}
-            quantidade={paginas.quantidade}
-            aoMudar={paginas.setPagina}
-            rotulo="Páginas de pagamentos"
+      <div id="pagamentos-painel" role="tabpanel" aria-labelledby={`pagamentos-aba-${aba}`} className="preenche pagamentos__painel">
+        {aba === 'receber' ? (
+          contas === null ? (
+            <p role="status">Carregando…</p>
+          ) : abertas.length === 0 ? (
+            <Alerta tipo="sucesso" titulo={contas.length === 0 ? 'Nada a receber: tudo pago' : 'Nenhuma conta com essa busca'} />
+          ) : (
+            <>
+              <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Contas a receber" tabIndex={0}>
+                <table className="tabela-responsiva">
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">Cliente</th>
+                      <th scope="col">Descrição</th>
+                      <th scope="col">Total</th>
+                      <th scope="col">Falta</th>
+                      <th scope="col">Situação</th>
+                      {podeRegistrar && <th scope="col">Ações</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginasContas.itens.map((c) => (
+                      <tr key={`${c.tipo}-${c.id}`}>
+                        <td>{data(c.data)}</td>
+                        <td>
+                          {c.cliente ?? 'Cliente sem cadastro'}
+                          {c.pet ? ` · ${c.pet}` : ''}
+                        </td>
+                        <td>
+                          {c.descricao}
+                          <span className="pagamentos__tipo">{TIPO_CONTA[c.tipo]}</span>
+                        </td>
+                        <td>{reais(c.total)}</td>
+                        <td>
+                          <strong>{reais(c.saldo)}</strong>
+                        </td>
+                        <td>
+                          <span className={`conta-situacao conta-situacao--${c.situacao.toLowerCase()}`}>{SITUACAO_CONTA[c.situacao]}</span>
+                        </td>
+                        {podeRegistrar && (
+                          <td className="admin__acoes">
+                            <Botao
+                              variante="texto"
+                              className="botao--compacto"
+                              icone="cash-multiple"
+                              onClick={() => setRecebendo({ alvo: alvoDaConta(c), descricao: c.descricao, saldo: c.saldo })}
+                            >
+                              Recebi no local
+                            </Botao>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Paginacao
+                pagina={paginasContas.pagina}
+                total={paginasContas.total}
+                quantidade={paginasContas.quantidade}
+                aoMudar={paginasContas.setPagina}
+                rotulo="Páginas das contas a receber"
+              />
+            </>
+          )
+        ) : lista === null ? (
+          <p role="status">Carregando…</p>
+        ) : filtrados.length === 0 ? (
+          <Alerta
+            tipo="info"
+            titulo={aba === 'local' ? 'Nenhum recebimento no local no filtro' : 'Nenhum pagamento encontrado para o filtro selecionado'}
           />
-        </>
-      )}
+        ) : (
+          <>
+            <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Pagamentos recebidos" tabIndex={0}>
+              <table className="tabela-responsiva">
+                <thead>
+                  <tr>
+                    <th scope="col">Data</th>
+                    <th scope="col">Tutor</th>
+                    <th scope="col">Serviço</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Meio</th>
+                    <th scope="col">{aba === 'local' ? 'Registrado por' : 'Situação'}</th>
+                    {aba === 'local' && <th scope="col">Prova</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginasPagamentos.itens.map((p) => (
+                    <tr key={p.id}>
+                      <td>{dataHora(p.dataHora)}</td>
+                      <td>{p.contraparte}</td>
+                      <td>
+                        {p.descricao}
+                        {p.pet ? ` · ${p.pet}` : ''}
+                      </td>
+                      <td>{reais(p.valor)}</td>
+                      <td>
+                        <span className={`pagamentos__meio pagamentos__meio--${p.metodo.toLowerCase()}`}>{METODO[p.metodo] ?? p.metodo}</span>
+                      </td>
+                      <td>
+                        {aba === 'local' ? (
+                          p.registradoPor
+                        ) : (
+                          <>
+                            {p.noLocal ? 'Recebido no local' : (STATUS[p.status] ?? p.status)}
+                            {p.status === 'ACEITO' && p.dataConfirmacao && !p.noLocal && (
+                              <span className="pagamentos__quando"> em {data(p.dataConfirmacao)}</span>
+                            )}
+                            {p.reembolso && (
+                              <>
+                                {' · '}
+                                <span title={p.reembolso.resposta ? `${p.reembolso.motivo} · Resposta: ${p.reembolso.resposta}` : p.reembolso.motivo}>
+                                  {REEMBOLSO[p.reembolso.status ?? ''] ?? p.reembolso.status}
+                                </span>
+                                {p.podeResponderReembolso && (
+                                  <Botao variante="secundaria" className="botao--compacto pagamentos__responder" onClick={() => setReembolsoDe(p)}>
+                                    Responder
+                                  </Botao>
+                                )}
+                              </>
+                            )}
+                          </>
+                        )}
+                      </td>
+                      {aba === 'local' && (
+                        <td>
+                          <span className="pagamentos__prova">
+                            {p.temComprovante && (
+                              <Botao variante="texto" className="botao--compacto" icone="file-document-outline" onClick={() => void verComprovante(p.id)}>
+                                Ver comprovante
+                              </Botao>
+                            )}
+                            {p.justificativa && <span>{p.justificativa}</span>}
+                          </span>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Paginacao
+              pagina={paginasPagamentos.pagina}
+              total={paginasPagamentos.total}
+              quantidade={paginasPagamentos.quantidade}
+              aoMudar={paginasPagamentos.setPagina}
+              rotulo="Páginas de pagamentos"
+            />
+          </>
+        )}
+      </div>
+
+      <RespostaReembolso
+        key={reembolsoDe?.id ?? 'nenhum'}
+        pagamento={reembolsoDe}
+        aoFechar={() => setReembolsoDe(null)}
+        aoResponder={(texto) => {
+          setReembolsoDe(null);
+          setAviso(texto);
+          setVersao((v) => v + 1);
+        }}
+      />
+      <RecebimentoNoLocal
+        alvo={recebendo?.alvo ?? null}
+        descricao={recebendo?.descricao ?? ''}
+        saldo={recebendo?.saldo ?? 0}
+        aoFechar={() => setRecebendo(null)}
+        aoRegistrar={(texto) => {
+          setRecebendo(null);
+          setAviso(texto);
+          setVersao((v) => v + 1);
+        }}
+      />
     </div>
   );
 }

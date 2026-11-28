@@ -4,6 +4,18 @@ import type { ItemMenu } from '../../layout/LayoutComMenu';
 export const itensAdmin: (ItemMenu & { descricao: string })[] = [
   { rotulo: 'Painel', caminho: '/admin', descricao: 'Visão geral' },
   {
+    rotulo: 'Receita do Jaguara',
+    caminho: '/admin/receita',
+    permissao: 'admin:financeiro',
+    descricao: 'PANTERA, planos Enterprise e taxa',
+  },
+  {
+    rotulo: 'Recebimentos do Jaguara',
+    caminho: '/admin/recebimentos',
+    permissao: 'admin:financeiro',
+    descricao: 'Conta Mercado Pago do Jaguara',
+  },
+  {
     rotulo: 'Monitoramento e logs',
     caminho: '/admin/logs',
     permissao: 'admin:auditoria',

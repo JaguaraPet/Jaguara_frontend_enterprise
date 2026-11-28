@@ -102,18 +102,22 @@ export function useMovimentoReduzido(): boolean {
   }, lerMovimentoReduzido);
 }
 
-/** Tamanho da interface: automático (cresce em monitores grandes) ou um tamanho fixo. */
-export type PreferenciaEscala = 'auto' | '90' | '100' | '110' | '125' | '150';
+/**
+ * Tamanho da interface: um tamanho fixo (100% por padrão, escolha do Ricardo em 25/11) ou o
+ * automático, que cresce em monitores grandes.
+ */
+export type PreferenciaEscala = 'auto' | '80' | '90' | '100' | '110' | '125' | '150';
 
 const CHAVE_ESCALA = 'jaguara.escala';
-const ESCALAS: PreferenciaEscala[] = ['auto', '90', '100', '110', '125', '150'];
+const ESCALAS: PreferenciaEscala[] = ['auto', '80', '90', '100', '110', '125', '150'];
+const ESCALA_PADRAO: PreferenciaEscala = '100';
 
 function lerEscala(): PreferenciaEscala {
   try {
     const salva = localStorage.getItem(CHAVE_ESCALA);
-    return ESCALAS.includes(salva as PreferenciaEscala) ? (salva as PreferenciaEscala) : 'auto';
+    return ESCALAS.includes(salva as PreferenciaEscala) ? (salva as PreferenciaEscala) : ESCALA_PADRAO;
   } catch {
-    return 'auto';
+    return ESCALA_PADRAO;
   }
 }
 
@@ -145,7 +149,7 @@ export function aplicarEscala(preferencia = lerEscala()): void {
 
 export function escolherEscala(preferencia: PreferenciaEscala): void {
   try {
-    if (preferencia === 'auto') localStorage.removeItem(CHAVE_ESCALA);
+    if (preferencia === ESCALA_PADRAO) localStorage.removeItem(CHAVE_ESCALA);
     else localStorage.setItem(CHAVE_ESCALA, preferencia);
   } catch {
     // Sem armazenamento: vale só até recarregar.

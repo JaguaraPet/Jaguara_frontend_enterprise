@@ -4,31 +4,67 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../../api/cliente';
 import { Alerta, Botao, Campo, Cartao, Dialogo, Icone } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
+import { SEM_RECARREGAR } from '../../layout/EmJanela';
 import { mensagemDoErro } from '../admin/erros';
-import { CATEGORIAS } from './itensCatalogo';
-import type { Categoria, Servico, ServicoEntrada } from './itensCatalogo';
+import { CATEGORIAS, cobrancaPadrao } from './itensCatalogo';
+import type { Categoria, Cobranca, Servico, ServicoEntrada } from './itensCatalogo';
 import '../admin/admin.css';
 import './catalogo.css';
 
-const VAZIO = { nome: '', descricao: '', categoria: 'CONSULTA' as Categoria, preco: '', duracao: '30', ativo: true };
+const VAZIO = {
+  nome: '',
+  descricao: '',
+  categoria: 'CONSULTA' as Categoria,
+  preco: '',
+  duracao: '30',
+  cobranca: 'POR_ATENDIMENTO' as Cobranca,
+  ativo: true,
+  recursosExigidos: [] as string[],
+  /** Diária: entrada a partir de e saída até (check-in e check-out); vazias, o tutor escolhe a hora. */
+  entrada: '',
+  saida: '',
+  /** Diária com entrada e saída fixas (hotel, creche) ou com a chegada escolhida pelo tutor. */
+  horarioFixo: false,
+};
 
 /**
  * Cadastrar, alterar e excluir um serviço do catálogo (UC-38) numa tela própria. Mudar o preço
  * não muda os agendamentos já marcados (RN27); excluir pede confirmação (FA2 e FA3).
  */
-export function EditarServico() {
+export function EditarServico({
+  lista = '/catalogo',
+  diaria = false,
+}: {
+  /** Para onde volta (o Catálogo ou Hospedagem e creche). */
+  lista?: string;
+  /** Aberto em Hospedagem e creche: o novo já nasce como diária de hospedagem. */
+  diaria?: boolean;
+} = {}) {
   const { servicoId } = useParams();
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const navegar = useNavigate();
   const novo = !servicoId;
+  // Preço é dinheiro: só com a permissão de configurar recebimentos, preços e planos.
+  const podePreco = usuario?.permissoes.includes('financeiro:configurar') ?? false;
   const [atual, setAtual] = useState<Servico | null>(null);
-  const [form, setForm] = useState(VAZIO);
+  const [form, setForm] = useState(
+    diaria ? { ...VAZIO, categoria: 'HOSPEDAGEM' as Categoria, cobranca: 'POR_DIARIA' as Cobranca, duracao: '1440', horarioFixo: true } : VAZIO,
+  );
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [naoAchou, setNaoAchou] = useState(false);
+  const [recursos, setRecursos] = useState<{ id: string; nome: string }[]>([]);
+
+  // Salas e equipamentos que o serviço pode ocupar ao mesmo tempo (ex.: centro cirúrgico e anestesia).
+  useEffect(() => {
+    if (!empresaId) return;
+    void api.GET('/empresas/{empresaId}/recursos', { params: { path: { empresaId } } }).then(({ data }) => {
+      setRecursos((data ?? []).filter((r) => r.ativo).map((r) => ({ id: r.id!, nome: r.nome })));
+    });
+  }, [empresaId]);
 
   useEffect(() => {
     if (novo || !empresaId) return;
@@ -47,7 +83,12 @@ export function EditarServico() {
         categoria: s.categoria,
         preco: String(s.preco).replace('.', ','),
         duracao: String(s.duracaoMinutos),
+        cobranca: s.cobranca ?? cobrancaPadrao(s.categoria),
         ativo: s.ativo ?? true,
+        recursosExigidos: s.recursosExigidos ?? [],
+        entrada: s.horaEntrada ?? '',
+        saida: s.horaSaida ?? '',
+        horarioFixo: !!s.horaEntrada,
       });
     });
     return () => {
@@ -64,7 +105,13 @@ export function EditarServico() {
       categoria: form.categoria,
       preco,
       duracaoMinutos: Number(form.duracao),
+      cobranca: form.cobranca,
       ativo: form.ativo,
+      recursosExigidos: form.cobranca === 'POR_DIARIA' ? [] : form.recursosExigidos,
+      // Entrada e saída só na diária (vazias: o tutor escolhe a hora de chegada).
+      ...(form.cobranca === 'POR_DIARIA'
+        ? { horaEntrada: form.horarioFixo ? form.entrada || null : null, horaSaida: form.horarioFixo ? form.saida || null : null }
+        : {}),
     };
     setSalvando(true);
     setErro(null);
@@ -81,7 +128,7 @@ export function EditarServico() {
       : atual && atual.preco !== preco
         ? 'Serviço alterado. O preço novo vale para os próximos agendamentos; os já marcados mantêm o preço contratado.'
         : 'Serviço alterado';
-    void navegar('/catalogo', { state: { aviso } });
+    void navegar(lista, { state: { aviso } });
   }
 
   async function excluir() {
@@ -93,14 +140,14 @@ export function EditarServico() {
       setErro(mensagemDoErro(error));
       return;
     }
-    void navegar('/catalogo', { state: { aviso: `Serviço ${atual?.nome ?? ''} excluído` } });
+    void navegar(lista, { state: { aviso: `Serviço ${atual?.nome ?? ''} excluído` } });
   }
 
   const voltar = (
     <p>
-      <Link className="botao-link botao-link--discreto" to="/catalogo">
+      <Link className="botao-link botao-link--discreto" to={lista}>
         <Icone nome="arrow-left" tamanho={18} />
-        Voltar para os serviços
+        {diaria ? 'Voltar para hospedagem e creche' : 'Voltar para os serviços'}
       </Link>
     </p>
   );
@@ -117,7 +164,7 @@ export function EditarServico() {
   return (
     <div className="pagina pagina--formulario">
       {voltar}
-      <h1>{novo ? 'Novo serviço' : 'Alterar serviço'}</h1>
+      <h1>{novo ? (diaria ? 'Nova diária' : 'Novo serviço') : diaria ? 'Alterar diária' : 'Alterar serviço'}</h1>
       {erro && <Alerta tipo="erro" titulo={novo ? 'Serviço não cadastrado' : 'Não foi possível concluir'} mensagem={erro} />}
       {!novo && !atual ? (
         <p role="status">Carregando…</p>
@@ -127,7 +174,14 @@ export function EditarServico() {
             <Campo rotulo="Nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} required />
             <label className="admin__selecao">
               Categoria
-              <select value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value as Categoria })}>
+              <select
+                value={form.categoria}
+                onChange={(e) => {
+                  const categoria = e.target.value as Categoria;
+                  // Ao trocar para hospedagem ou creche, sugere a cobrança por diária.
+                  setForm({ ...form, categoria, cobranca: novo ? cobrancaPadrao(categoria) : form.cobranca });
+                }}
+              >
                 {CATEGORIAS.map((c) => (
                   <option key={c.valor} value={c.valor}>
                     {c.rotulo}
@@ -135,22 +189,101 @@ export function EditarServico() {
                 ))}
               </select>
             </label>
+            <label className="admin__selecao">
+              Como cobra
+              <select value={form.cobranca} onChange={(e) => setForm({ ...form, cobranca: e.target.value as Cobranca })}>
+                <option value="POR_ATENDIMENTO">Por atendimento (consulta, banho, visita)</option>
+                <option value="POR_DIARIA">Por diária (hospedagem, creche, cuidado diurno)</option>
+              </select>
+            </label>
             <Campo
-              rotulo="Preço (R$)"
+              rotulo={form.cobranca === 'POR_DIARIA' ? 'Preço da diária (R$)' : 'Preço (R$)'}
               inputMode="decimal"
               value={form.preco}
               onChange={(e) => setForm({ ...form, preco: e.target.value })}
+              disabled={!podePreco}
+              ajuda={podePreco ? undefined : 'Só quem o Proprietário deixou configurar preços muda o preço.'}
               required
             />
-            <Campo
-              rotulo="Duração (minutos)"
-              type="number"
-              min={5}
-              step={5}
-              value={form.duracao}
-              onChange={(e) => setForm({ ...form, duracao: e.target.value })}
-              required
-            />
+            {(form.cobranca !== 'POR_DIARIA' || !form.horarioFixo) && (
+              <Campo
+                rotulo={form.cobranca === 'POR_DIARIA' ? 'Quanto dura cada diária (minutos)' : 'Duração (minutos)'}
+                ajuda={
+                  form.cobranca === 'POR_DIARIA'
+                    ? form.categoria === 'HOSPEDAGEM'
+                      ? 'Na hospedagem, cada diária é uma noite, contada da chegada.'
+                      : 'Ex.: 300 = 5 horas (meia diária), 600 = 10 horas.'
+                    : undefined
+                }
+                type="number"
+                min={5}
+                step={5}
+                value={form.duracao}
+                onChange={(e) => setForm({ ...form, duracao: e.target.value })}
+                required
+              />
+            )}
+            {form.cobranca === 'POR_DIARIA' && (
+              <fieldset className="catalogo__janela catalogo__descricao">
+                <legend>Horário da diária</legend>
+                <div className="catalogo__modo-diaria" role="radiogroup" aria-label="Horário da diária">
+                  <label className="catalogo__ativo">
+                    <input type="radio" name="horario-diaria" checked={form.horarioFixo} onChange={() => setForm({ ...form, horarioFixo: true })} />
+                    <span>
+                      <strong>Entrada e saída fixas</strong> (hotel, creche): o tutor escolhe só o dia
+                    </span>
+                  </label>
+                  <label className="catalogo__ativo">
+                    <input type="radio" name="horario-diaria" checked={!form.horarioFixo} onChange={() => setForm({ ...form, horarioFixo: false })} />
+                    <span>
+                      <strong>O tutor escolhe a hora de chegada</strong> (meia diária, cuidado por horas)
+                    </span>
+                  </label>
+                </div>
+                {form.horarioFixo && (
+                  <>
+                    <div className="catalogo__janela-campos">
+                      <Campo rotulo="Entrada a partir de" type="time" value={form.entrada} onChange={(e) => setForm({ ...form, entrada: e.target.value })} />
+                      <Campo rotulo="Saída até" type="time" value={form.saida} onChange={(e) => setForm({ ...form, saida: e.target.value })} />
+                    </div>
+                    <p className="campo__ajuda">
+                      {form.entrada && form.saida
+                        ? form.saida <= form.entrada
+                          ? `Hotel: entra a partir das ${form.entrada} e sai até as ${form.saida} do dia seguinte (cada diária é uma noite).`
+                          : `Entra a partir das ${form.entrada} e sai até as ${form.saida} do mesmo dia.`
+                        : 'Saída antes da entrada é no dia seguinte (hotel: 14:00 e 12:00); depois, no mesmo dia (creche: 07:00 e 19:00).'}
+                      {form.categoria === 'CRECHE' ? ' Na creche, o pet que está numa turma segue o horário da turma.' : ''}
+                    </p>
+                    {(!form.entrada || !form.saida) && <p className="campo__erro">Informe a entrada e a saída.</p>}
+                  </>
+                )}
+              </fieldset>
+            )}
+            {form.cobranca !== 'POR_DIARIA' && recursos.length > 0 && (
+              <fieldset className="catalogo__descricao catalogo__exigidos">
+                <legend>Também ocupa ao mesmo tempo (opcional)</legend>
+                <p className="catalogo__ajuda">
+                  Para serviços que precisam de mais de uma sala ou equipamento juntos. A agenda só oferece horário com todos livres.
+                </p>
+                {recursos.map((r) => (
+                  <label key={r.id} className="catalogo__ativo">
+                    <input
+                      type="checkbox"
+                      checked={form.recursosExigidos.includes(r.id)}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          recursosExigidos: e.target.checked
+                            ? [...form.recursosExigidos, r.id].slice(0, 5)
+                            : form.recursosExigidos.filter((x) => x !== r.id),
+                        })
+                      }
+                    />
+                    {r.nome}
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <label className="admin__selecao catalogo__descricao">
               Descrição
               <textarea rows={3} value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} required />
@@ -160,22 +293,19 @@ export function EditarServico() {
               Ativo no catálogo: os tutores veem e podem pedir
             </label>
             <div className="admin__acoes catalogo__descricao">
-              <Botao type="submit" carregando={salvando}>
+              <Botao type="submit" carregando={salvando} disabled={form.cobranca === 'POR_DIARIA' && form.horarioFixo && (!form.entrada || !form.saida)}>
                 {novo ? 'Cadastrar serviço' : 'Salvar alteração'}
               </Botao>
-              <Link className="botao-link botao-link--discreto" to="/catalogo">
+              <Link className="botao-link botao-link--discreto" to={lista} state={SEM_RECARREGAR}>
                 Cancelar
               </Link>
+              {!novo && atual && (
+                <Botao className="admin__acao-direita" variante="perigo-suave" onClick={() => setConfirmando(true)}>
+                  Excluir serviço
+                </Botao>
+              )}
             </div>
           </form>
-        </Cartao>
-      )}
-
-      {!novo && atual && (
-        <Cartao titulo="Excluir serviço" subtitulo="Se ele já foi usado, sai do catálogo e continua nos agendamentos e atendimentos antigos.">
-          <Botao variante="perigo" onClick={() => setConfirmando(true)}>
-            Excluir serviço
-          </Botao>
         </Cartao>
       )}
 
@@ -194,7 +324,7 @@ export function EditarServico() {
           </>
         }
       >
-        <p>O serviço sai do catálogo e os tutores não conseguem mais pedi-lo. Agendamentos futuros impedem a exclusão.</p>
+        <p>O serviço sai do catálogo e os tutores não conseguem mais pedi-lo. Se ele já foi usado, continua nos agendamentos e atendimentos antigos. Agendamentos futuros impedem a exclusão.</p>
       </Dialogo>
     </div>
   );

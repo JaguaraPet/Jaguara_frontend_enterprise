@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Icone } from '../../componentes';
+import { Alerta, Botao, BotaoLink, Icone } from '../../componentes';
 import { EVENTOS_WEBHOOK } from './itensIntegracao';
 import './logs.css';
 import './admin.css';
@@ -88,9 +88,9 @@ export function Webhooks() {
                   </td>
                   <td>{w.ativo ? 'Ativo' : 'Desativado'}</td>
                   <td className="admin__acoes">
-                    <Link className="botao botao--texto" to={`/admin/webhooks/${w.id}`} aria-label={`Alterar o webhook ${w.url}`}>
+                    <BotaoLink to={`/admin/webhooks/${w.id}`} aria-label={`Alterar o webhook ${w.url}`}>
                       Alterar
-                    </Link>
+                    </BotaoLink>
                     <Botao variante="texto" onClick={() => void alternar(w)}>
                       {w.ativo ? 'Desativar' : 'Ativar'}
                     </Botao>

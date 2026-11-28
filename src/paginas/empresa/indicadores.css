@@ -227,3 +227,6 @@
   gap: var(--espaco-lg);
   align-items: stretch;
 }
+
+/* Baixar o relatório: PDF, Excel e CSV lado a lado. */
+.relatorios__baixar { display: flex; flex-wrap: wrap; gap: var(--espaco-sm); }

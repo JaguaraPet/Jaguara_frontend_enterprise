@@ -10,6 +10,7 @@ import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
 import '../admin/logs.css';
+import { AbasDoGrupo } from './AbasDoGrupo';
 
 type Funcionario = components['schemas']['Funcionario'];
 type Perfil = components['schemas']['PerfilDaEmpresa'];
@@ -114,6 +115,7 @@ export function Funcionarios() {
           </Link>
         )}
       </div>
+      <AbasDoGrupo grupo="equipe" />
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 
       <Dialogo

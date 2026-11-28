@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +61,11 @@ describe('UC-16 · Perfis de acesso da empresa na web', () => {
   it('deve abrir no primeiro perfil editável com as permissões marcadas', async () => {
     logado();
     api();
-    render(<Perfis />);
+    render(
+      <MemoryRouter>
+        <Perfis  />
+      </MemoryRouter>,
+    );
     expect(await screen.findByLabelText('Nome do perfil')).toHaveValue('Atendente');
     expect(screen.getByRole('checkbox', { name: /Ver a agenda/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Marcar e remarcar/ })).not.toBeChecked();
@@ -69,7 +74,11 @@ describe('UC-16 · Perfis de acesso da empresa na web', () => {
   it('CT-16-01: deve criar o perfil Gerente com as permissões escolhidas', async () => {
     logado();
     const chamadas = api();
-    render(<Perfis />);
+    render(
+      <MemoryRouter>
+        <Perfis  />
+      </MemoryRouter>,
+    );
     await userEvent.selectOptions(await screen.findByLabelText('Perfil'), '+ Novo perfil');
     await userEvent.type(screen.getByLabelText('Nome do perfil'), 'Gerente');
     await userEvent.click(screen.getByRole('checkbox', { name: /Ver a agenda/ }));
@@ -87,7 +96,11 @@ describe('UC-16 · Perfis de acesso da empresa na web', () => {
     const chamadas = api((metodo) =>
       metodo === 'PUT' ? json({ id: 'p1', nome: 'Atendente', permissoes: ['agenda:ler', 'agenda:editar'] }) : undefined,
     );
-    render(<Perfis />);
+    render(
+      <MemoryRouter>
+        <Perfis  />
+      </MemoryRouter>,
+    );
     await userEvent.click(await screen.findByRole('checkbox', { name: /Marcar e remarcar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
     expect(await screen.findByText('Perfil Atendente alterado')).toBeInTheDocument();
@@ -97,7 +110,11 @@ describe('UC-16 · Perfis de acesso da empresa na web', () => {
   it('deve mostrar a recusa da API ao excluir perfil em uso', async () => {
     logado();
     api(() => json({ title: 'Perfil em uso', detail: 'Há funcionários com este perfil.' }, 409));
-    render(<Perfis />);
+    render(
+      <MemoryRouter>
+        <Perfis  />
+      </MemoryRouter>,
+    );
     await userEvent.click(await screen.findByRole('button', { name: 'Excluir perfil' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar exclusão' }));
     expect(await screen.findByText('Há funcionários com este perfil.')).toBeInTheDocument();
@@ -106,7 +123,11 @@ describe('UC-16 · Perfis de acesso da empresa na web', () => {
   it('deve travar o perfil Proprietário', async () => {
     logado();
     api();
-    render(<Perfis />);
+    render(
+      <MemoryRouter>
+        <Perfis  />
+      </MemoryRouter>,
+    );
     await userEvent.selectOptions(await screen.findByLabelText('Perfil'), 'p0');
     expect(screen.getByText('Perfil da conta da empresa')).toBeInTheDocument();
     expect(screen.getByLabelText('Nome do perfil')).toBeDisabled();
@@ -116,7 +137,11 @@ describe('UC-16 · Perfis de acesso da empresa na web', () => {
   it('deve mostrar os perfis só para leitura sem perfil:editar', async () => {
     logado(['funcionario:ler']);
     api();
-    render(<Perfis />);
+    render(
+      <MemoryRouter>
+        <Perfis  />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('Somente leitura')).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: '+ Novo perfil' })).not.toBeInTheDocument();
   });

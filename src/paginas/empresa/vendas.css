@@ -1,0 +1,73 @@
+/* Vendas: cada pedido num cartão com itens, entrega, pagamento e as ações. */
+.vendas__lista { display: grid; gap: var(--espaco-sm); margin: 0; padding: 4px 4px 12px; list-style: none; }
+.vendas__pedido {
+  display: grid;
+  gap: var(--espaco-xs);
+  padding: var(--espaco-md) var(--espaco-lg);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 16px;
+  background: var(--cor-elevado);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+@media (hover: hover) {
+  .vendas__pedido:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--cor-sombra) 55%, transparent); }
+}
+.vendas__cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-sm) var(--espaco-md); font: var(--fonte-legenda); color: var(--cor-texto-secundario); }
+.vendas__codigo { font: var(--fonte-corpo); font-weight: 800; color: var(--cor-texto); letter-spacing: 0.02em; }
+.vendas__entrega { display: inline-flex; align-items: center; gap: 4px; }
+.vendas__quem { margin: 0; font-weight: 600; }
+.vendas__itens { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font: var(--fonte-legenda); }
+.vendas__itens li { display: flex; justify-content: space-between; gap: var(--espaco-md); }
+.vendas__itens span { color: var(--cor-texto-secundario); font-variant-numeric: tabular-nums; }
+.vendas__obs { margin: 0; font: var(--fonte-legenda); font-style: italic; color: var(--cor-texto-secundario); }
+.vendas__rodape { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-sm) var(--espaco-md); padding-top: var(--espaco-xs); border-top: 1px dashed var(--cor-borda); }
+.vendas__rodape .admin__acoes { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--espaco-sm); }
+.vendas__balcao { display: grid; gap: var(--espaco-xs); margin: 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.vendas__balcao li { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-md); padding: var(--espaco-xs) var(--espaco-sm); border-radius: 10px; }
+.vendas__balcao li:hover { background: var(--cor-superficie); }
+.vendas__balcao span:first-child { display: grid; }
+.vendas__balcao small { color: var(--cor-texto-secundario); }
+.vendas__quantidade { display: inline-flex; align-items: center; gap: var(--espaco-xs); }
+.vendas__quantidade button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  background: var(--cor-elevado);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vendas__quantidade button:hover:not(:disabled) { background: var(--cor-destaque-fundo); }
+.vendas__quantidade button:disabled { opacity: 0.4; cursor: not-allowed; }
+.vendas__quantidade output { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .vendas__pedido { transition: none; }
+  .vendas__pedido:hover { transform: none; }
+}
+
+/* Cliente da venda no balcão: a lista e, ao lado, o atalho para cadastrar na hora. */
+.vendas__cliente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-sm) var(--espaco-md);
+}
+
+.vendas__cliente > label {
+  flex: 1 1 220px;
+}
+
+.vendas__novo-cliente {
+  display: grid;
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: var(--espaco-md);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-padrao);
+}
+
+.vendas__novo-cliente legend {
+  padding: 0 var(--espaco-xs);
+  font-weight: 600;
+}

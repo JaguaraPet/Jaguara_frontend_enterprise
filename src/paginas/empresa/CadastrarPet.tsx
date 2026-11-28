@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { SEM_RECARREGAR } from '../../layout/EmJanela';
 import { Alerta, Icone } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { NovoPetCliente } from './NovoPetCliente';
@@ -25,7 +26,7 @@ export function CadastrarPet() {
   return (
     <div className="pagina pagina--formulario">
       <p>
-        <Link className="botao-link botao-link--discreto" to={voltar} state={{ rascunho: origem.rascunho }}>
+        <Link className="botao-link botao-link--discreto" to={voltar} state={{ rascunho: origem.rascunho, ...SEM_RECARREGAR }}>
           <Icone nome="arrow-left" tamanho={18} />
           {origem.rotuloVoltar ?? 'Voltar para os pets'}
         </Link>
@@ -34,7 +35,7 @@ export function CadastrarPet() {
       {erro && <Alerta tipo="erro" titulo={`Pet não cadastrado: ${erro}`} />}
       <NovoPetCliente
         empresaId={usuario?.empresaId ?? ''}
-        aoCancelar={() => void navegar(voltar, { state: { rascunho: origem.rascunho } })}
+        aoCancelar={() => void navegar(voltar, { state: { rascunho: origem.rascunho, ...SEM_RECARREGAR } })}
         aoErro={setErro}
         aoCadastrar={(mensagem) => void navegar(voltar, { state: { aviso: mensagem, rascunho: origem.rascunho } })}
       />

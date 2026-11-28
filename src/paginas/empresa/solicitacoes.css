@@ -2,6 +2,8 @@
   display: grid;
   gap: var(--espaco-md);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  /* Cada cartão do tamanho do que tem, sem esticar até o fim da tela. */
+  align-content: start;
 }
 
 .solicitacoes__obs {
@@ -20,4 +22,150 @@
   padding: var(--espaco-sm);
   border-radius: 8px;
   border: 1px solid var(--cor-borda);
+}
+
+/* Propor outro horário: os horários livres do dia em fichas lado a lado. */
+.solicitacoes__vagas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.solicitacoes__vagas legend {
+  margin-bottom: var(--espaco-xs);
+  font: var(--fonte-legenda);
+  font-weight: 600;
+}
+
+.solicitacoes__vagas .filtros__chip { position: relative; cursor: pointer; font-variant-numeric: tabular-nums; }
+.solicitacoes__vagas .filtros__chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.solicitacoes__vagas .filtros__chip[data-marcado='true'] {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  border-color: var(--cor-primaria);
+}
+.solicitacoes__vagas .filtros__chip:has(input:focus-visible) { outline: 3px solid var(--cor-secundaria); outline-offset: 2px; }
+
+/* Cartão do pedido: o que é, quando, de quem e o valor; o cartão inteiro abre a janela. */
+.pedido {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pedido:hover {
+  border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--cor-sombra) 50%, transparent);
+}
+
+.pedido:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.pedido__valor {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.pedido__valor strong {
+  color: var(--cor-texto);
+  font: var(--fonte-titulo-2);
+}
+
+.pedido__adicionais {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pedido__abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  align-self: flex-end;
+  color: var(--cor-secundaria);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+.pedido:hover .pedido__abrir {
+  text-decoration: underline;
+}
+
+/* Na janela: o resumo, depois o que fazer (aceitar, propor, recusar). */
+.pedido__resumo {
+  display: grid;
+  gap: var(--espaco-xs);
+}
+
+.pedido__modos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+}
+
+.pedido__propor {
+  display: grid;
+  gap: var(--espaco-sm);
+}
+
+/* Cada serviço durante a estadia: dia, quem faz e o horário. */
+.pedido__durante {
+  display: grid;
+  gap: var(--espaco-sm);
+  padding-top: var(--espaco-sm);
+  border-top: 1px dashed var(--cor-cartao-borda);
+}
+
+.pedido__durante-titulo {
+  margin: 0;
+}
+
+/* Janela de aceite: um bloco para quem faz, outro para onde e com o quê. */
+.pedido__janela {
+  display: grid;
+  gap: var(--espaco-md);
+  min-width: min(560px, 100%);
+}
+
+.pedido__quando {
+  margin: 0;
+}
+
+.pedido__grupo {
+  display: grid;
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: var(--espaco-md);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 12px;
+}
+
+.pedido__grupo legend {
+  padding: 0 var(--espaco-xs);
+  font-weight: 700;
+}
+
+.pedido__lista {
+  display: grid;
+  gap: var(--espaco-sm);
+  justify-items: start;
+}
+
+.pedido__escolha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-sm);
+  width: 100%;
+}
+
+.pedido__escolha .admin__selecao {
+  flex: 1;
+  min-width: 220px;
 }

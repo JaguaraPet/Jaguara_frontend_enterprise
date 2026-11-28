@@ -13,6 +13,15 @@ import '../admin/admin.css';
 import '../admin/logs.css';
 import './pets.css';
 import { Icone } from '../../componentes/Icone';
+import { Abas } from '../../componentes/Abas';
+import { PacotesDoPet } from './PacotesDoPet';
+import { PlanosDoPet } from './PlanosDoPet';
+import { DiaADiaDoPet } from './DiaADiaDoPet';
+import { TurmaDoPet } from './PetsDaTurma';
+import { CartaoComHistorico, HistoricoDoPet } from './HistoricoDoPet';
+import type { SecaoDoHistorico } from './HistoricoDoPet';
+import type { Servico } from './itensCatalogo';
+import { reais } from './itensCatalogo';
 
 type Perfil = components['schemas']['PerfilPetEmpresa'];
 type Item = components['schemas']['ItemLinhaDoTempo'];
@@ -57,7 +66,58 @@ export function PerfilPet() {
   const [salvandoNovo, setSalvandoNovo] = useState(false);
   // Linha do tempo do mais recente ao mais antigo, em páginas como as outras listas.
   const linhaRecente = useMemo(() => [...(linha ?? [])].reverse(), [linha]);
-  const paginasLinha = usePaginacao(linhaRecente, 10);
+  // Filtros da linha do tempo: tipo, texto e período, como nas outras tabelas.
+  const [aba, setAba] = useState<'saude' | 'dia' | 'linha' | 'pacotes'>('saude');
+  /** Cartão cujo histórico completo está aberto na janela. */
+  const [historico, setHistorico] = useState<SecaoDoHistorico | null>(null);
+  // Serviços por diária da empresa: com eles, o pet ganha a aba de pacotes de diárias.
+  const [servicosDiaria, setServicosDiaria] = useState<Servico[]>([]);
+  useEffect(() => {
+    if (!empresaId) return;
+    let vivo = true;
+    void api
+      .GET('/empresas/{empresaId}/servicos', { params: { path: { empresaId } } })
+      .then(({ data }) => {
+        if (vivo) setServicosDiaria((data ?? []).filter((s) => s.ativo !== false && s.cobranca === 'POR_DIARIA'));
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [empresaId]);
+  // A empresa tem planos mensais: o pet ganha a aba para assinar e acompanhar.
+  const [temPlanos, setTemPlanos] = useState(false);
+  useEffect(() => {
+    if (!empresaId) return;
+    let vivo = true;
+    void api
+      .GET('/empresas/{empresaId}/planos', { params: { path: { empresaId } } })
+      .then(({ data }) => {
+        if (vivo) setTemPlanos((data ?? []).length > 0);
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [empresaId]);
+  const [tipoLinha, setTipoLinha] = useState('');
+  const [buscaLinha, setBuscaLinha] = useState('');
+  const [deLinha, setDeLinha] = useState('');
+  const [ateLinha, setAteLinha] = useState('');
+  const tiposNaLinha = useMemo(() => [...new Set(linhaRecente.map((i) => i.tipo ?? ''))].filter(Boolean), [linhaRecente]);
+  const linhaFiltrada = useMemo(() => {
+    const termo = buscaLinha.trim().toLowerCase();
+    return linhaRecente.filter((i) => {
+      const dia = (i.data ?? '').slice(0, 10);
+      return (
+        (!tipoLinha || i.tipo === tipoLinha) &&
+        (!termo || (i.titulo ?? '').toLowerCase().includes(termo)) &&
+        (!deLinha || dia >= deLinha) &&
+        (!ateLinha || dia <= ateLinha)
+      );
+    });
+  }, [linhaRecente, tipoLinha, buscaLinha, deLinha, ateLinha]);
+  const paginasLinha = usePaginacao(linhaFiltrada, 10);
   const [exameAberto, setExameAberto] = useState<{ modo: 'alterar' | 'excluir'; exame: Exame } | null>(null);
   const [erroExame, setErroExame] = useState<string | null>(null);
   const [salvandoExame, setSalvandoExame] = useState(false);
@@ -285,12 +345,15 @@ export function PerfilPet() {
 
   const graves = (perfil.alergias ?? []).filter((a) => a.gravidade === 'GRAVE');
   const liberada = (s: string) => perfil.secoes.includes(s as never);
+  // Peso, alimentação e rotinas que o tutor liberou: só para ver, numa aba própria.
+  const diaADia = ['peso', 'alimentacao', 'rotinas', 'sintomas', 'cio'].some(liberada);
 
   return (
     <div className="pagina">
       <p>
         <Link className="botao-link botao-link--discreto" to="/pets"><Icone nome="arrow-left" tamanho={18} />Pets vinculados</Link>
       </p>
+      {/* Tudo de quem é o pet numa faixa só: foto, nome, dados, tutor e vínculos lado a lado. */}
       <div className="pets__cabecalho">
         {perfil.fotoUrl ? (
           <img className="pets__foto" src={perfil.fotoUrl} alt={`Foto de ${perfil.nome}`} />
@@ -299,25 +362,34 @@ export function PerfilPet() {
             {perfil.nome.charAt(0).toUpperCase()}
           </span>
         )}
-        <h1>{perfil.nome}</h1>
+        <div className="pets__identidade">
+          <h1>{perfil.nome}</h1>
+          <p className="pets__resumo">
+            <span>
+              {perfil.especie} · {perfil.raca} · {perfil.sexo === 'FEMEA' ? 'Fêmea' : 'Macho'}
+              {perfil.idade !== undefined ? ` · ${perfil.idade} ${perfil.idade === 1 ? 'ano' : 'anos'}` : ''}
+            </span>
+            {perfil.tutorNome && (
+              <span className="pets__tutor">
+                <Icone nome="account-outline" tamanho={16} />
+                Tutor: <strong>{perfil.tutorNome}</strong>
+              </span>
+            )}
+            <TurmaDoPet
+              empresaId={empresaId}
+              petId={petId}
+              petNome={perfil.nome}
+              turma={perfil.turma}
+              podeEditar={usuario?.permissoes.includes('cliente:editar') ?? false}
+            />
+            {perfil.motivos.map((m) => (
+              <span key={m} className="pets__etiqueta">
+                {MOTIVO[m] ?? m}
+              </span>
+            ))}
+          </p>
+        </div>
       </div>
-      <p>
-        {perfil.especie} · {perfil.raca} · {perfil.sexo === 'FEMEA' ? 'Fêmea' : 'Macho'}
-        {perfil.idade !== undefined ? ` · ${perfil.idade} ${perfil.idade === 1 ? 'ano' : 'anos'}` : ''}
-      </p>
-      {perfil.tutorNome && (
-        <p className="pets__tutor">
-          <Icone nome="account-outline" tamanho={18} />
-          Tutor: <strong>{perfil.tutorNome}</strong>
-        </p>
-      )}
-      <p className="pets__etiquetas">
-        {perfil.motivos.map((m) => (
-          <span key={m} className="pets__etiqueta">
-            {MOTIVO[m] ?? m}
-          </span>
-        ))}
-      </p>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
       {graves.map((a) => (
         <div key={a.descricao} className="perfil__destaque" role="alert">
@@ -328,13 +400,43 @@ export function PerfilPet() {
         <Alerta
           tipo="info"
           titulo="O tutor liberou só o perfil básico"
-          mensagem="Peça ao tutor para compartilhar as seções de saúde pelo app."
+          mensagem="Peça ao tutor para compartilhar pelo app a saúde e, se quiser, o peso, a alimentação e as rotinas."
         />
       )}
 
+      {(linha || diaADia || servicosDiaria.length > 0 || temPlanos) && (
+        <Abas
+          abas={[
+            { chave: 'saude', rotulo: 'Saúde' },
+            ...(diaADia ? [{ chave: 'dia' as const, rotulo: 'Dia a dia' }] : []),
+            ...(linha ? [{ chave: 'linha' as const, rotulo: `Linha do tempo (${linha.length})` }] : []),
+            ...(servicosDiaria.length > 0 || temPlanos
+              ? [{ chave: 'pacotes' as const, rotulo: servicosDiaria.length > 0 ? 'Pacotes e planos' : 'Planos mensais' }]
+              : []),
+          ]}
+          ativa={aba}
+          aoMudar={setAba}
+          rotulo="Partes do perfil do pet"
+          id="perfil-pet"
+        />
+      )}
+      {/* Saúde (vacinas, exames, medicamentos, alergias) e linha do tempo em abas, sem rolar a tela toda. */}
+      {aba === 'dia' && diaADia && (
+        <div id="perfil-pet-painel" role="tabpanel" aria-labelledby="perfil-pet-aba-dia">
+          <DiaADiaDoPet perfil={perfil} aoAbrir={setHistorico} />
+        </div>
+      )}
+      {aba === 'pacotes' && (
+        <div id="perfil-pet-painel" role="tabpanel" aria-labelledby="perfil-pet-aba-pacotes">
+          {servicosDiaria.length > 0 && <PacotesDoPet petId={petId} petNome={perfil?.nome ?? 'o pet'} servicos={servicosDiaria} />}
+          <PlanosDoPet petId={petId} petNome={perfil?.nome ?? 'o pet'} />
+        </div>
+      )}
+      {(aba === 'saude' || (!linha && aba !== 'pacotes' && aba !== 'dia')) && (
+        <div id="perfil-pet-painel" role={linha || diaADia ? 'tabpanel' : undefined} aria-labelledby={linha || diaADia ? 'perfil-pet-aba-saude' : undefined}>
       <div className="perfil__grade">
         {liberada('vacinas') && (
-          <Cartao titulo={SECAO.vacinas}>
+          <CartaoComHistorico titulo={SECAO.vacinas} aoAbrir={() => setHistorico('vacinas')}>
             {podeEditar && (
               <Botao variante="secundaria" onClick={() => setRegistrando('vacina')}>
                 <Icone nome="needle" tamanho={18} />
@@ -343,20 +445,32 @@ export function PerfilPet() {
             )}
             {perfil.vacinas?.length ? (
               <ul className="perfil__lista">
-                {perfil.vacinas.map((v, i) => (
-                  <li key={i}>
-                    {v.nomeVacina} · {dataBr(v.dataAplicacao)}
-                    {v.dataProximaDose ? ` · próxima ${dataBr(v.dataProximaDose)}` : ''}
-                  </li>
-                ))}
+                {perfil.vacinas.map((v, i) => {
+                  // Mesma regra do app: a dose mais nova de cada vacina decide se está atrasada.
+                  const hojeIso = new Date().toISOString().slice(0, 10);
+                  const maisNova = !perfil.vacinas!.some(
+                    (o) =>
+                      o !== v &&
+                      (o.nomeVacina ?? '').toLowerCase() === (v.nomeVacina ?? '').toLowerCase() &&
+                      (o.dataAplicacao ?? '') > (v.dataAplicacao ?? ''),
+                  );
+                  const atrasada = maisNova && !!v.dataProximaDose && v.dataProximaDose < hojeIso;
+                  return (
+                    <li key={i}>
+                      {v.nomeVacina} · {dataBr(v.dataAplicacao)}
+                      {v.dataProximaDose && !atrasada ? ` · próxima ${dataBr(v.dataProximaDose)}` : ''}
+                      {atrasada && <span className="perfil__atrasada"> · atrasada desde {dataBr(v.dataProximaDose)}</span>}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p>Nenhuma vacina registrada.</p>
             )}
-          </Cartao>
+          </CartaoComHistorico>
         )}
         {liberada('exames') && (
-          <Cartao titulo={SECAO.exames}>
+          <CartaoComHistorico titulo={SECAO.exames} aoAbrir={() => setHistorico('exames')}>
             {podeEditar && (
               <Botao variante="secundaria" onClick={() => setRegistrando('exame')}>
                 <Icone nome="file-document-outline" tamanho={18} />
@@ -387,10 +501,10 @@ export function PerfilPet() {
             ) : (
               <p>Nenhum exame registrado.</p>
             )}
-          </Cartao>
+          </CartaoComHistorico>
         )}
         {liberada('medicamentos') && (
-          <Cartao titulo={SECAO.medicamentos}>
+          <CartaoComHistorico titulo={SECAO.medicamentos} aoAbrir={() => setHistorico('medicamentos')}>
             {podeEditar && (
               <Botao variante="secundaria" onClick={() => setRegistrando('medicamento')}>
                 <Icone nome="pill" tamanho={18} />
@@ -408,10 +522,10 @@ export function PerfilPet() {
             ) : (
               <p>Nenhum medicamento registrado.</p>
             )}
-          </Cartao>
+          </CartaoComHistorico>
         )}
         {liberada('alergias') && (
-          <Cartao titulo={SECAO.alergias}>
+          <CartaoComHistorico titulo={SECAO.alergias} aoAbrir={() => setHistorico('alergias')}>
             {podeEditar && (
               <Botao variante="secundaria" onClick={() => setRegistrando('alergia')}>
                 <Icone nome="alert-outline" tamanho={18} />
@@ -454,16 +568,44 @@ export function PerfilPet() {
             ) : (
               <p>Nenhuma alergia registrada.</p>
             )}
-          </Cartao>
+          </CartaoComHistorico>
         )}
       </div>
+        </div>
+      )}
 
-      {linha && (
+      {linha && aba === 'linha' && (
+        <div id="perfil-pet-painel" role="tabpanel" aria-labelledby="perfil-pet-aba-linha">
         <Cartao titulo="Linha do tempo" subtitulo="Do mais recente ao mais antigo.">
           {linha.length === 0 ? (
             <p>Nada registrado.</p>
           ) : (
             <>
+              <div className="filtros perfil__filtros-linha">
+                <Campo rotulo="Buscar na linha do tempo" value={buscaLinha} onChange={(e) => setBuscaLinha(e.target.value)} />
+                <label className="admin__selecao">
+                  De
+                  <input type="date" value={deLinha} max={ateLinha || undefined} onChange={(e) => setDeLinha(e.target.value)} />
+                </label>
+                <label className="admin__selecao">
+                  Até
+                  <input type="date" value={ateLinha} min={deLinha || undefined} onChange={(e) => setAteLinha(e.target.value)} />
+                </label>
+                <div className="filtros__chips" role="group" aria-label="Filtrar por tipo">
+                  {['', ...tiposNaLinha].map((t) => (
+                    <button
+                      key={t || 'todos'}
+                      type="button"
+                      className="filtros__chip"
+                      aria-pressed={tipoLinha === t}
+                      onClick={() => setTipoLinha(t)}
+                    >
+                      {t ? (TIPO_ITEM[t] ?? t) : 'Todos'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {linhaFiltrada.length === 0 && <p>Nada encontrado com esses filtros.</p>}
               <div className="logs__tabela">
                 <table className="tabela-responsiva">
                   <thead>
@@ -471,6 +613,7 @@ export function PerfilPet() {
                       <th scope="col">Data</th>
                       <th scope="col">Tipo</th>
                       <th scope="col">Descrição</th>
+                      <th scope="col">Valor</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -483,7 +626,33 @@ export function PerfilPet() {
                           <strong>{TIPO_ITEM[i.tipo ?? ''] ?? i.tipo}</strong>
                         </td>
                         <td data-rotulo="Descrição" className="perfil__descricao">
-                          {i.titulo}
+                          {/* Atendimento desta empresa: abre o registro do atendimento. */}
+                          {i.agendamentoId ? (
+                            <Link to={`/agenda/${i.agendamentoId}/atendimento`} className="perfil__link-atendimento">
+                              {i.titulo}
+                            </Link>
+                          ) : (
+                            i.titulo
+                          )}
+                          {i.detalhe && <span className="perfil__detalhe">{i.detalhe}</span>}
+                        </td>
+                        <td data-rotulo="Valor">
+                          {i.valor !== undefined ? (
+                            <span className="perfil__valor">
+                              {reais(i.valor)}
+                              <span data-situacao={(i.pago ?? 0) >= i.valor ? 'pago' : (i.pago ?? 0) > 0 ? 'parte' : 'aberto'}>
+                                {(i.pago ?? 0) >= i.valor
+                                  ? i.valor === 0
+                                    ? 'sem custo'
+                                    : 'pago'
+                                  : (i.pago ?? 0) > 0
+                                    ? `pago ${reais(i.pago!)}`
+                                    : 'em aberto'}
+                              </span>
+                            </span>
+                          ) : (
+                            '—'
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -500,7 +669,10 @@ export function PerfilPet() {
             </>
           )}
         </Cartao>
+        </div>
       )}
+
+      <HistoricoDoPet secao={historico} perfil={perfil} empresaId={empresaId} petId={petId} aoFechar={() => setHistorico(null)} />
 
       <Dialogo
         aberto={registrando === 'exame'}

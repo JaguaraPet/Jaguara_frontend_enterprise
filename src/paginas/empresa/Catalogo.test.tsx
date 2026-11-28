@@ -36,7 +36,7 @@ describe('UC-38 · Catálogo na web', () => {
     vi.restoreAllMocks();
   });
 
-  function entrar(permissoes = ['servico:ler', 'servico:editar', 'recurso:editar']) {
+  function entrar(permissoes = ['servico:ler', 'servico:editar', 'recurso:editar', 'financeiro:configurar']) {
     vi.spyOn(sessao, 'usuario', 'get').mockReturnValue({
       id: 'e1',
       tipo: 'EMPRESA',
@@ -110,7 +110,9 @@ describe('UC-38 · Catálogo na web', () => {
       categoria: 'BANHO_TOSA',
       preco: 60,
       duracaoMinutos: 60,
+      cobranca: 'POR_ATENDIMENTO',
       ativo: true,
+      recursosExigidos: [],
     });
     const linha = (await screen.findByText('Banho e tosa', { selector: 'td' })).closest('tr')!;
     expect(within(linha).getByText('Ativo')).toBeInTheDocument();
@@ -153,12 +155,15 @@ describe('UC-38 · Catálogo na web', () => {
     await userEvent.type(await screen.findByLabelText('Nome'), 'Sala de banho');
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar e definir horários' }));
     expect(await screen.findByText(/Agora defina os horários de disponibilidade/)).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Horários de disponibilidade' })).toBeInTheDocument();
+    // Logo depois de cadastrar, a janela abre na aba dos horários.
+    expect(await screen.findByRole('tab', { name: 'Horários de disponibilidade', selected: true })).toBeInTheDocument();
     expect(pedidos.find((p) => p.rota === 'POST /empresas/e1/recursos')?.corpo).toEqual({
       nome: 'Sala de banho',
       tipo: 'SALA',
       ativo: true,
+      capacidade: 1,
     });
+    await userEvent.click(screen.getByRole('tab', { name: 'Dados' }));
     await userEvent.click(screen.getByRole('button', { name: 'Excluir Sala de banho' }));
     await userEvent.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(await screen.findByText('Exclusão feita: Sala de banho')).toBeInTheDocument();
@@ -172,5 +177,62 @@ describe('UC-38 · Catálogo na web', () => {
     expect(await screen.findByText('Nenhuma sala ou equipamento cadastrado')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '+ Nova sala ou equipamento' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '+ Novo serviço' })).not.toBeInTheDocument();
+  });
+
+  it('deve abrir o novo plano mensal pelo botão do topo, como nas outras abas', async () => {
+    entrar();
+    servidor();
+    abrir('/catalogo?aba=planos');
+    expect(await screen.findByRole('heading', { name: 'Catálogo' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo plano mensal' }));
+    expect(screen.getByRole('dialog', { name: 'Novo plano mensal' })).toBeInTheDocument();
+  });
+
+  it('não deve mostrar o novo plano a quem não configura preços', async () => {
+    entrar(['servico:ler']);
+    servidor();
+    abrir('/catalogo?aba=planos');
+    expect(await screen.findByText('Nenhum plano mensal')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Novo plano mensal' })).not.toBeInTheDocument();
+  });
+
+  it('deve buscar e filtrar em todas as abas, e cada aba guarda o próprio filtro', async () => {
+    entrar(['servico:ler', 'servico:editar', 'produto:editar']);
+    const servicos = [
+      { id: 's1', nome: 'Banho', categoria: 'BANHO_TOSA', preco: 60, duracaoMinutos: 60, cobranca: 'POR_ATENDIMENTO', ativo: true },
+      { id: 's2', nome: 'Consulta de rotina', categoria: 'CONSULTA', preco: 150, duracaoMinutos: 30, cobranca: 'POR_ATENDIMENTO', ativo: false },
+    ];
+    const produtos = [
+      { id: 'p1', empresaId: 'e1', nome: 'Ração 2 kg', categoria: 'ALIMENTACAO', preco: 90, estoque: 0, disponivel: false, ativo: true },
+      { id: 'p2', empresaId: 'e1', nome: 'Shampoo', categoria: 'HIGIENE', preco: 30, estoque: 5, disponivel: true, ativo: true },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/produtos')) return json(produtos);
+        if (caminho.endsWith('/recursos') || caminho.endsWith('/planos')) return json([]);
+        return json(servicos);
+      }),
+    );
+    abrir();
+    expect(await screen.findByRole('cell', { name: 'Consulta de rotina' })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Situação'), 'ativos');
+    expect(screen.queryByRole('cell', { name: 'Consulta de rotina' })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Buscar serviço'), 'tosa inexistente');
+    expect(screen.getByText('Nada encontrado com essa busca e esses filtros.')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Limpar filtros' })[0]);
+    expect(screen.getByRole('cell', { name: 'Consulta de rotina' })).toBeInTheDocument();
+
+    // Produtos também em linhas, com o filtro de esgotados.
+    await userEvent.click(screen.getByRole('tab', { name: 'Produtos' }));
+    expect(await screen.findByRole('cell', { name: 'Shampoo' })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Situação'), 'esgotados');
+    expect(screen.queryByRole('cell', { name: 'Shampoo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Ração 2 kg' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Serviços' }));
+    expect(screen.getByLabelText('Situação')).toHaveValue('');
+    await userEvent.click(screen.getByRole('tab', { name: 'Produtos' }));
+    expect(screen.getByLabelText('Situação')).toHaveValue('esgotados');
   });
 });

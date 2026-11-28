@@ -55,11 +55,12 @@ export function Janela({ aberto, aoFechar, titulo, rotulo, children }: Props) {
             <Icone nome="close" tamanho={20} />
           </button>
           {titulo && (
-            <h2 id="janela-titulo" className="dialogo__titulo">
+            <h2 id="janela-titulo" className="dialogo__titulo janela__titulo">
               {titulo}
             </h2>
           )}
-          {children}
+          {/* Só o conteúdo rola; o X fica parado e os botões do formulário ficam presos embaixo. */}
+          <div className="janela__corpo">{children}</div>
         </div>
       )}
     </dialog>

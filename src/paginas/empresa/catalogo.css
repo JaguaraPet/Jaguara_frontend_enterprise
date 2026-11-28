@@ -53,3 +53,268 @@
   margin: var(--espaco-md) 0 0;
   font: var(--fonte-titulo-2);
 }
+
+/* Todas as abas em linhas: produto com a foto pequena ao lado do nome; inativos mais apagados. */
+.catalogo__filtros {
+  margin-bottom: var(--espaco-md);
+}
+
+.catalogo__linha--inativa td {
+  color: var(--cor-texto-secundario);
+}
+
+.catalogo__com-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+}
+
+.catalogo__miniatura {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.catalogo__produto-foto {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.catalogo__produto-foto--vazia {
+  display: grid;
+  place-items: center;
+  background: var(--cor-destaque-fundo);
+  color: var(--cor-destaque);
+}
+
+.catalogo__produto-foto--grande { width: 96px; height: 96px; }
+.catalogo__foto-linha { display: flex; align-items: center; gap: var(--espaco-lg); flex-wrap: wrap; }
+.catalogo__estoque--esgotado { color: var(--cor-erro); font-weight: 600; }
+
+.catalogo__plano-nome {
+  display: block;
+  font-weight: 600;
+}
+
+/* Sem nada com a busca: a frase e o botão de limpar, centralizados. */
+.catalogo__nada {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-sm);
+  padding: var(--espaco-xl, 32px) var(--espaco-md);
+  border: 1px dashed var(--cor-cartao-borda);
+  border-radius: 14px;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+.catalogo__nada p {
+  margin: 0;
+}
+
+/* Recursos que o serviço ocupa ao mesmo tempo: caixas de marcar lado a lado. */
+.catalogo__exigidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs) var(--espaco-lg);
+  margin: 0;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-padrao);
+}
+
+.catalogo__exigidos legend {
+  padding: 0 var(--espaco-xs);
+  font-weight: 600;
+}
+
+.catalogo__ajuda {
+  flex-basis: 100%;
+  margin: 0;
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+/* Formulário do plano: serviço, vezes por mês e o botão de tirar, numa linha. */
+.catalogo__plano-item {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: var(--espaco-sm);
+  align-items: end;
+  flex-basis: 100%;
+}
+
+/* Entrada e saída da diária (check-in e check-out): os dois horários lado a lado. */
+.catalogo__janela {
+  display: grid;
+  gap: var(--espaco-sm);
+  margin: 0;
+  padding: var(--espaco-md);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 12px;
+}
+
+.catalogo__janela legend {
+  padding: 0 var(--espaco-xs);
+  font-weight: 700;
+}
+
+.catalogo__janela-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--espaco-md);
+}
+
+/* Pets da turma: escolher o pet e pôr na turma, na mesma linha quando cabe. */
+.turma__por {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-sm) var(--espaco-md);
+}
+
+.turma__por .campo__ajuda {
+  flex-basis: 100%;
+}
+
+.turma__lista li {
+  padding: var(--espaco-xs) 0;
+}
+
+/* Diária: escolher entre entrada e saída fixas ou a chegada escolhida pelo tutor. */
+.catalogo__modo-diaria {
+  display: grid;
+  gap: var(--espaco-xs);
+}
+
+.catalogo__modo-diaria .catalogo__ativo {
+  align-items: flex-start;
+}
+
+/* Estoque na lista de produtos: o número abre a janela de entradas, saídas e histórico. */
+.catalogo__estoque {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  min-height: 32px;
+  padding: 0 var(--espaco-sm);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 999px;
+  background: var(--cor-elevado);
+  color: var(--cor-texto);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.catalogo__estoque:hover {
+  border-color: var(--cor-secundaria);
+}
+
+.catalogo__estoque:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.catalogo__estoque[data-situacao='zero'] {
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+}
+
+.catalogo__baixo {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-primaria);
+  font-size: 0.75rem;
+}
+
+.catalogo__sem-estoque {
+  color: var(--cor-texto-secundario);
+}
+
+.catalogo__saldo p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-sm);
+  margin: 0;
+}
+
+.catalogo__saldo strong {
+  font: var(--fonte-titulo-2);
+}
+
+/* Janela do estoque: o saldo, a movimentação e o histórico. */
+.estoque {
+  display: grid;
+  gap: var(--espaco-md);
+  min-width: min(640px, 100%);
+}
+
+.estoque__saldo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-xs) var(--espaco-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.estoque__saldo strong {
+  color: var(--cor-texto);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.estoque__etiqueta {
+  padding: 2px var(--espaco-sm);
+  border-radius: 999px;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-primaria);
+  font: var(--fonte-legenda);
+  font-weight: 700;
+}
+
+.estoque__etiqueta--zero {
+  background: var(--cor-erro);
+  color: #fff;
+}
+
+.estoque__form {
+  display: grid;
+  gap: var(--espaco-sm);
+  padding: var(--espaco-md);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 12px;
+}
+
+.estoque__campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--espaco-sm) var(--espaco-md);
+  align-items: end;
+}
+
+.estoque__previa {
+  margin: 0;
+  font-weight: 700;
+}
+
+.estoque__historico h3 {
+  margin: 0 0 var(--espaco-xs);
+}
+
+.estoque__entra {
+  color: var(--cor-sucesso);
+  font-weight: 700;
+}
+
+.estoque__sai {
+  color: var(--cor-erro);
+  font-weight: 700;
+}

@@ -58,7 +58,7 @@ export function Inicio() {
           <p className="site-sobretitulo">Para tutores e para quem cuida de pets</p>
           <h1>A vida do seu pet num lugar só, levada a qualquer clínica.</h1>
           <p className="site-heroi__texto">
-            O Jaguara liga o tutor à clínica e ao pet shop: agendamento, lembrete, atendimento e
+            O Jaguara liga o tutor à clínica, ao pet shop, ao hotel e à creche: agendamento, lembrete, atendimento e
             carteira de saúde, tudo conversando.
           </p>
           <div className="site-caminhos">
@@ -88,7 +88,7 @@ export function Inicio() {
                 <Icone nome="storefront-outline" />
               </span>
               <h2>Para empresas</h2>
-              <p>Agenda, clientes, atendimento e pagamentos para clínicas e pet shops.</p>
+              <p>Agenda, estadias, produtos, clientes e pagamentos para clínicas, pet shops, hotéis e creches.</p>
               <div className="site-caminho__acoes">
                 <Link className="site-botao" to={caminhoSite('/empresas')}>
                   Conhecer o Enterprise
@@ -153,7 +153,7 @@ export function Inicio() {
       <section className="site-secao site-faixa" aria-labelledby="titulo-empresas">
         <div className="site-secao__conteudo site-faixa__conteudo">
           <div>
-            <p className="site-sobretitulo">Para clínicas e pet shops</p>
+            <p className="site-sobretitulo">Para clínicas, pet shops, hotéis e creches</p>
             <h2 id="titulo-empresas">A agenda que enche sozinha e o cliente que não falta</h2>
             <p>
               Lembrete com confirmação, pedidos pelo app, atendimento que vira carteira de vacinação e a

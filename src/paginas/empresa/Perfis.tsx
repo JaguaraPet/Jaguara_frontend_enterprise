@@ -7,6 +7,7 @@ import { Alerta, Botao, Campo, Cartao } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import '../admin/admin.css';
+import { AbasDoGrupo } from './AbasDoGrupo';
 
 type Perfil = components['schemas']['PerfilDaEmpresa'];
 type Permissao = { codigo: string; modulo: string; descricao: string };
@@ -116,7 +117,8 @@ export function Perfis() {
 
   return (
     <div className="pagina pagina--tela">
-      <h1>Perfis de acesso</h1>
+      <h1>Equipe</h1>
+      <AbasDoGrupo grupo="equipe" />
       <p>Cada funcionário usa um perfil, e o perfil define o que ele vê e faz no Jaguara.</p>
       {perfis === null ? (
         <p role="status">Carregando…</p>
@@ -135,7 +137,11 @@ export function Perfis() {
           </label>
           {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
           {protegido && (
-            <Alerta tipo="info" titulo="Perfil da conta da empresa" mensagem="O Proprietário tem todas as permissões e não pode ser alterado." />
+            <Alerta
+              tipo="info"
+              titulo="Perfil da conta da empresa"
+              mensagem="O Proprietário é só da conta que criou a empresa e assina o plano: tem todas as permissões, inclusive excluir a conta, e não pode ser alterado nem dado à equipe. Para dar acesso total a alguém da equipe, use o perfil Administrador (tudo, menos excluir a conta). Ninguém da equipe consegue dar a outra pessoa um perfil com mais acesso do que o próprio."
+            />
           )}
           {!edita && <Alerta tipo="info" titulo="Somente leitura" mensagem="Seu perfil pode ver, mas não alterar, os perfis de acesso." />}
           <Cartao titulo={perfil ? perfil.nome : 'Novo perfil'} subtitulo={perfil?.descricao} className="perfis__cartao preenche preenche--rola">

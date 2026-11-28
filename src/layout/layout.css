@@ -2,7 +2,8 @@
 .layout {
   min-height: calc(100vh / var(--zoom, 1));
   display: grid;
-  grid-template-columns: 240px 1fr;
+  /* O menu cresce até caber o item mais comprido numa linha só ("Atividade da equipe"). */
+  grid-template-columns: minmax(240px, max-content) 1fr;
   grid-template-rows: auto 1fr;
   grid-template-areas:
     'topo topo'
@@ -254,8 +255,11 @@
   border-color: var(--cor-branco) !important;
 }
 
+/* No hover, fica amarela (no escuro, a superfície é verde-escura e o texto sumia). */
 .barra-demonstracao__opiniao:hover {
-  background: var(--cor-superficie) !important;
+  background: var(--cor-primaria) !important;
+  border-color: var(--cor-primaria) !important;
+  color: var(--cor-sobre-primaria) !important;
 }
 
 .layout__empresa {
@@ -308,8 +312,27 @@
   transition: transform 0.2s ease;
 }
 
-.layout__grupo--recolhida .layout__grupo-titulo .icone {
+.layout__grupo--recolhida .layout__grupo-titulo .icone,
+.layout__grupo--so-atual .layout__grupo-titulo .icone {
   transform: rotate(-90deg);
+}
+
+/* Fechada com a tela aberta dentro: só ela aparece, entrando de leve. */
+.layout__grupo--so-atual .layout__grupo-corpo li {
+  animation: menu-so-atual 0.22s ease;
+}
+
+@keyframes menu-so-atual {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout__grupo--so-atual .layout__grupo-corpo li {
+    animation: none;
+  }
 }
 
 /* Identidade Selvagem: a estampa do fundo vem do :root; menu e topo translúcidos por cima. */
@@ -477,21 +500,27 @@
     height: 40px;
   }
 
+  /* Só a pata, centrada no quadrado: o texto "Jaguara" some sem ocupar linha nenhuma. */
   .layout__marca {
-    display: grid;
-    place-items: center;
+    position: relative;
+    display: block;
     flex-shrink: 0;
     width: 36px;
     height: 36px;
+    overflow: hidden;
     border-radius: 10px;
     background: var(--cor-primaria);
+    color: transparent;
     font-size: 0;
+    line-height: 0;
   }
 
   .layout__marca::before {
-    width: 20px;
-    height: 20px;
-    margin: 0;
+    position: absolute;
+    inset: 0;
+    width: 22px;
+    height: 22px;
+    margin: auto;
     vertical-align: 0;
     color: var(--cor-sobre-primaria);
   }
@@ -697,4 +726,310 @@
 
 .layout__menu a.active svg {
   color: inherit;
+}
+
+/*
+ * Favoritos (25/11): a estrela aparece ao passar o mouse em cada tela do menu; as favoritas vão
+ * para a seção do topo. Na própria tela favorita a estrela fica sempre acesa.
+ */
+.layout__menu li {
+  position: relative;
+}
+
+.layout__menu li > a {
+  padding-right: 40px;
+}
+
+.layout__favoritar {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  opacity: 0;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.layout__menu li:hover .layout__favoritar,
+.layout__favoritar:focus-visible,
+.layout__favoritar[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.layout__favoritar[aria-pressed='true'] {
+  color: var(--cor-destaque);
+}
+
+.layout__favoritar:hover {
+  background: var(--cor-destaque-fundo);
+}
+
+/* Sobre a tela aberta (fundo amarelo), a estrela usa a cor do texto dela. */
+.layout__menu li:has(> a.active) .layout__favoritar {
+  color: var(--cor-sobre-primaria);
+}
+
+.layout__grupo-titulo--fixo {
+  justify-content: flex-start;
+  gap: 6px;
+  color: var(--cor-destaque);
+  cursor: default;
+}
+
+/* No celular não há mouse: a estrela fica sempre à vista, mais discreta. */
+@media (hover: none) {
+  .layout__favoritar {
+    opacity: 0.55;
+  }
+}
+
+/* Item do menu sempre numa linha; o espaço da direita é da estrela de favoritar. */
+@media (min-width: 769px) {
+  .layout__menu a {
+    white-space: nowrap;
+    padding-right: 40px;
+  }
+}
+
+/* Seção do menu abre e fecha deslizando: a altura vai de 0 ao conteúdo pelo grid. */
+.layout__grupo-corpo {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.25s ease, opacity 0.2s ease;
+}
+
+.layout__grupo-corpo > ul {
+  min-height: 0;
+  overflow: hidden;
+  /* Folga para o contorno de foco não ser cortado. */
+  margin: -4px;
+  padding: 4px;
+}
+
+.layout__grupo--recolhida .layout__grupo-corpo {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout__grupo-corpo {
+    transition: none;
+  }
+}
+
+/*
+ * Tela no meio (escolha do Ricardo em 25/11): o conteúdo fica centralizado no espaço ao lado do
+ * menu, até 1180 px, em vez de colar na esquerda num monitor grande.
+ */
+.layout__conteudo > .pagina:not(.pagina--formulario) {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+/* Botão do pé do menu: recolhe para uma faixa de ícones (e abre de novo). */
+.layout__estreitar {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-md);
+  width: 100%;
+  min-height: 40px;
+  margin-top: var(--espaco-lg);
+  padding: 0 var(--espaco-md);
+  border: 1px dashed var(--cor-borda);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.layout__estreitar:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.layout__estreitar:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .layout__estreitar {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+  .layout {
+    transition: grid-template-columns 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .layout--estreito {
+    grid-template-columns: 72px 1fr;
+  }
+
+  .layout--estreito .layout__menu {
+    padding-inline: var(--espaco-sm);
+  }
+
+  /* Só os ícones: os nomes ficam para o leitor de tela e aparecem num balão ao passar o mouse. */
+  .layout--estreito .layout__item-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .layout--estreito .layout__menu a,
+  .layout--estreito .layout__estreitar {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  .layout--estreito .layout__grupo-titulo,
+  .layout--estreito .layout__favoritar {
+    display: none;
+  }
+
+  .layout--estreito .layout__grupo-corpo {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .layout {
+    transition: none;
+  }
+}
+
+/*
+ * Menu em três partes: Favoritos presos no topo, as seções no meio (só elas rolam) e o botão de
+ * recolher preso no pé, sempre à vista, qualquer que seja o tamanho da tela.
+ */
+.layout__menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.layout__menu-meio {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-borda) transparent;
+  /* Folga para o contorno de foco e o hover não serem cortados. */
+  margin-inline: calc(-1 * var(--espaco-xs));
+  padding-inline: var(--espaco-xs);
+}
+
+.layout__grupo--favoritos {
+  flex-shrink: 0;
+  padding-bottom: var(--espaco-md);
+  margin-bottom: var(--espaco-md);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.layout__menu-meio > .layout__grupo:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.layout__estreitar {
+  flex-shrink: 0;
+  margin-top: var(--espaco-md);
+}
+
+@media (min-width: 769px) {
+  .layout__menu {
+    position: sticky;
+    top: 61px;
+    align-self: start;
+    height: calc(100vh / var(--zoom, 1) - 61px);
+    padding-bottom: var(--espaco-md);
+  }
+}
+
+/* No celular a gaveta só aparece aberta (o display: flex acima venceria o display: none do início). */
+@media (max-width: 768px) {
+  .layout__menu:not(.layout__menu--aberto) {
+    display: none;
+  }
+
+  .layout__menu--aberto {
+    display: flex;
+    overflow: hidden;
+  }
+}
+
+/*
+ * Impressão e "Salvar em PDF" de qualquer tela da Enterprise: sai só o conteúdo, sem menu, topo,
+ * faixa de demonstração e botões; fundo branco e a tela em largura total.
+ */
+.so-impressao {
+  display: none;
+}
+
+@media print {
+  .layout__menu,
+  .layout__topo,
+  .barra-demonstracao,
+  .layout__veu,
+  .nao-imprimir,
+  .dica {
+    display: none !important;
+  }
+
+  .so-impressao {
+    display: block;
+  }
+
+  html,
+  body,
+  .layout {
+    background: #fff !important;
+    zoom: 1 !important;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .layout__conteudo {
+    padding: 0;
+  }
+
+  .layout__conteudo > .pagina:not(.pagina--formulario) {
+    max-width: none;
+  }
+
+  .preenche,
+  .preenche--rola,
+  .pagina--tela {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
 }

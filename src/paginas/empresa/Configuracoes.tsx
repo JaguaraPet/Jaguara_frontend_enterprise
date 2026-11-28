@@ -27,12 +27,13 @@ const PARTES: { chave: Parte; rotulo: string }[] = [
 ];
 
 const ESCALAS: { valor: PreferenciaEscala; rotulo: string }[] = [
-  { valor: 'auto', rotulo: 'Automático' },
+  { valor: '80', rotulo: '80%' },
   { valor: '90', rotulo: '90%' },
-  { valor: '100', rotulo: '100%' },
+  { valor: '100', rotulo: '100% (padrão)' },
   { valor: '110', rotulo: '110%' },
   { valor: '125', rotulo: '125%' },
   { valor: '150', rotulo: '150%' },
+  { valor: 'auto', rotulo: 'Automático' },
 ];
 
 const TEMAS: { valor: PreferenciaTema; rotulo: string; icone: NomeIcone; detalhe: string }[] = [
@@ -97,7 +98,7 @@ export function Configuracoes({ aba = 'dados', partes: so }: { aba?: Parte; part
               Tamanho da tela
             </h2>
             <p className="configuracoes__tema-detalhe">
-              No automático, tudo cresce em monitores grandes para não sobrar espaço vazio
+              O padrão é 100%. No automático, tudo cresce em monitores grandes
               {escala === 'auto' ? ` (agora em ${Math.round(fatorDaEscala('auto') * 100)}%)` : ''}.
             </p>
             <div className="configuracoes__escalas" role="radiogroup" aria-labelledby="titulo-escala">

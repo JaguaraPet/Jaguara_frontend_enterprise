@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -42,7 +43,7 @@ describe('UC-17 · Indicadores na web', () => {
       tipo: 'EMPRESA',
       perfil: 'Proprietário',
       empresaId,
-      permissoes: ['relatorio:ler'],
+      permissoes: ['relatorio:ler', 'financeiro:ler'],
     });
   }
 
@@ -57,7 +58,11 @@ describe('UC-17 · Indicadores na web', () => {
         return json(dados);
       }),
     );
-    render(<Indicadores hoje={new Date(2026, 10, 22)} />);
+    render(
+      <MemoryRouter>
+        <Indicadores hoje={new Date(2026, 10, 22)}  />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('42')).toBeInTheDocument();
     expect(screen.getByText('87,5%')).toBeInTheDocument();
     expect(screen.getByText(/3\.150,50/)).toBeInTheDocument();
@@ -82,7 +87,11 @@ describe('UC-17 · Indicadores na web', () => {
         json({ title: 'Acesso negado', detail: 'Os indicadores mostram só os dados da sua empresa.' }, 403),
       ),
     );
-    render(<Indicadores hoje={new Date(2026, 10, 22)} />);
+    render(
+      <MemoryRouter>
+        <Indicadores hoje={new Date(2026, 10, 22)}  />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('Indicadores indisponíveis')).toBeInTheDocument();
     expect(screen.getByText('Os indicadores mostram só os dados da sua empresa.')).toBeInTheDocument();
     expect(screen.queryByText('Atendimentos realizados', { selector: 'span' })).not.toBeInTheDocument();
