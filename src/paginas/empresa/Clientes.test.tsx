@@ -185,4 +185,61 @@ describe('UC-21 · Clientes na web', () => {
       },
     ]);
   });
+
+  it('UC-21 passos 5 e 9: deve imprimir o termo e mostrar o comprovante com o QR de revogação', async () => {
+    entrar();
+    const abertos: string[] = [];
+    vi.spyOn(window, 'open').mockImplementation((url) => {
+      abertos.push(String(url));
+      return null;
+    });
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:termo', revokeObjectURL: () => undefined }));
+    const pedidos: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request | string) => {
+        if (typeof entrada === 'string') return new Response(null, { status: 200 });
+        const url = new URL(entrada.url);
+        pedidos.push(`${entrada.method} ${url.pathname}${url.search}`);
+        if (url.pathname.endsWith('/termo-impressao')) {
+          return new Response(new Blob(['%PDF']), { headers: { 'Content-Type': 'application/pdf' } });
+        }
+        if (entrada.method === 'POST') {
+          return json(
+            {
+              id: 'c9',
+              nome: 'Lia Prado',
+              consentimento: 'VIGENTE',
+              urlEnvioTermo: 'https://s3/termo',
+              linkRevogacao: 'https://app.jaguarapet.com.br/termo/abc',
+            },
+            201,
+          );
+        }
+        if (url.pathname.endsWith('/e1')) return json({ nomeFantasia: 'Clínica Onça' });
+        return json([]);
+      }),
+    );
+    render(
+      <MemoryRouter initialEntries={['/clientes/novo']}>
+        <Routes>
+          <Route path="/clientes/novo" element={<NovoCliente />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await userEvent.type(await screen.findByLabelText('Nome'), 'Lia Prado');
+    await userEvent.click(screen.getByLabelText('O cliente assinou o termo no balcão'));
+    await userEvent.click(screen.getByRole('button', { name: 'Imprimir o termo' }));
+    await vi.waitFor(() => expect(abertos).toEqual(['blob:termo']));
+    expect(pedidos.find((p) => p.includes('/termo-impressao'))).toMatch(/nome=Lia(\+|%20)Prado/);
+
+    await userEvent.upload(
+      screen.getByLabelText('Termo assinado (PDF ou foto, até 10 MB)'),
+      new File(['%PDF'], 'termo.pdf', { type: 'application/pdf' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Cadastrar cliente' }));
+    expect(await screen.findByText('Comprovante de consentimento')).toBeInTheDocument();
+    expect(screen.getByText('https://app.jaguarapet.com.br/termo/abc')).toBeInTheDocument();
+    expect(screen.getByText('Clínica Onça')).toBeInTheDocument();
+  });
 });

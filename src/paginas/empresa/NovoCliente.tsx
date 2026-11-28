@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { enviarArquivo } from '../../api/arquivos';
@@ -6,6 +6,7 @@ import { api } from '../../api/cliente';
 import { Alerta, Botao, Campo, Cartao, Icone } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
+import { ComprovanteConsentimento } from './ComprovanteConsentimento';
 import '../admin/admin.css';
 import './clientes.css';
 
@@ -27,6 +28,46 @@ export function NovoCliente() {
   const [termo, setTermo] = useState<File | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<{ titulo: string; mensagem?: string } | null>(null);
+  const [baixandoTermo, setBaixandoTermo] = useState(false);
+  const [nomeEmpresa, setNomeEmpresa] = useState('a empresa');
+
+  useEffect(() => {
+    if (!empresaId) return;
+    let ativo = true;
+    void api
+      .GET('/empresas/{empresaId}', { params: { path: { empresaId } } })
+      .then(({ data }) => {
+        if (ativo && data?.nomeFantasia) setNomeEmpresa(data.nomeFantasia);
+      })
+      .catch(() => undefined);
+    return () => {
+      ativo = false;
+    };
+  }, [empresaId]);
+  const [comprovante, setComprovante] = useState<{ cliente: string; link: string; dataHora: string; termoEnviado: boolean } | null>(
+    null,
+  );
+
+  /** UC-21 passo 5: abre o termo vigente em PDF, já com o nome e o CPF digitados, para imprimir. */
+  async function imprimirTermo() {
+    setBaixandoTermo(true);
+    const { data, error } = await api.GET('/empresas/{empresaId}/clientes/termo-impressao', {
+      params: {
+        path: { empresaId },
+        query: { ...(form.nome.trim() ? { nome: form.nome.trim() } : {}), ...(form.cpf.trim() ? { cpf: form.cpf.trim() } : {}) },
+      },
+      headers: { Accept: 'application/pdf' },
+      parseAs: 'blob',
+    });
+    setBaixandoTermo(false);
+    if (error || !data) {
+      setErro({ titulo: 'Não foi possível gerar o termo', mensagem: mensagemDoErro(error) });
+      return;
+    }
+    const url = URL.createObjectURL(data as Blob);
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 
   const voltarComAviso = (aviso: AvisoCliente) => void navegar('/clientes', { state: { avisoCliente: aviso } });
 
@@ -52,18 +93,28 @@ export function NovoCliente() {
           : {}),
       },
     });
-    if (!error && data?.urlEnvioTermo && termo && !(await enviarArquivo(data.urlEnvioTermo, termo))) {
-      setSalvando(false);
+    const termoEnviado = !(!error && data?.urlEnvioTermo && termo && !(await enviarArquivo(data.urlEnvioTermo, termo)));
+    setSalvando(false);
+    if (error) {
+      setErro({ titulo: 'Cliente não cadastrado', mensagem: mensagemDoErro(error) });
+      return;
+    }
+    // UC-21 passo 9: no balcão, o comprovante com o QR de revogação aparece na hora.
+    if (data?.linkRevogacao) {
+      setComprovante({
+        cliente: data.nome ?? form.nome,
+        link: data.linkRevogacao,
+        dataHora: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+        termoEnviado,
+      });
+      return;
+    }
+    if (!termoEnviado && data) {
       voltarComAviso({
         tipo: 'alerta',
         titulo: `${data.nome} cadastrado, mas o termo não foi enviado`,
         mensagem: 'Use "Anexar termo" na lista para enviar a cópia de novo.',
       });
-      return;
-    }
-    setSalvando(false);
-    if (error) {
-      setErro({ titulo: 'Cliente não cadastrado', mensagem: mensagemDoErro(error) });
       return;
     }
     voltarComAviso(
@@ -75,6 +126,34 @@ export function NovoCliente() {
             mensagem:
               'Enviamos o link do termo ao contato do cliente. Até ele concordar, o cadastro guarda só nome e contato e é excluído em 7 dias.',
           },
+    );
+  }
+
+  if (comprovante) {
+    return (
+      <div className="pagina pagina--formulario">
+        <h1>Cliente cadastrado</h1>
+        <Alerta
+          tipo={comprovante.termoEnviado ? 'sucesso' : 'alerta'}
+          titulo={`${comprovante.cliente} cadastrado com o consentimento vigente`}
+          mensagem={
+            comprovante.termoEnviado
+              ? 'A cópia do termo assinado ficou anexada.'
+              : 'A cópia do termo não foi enviada. Use "Anexar termo" na lista para enviar de novo.'
+          }
+        />
+        <ComprovanteConsentimento
+          cliente={comprovante.cliente}
+          empresa={nomeEmpresa}
+          link={comprovante.link}
+          dataHora={comprovante.dataHora}
+        />
+        <p className="admin__acoes">
+          <Link className="botao-link botao-link--primaria" to="/clientes">
+            Voltar para os clientes
+          </Link>
+        </p>
+      </div>
     );
   }
 
@@ -110,6 +189,14 @@ export function NovoCliente() {
               O cliente assinou o termo no balcão
             </label>
           </fieldset>
+          {meio === 'ASSINATURA_PRESENCIAL' && (
+            <div className="clientes__termo">
+              <p>Imprima o termo, colha a assinatura do cliente e anexe a cópia (foto ou PDF).</p>
+              <Botao variante="secundaria" carregando={baixandoTermo} onClick={() => void imprimirTermo()}>
+                Imprimir o termo
+              </Botao>
+            </div>
+          )}
           {meio === 'ASSINATURA_PRESENCIAL' && (
             <label className="admin__selecao">
               Termo assinado (PDF ou foto, até 10 MB)

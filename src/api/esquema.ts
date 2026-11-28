@@ -6068,6 +6068,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/empresas/{empresaId}/clientes/termo-impressao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                empresaId: components["parameters"]["EmpresaId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Termo de consentimento em PDF para assinar no balcão (UC-21 passo 5)
+         * @description Termo vigente com os dados da empresa e, se informados, o nome e o CPF do cliente, com espaço para a data e a assinatura.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    nome?: string;
+                    cpf?: string;
+                };
+                header?: never;
+                path: {
+                    empresaId: components["parameters"]["EmpresaId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description PDF do termo. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                409: components["responses"]["Conflito"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/empresas/{empresaId}/clientes/{clienteId}": {
         parameters: {
             query?: never;
@@ -10207,6 +10254,11 @@ export interface components {
             possuiTermoAnexado?: boolean;
             /** @description Só com o consentimento vigente (RN41). */
             observacoes?: string;
+            /**
+             * Format: uri
+             * @description Link de revogação do comprovante, para o QR (só na resposta do cadastro presencial, UC-21 passo 9).
+             */
+            linkRevogacao?: string;
             /**
              * Format: uri
              * @description URL para enviar a cópia do termo com PUT (só na resposta do cadastro com evidenciaArquivo).
