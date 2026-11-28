@@ -8830,7 +8830,32 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Excluir integração (UC-27)
+         * @description Recusa (409 INTEGRACAO_EM_USO) enquanto houver webhook ligado a ela.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    integracaoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Integração excluída e auditada. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+                409: components["responses"]["Conflito"];
+            };
+        };
         options?: never;
         head?: never;
         /** Alterar integração (UC-27) */
@@ -9006,10 +9031,31 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Excluir webhook (UC-30) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    webhookId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Webhook excluído e auditado; os avisos param na hora. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
         options?: never;
         head?: never;
-        /** Ativar, desativar ou mudar os eventos do webhook (UC-30) */
+        /** Ativar, desativar ou mudar a URL e os eventos do webhook (UC-30) */
         patch: {
             parameters: {
                 query?: never;
@@ -9023,6 +9069,11 @@ export interface paths {
                 content: {
                     "application/json": {
                         ativo?: boolean;
+                        /**
+                         * Format: uri
+                         * @description Só HTTPS.
+                         */
+                        url?: string;
                         eventos?: string[];
                     };
                 };
