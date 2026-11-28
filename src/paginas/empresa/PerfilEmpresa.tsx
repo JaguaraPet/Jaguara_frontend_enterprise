@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { enviarArquivo } from '../../api/arquivos';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo } from '../../componentes';
@@ -54,6 +55,40 @@ export function PerfilEmpresa() {
       ativo = false;
     };
   }, [empresaId]);
+
+  const [enviandoLogo, setEnviandoLogo] = useState(false);
+
+  async function recarregarPerfil() {
+    const { data } = await api.GET('/empresas/{empresaId}/perfil-publico', { params: { path: { empresaId } } });
+    if (data) setPerfil(data);
+  }
+
+  /** Logo: prepara o envio, manda o arquivo direto ao armazenamento e mostra a nova. */
+  async function trocarLogo(arquivo: File) {
+    setEnviandoLogo(true);
+    const { data, error } = await api.POST('/empresas/{empresaId}/logo', {
+      params: { path: { empresaId } },
+      body: { nomeArquivo: arquivo.name, tamanhoBytes: Math.max(1, arquivo.size) },
+    });
+    const ok = !error && !!data && (await enviarArquivo(data.urlEnvio, arquivo));
+    setEnviandoLogo(false);
+    if (!ok) {
+      setAviso({ tipo: 'erro', titulo: 'Logo não enviada', mensagem: error ? mensagemDoErro(error) : 'Confira a conexão e tente de novo.' });
+      return;
+    }
+    await recarregarPerfil();
+    setAviso({ tipo: 'sucesso', titulo: 'Logo atualizada', mensagem: 'Ela aparece na sua página, no app e no topo do sistema.' });
+  }
+
+  async function tirarLogo() {
+    const { error } = await api.DELETE('/empresas/{empresaId}/logo', { params: { path: { empresaId } } });
+    if (error) {
+      setAviso({ tipo: 'erro', titulo: 'Logo não removida', mensagem: mensagemDoErro(error) });
+      return;
+    }
+    await recarregarPerfil();
+    setAviso({ tipo: 'sucesso', titulo: 'Logo removida', mensagem: 'A página volta a mostrar só o nome.' });
+  }
 
   function mudar<K extends keyof Perfil>(campo: K, valor: Perfil[K]) {
     setPerfil((p) => (p ? { ...p, [campo]: valor } : p));
@@ -126,6 +161,39 @@ export function PerfilEmpresa() {
       >
         <section className="perfil-empresa__bloco" aria-labelledby="titulo-pagina" hidden={parte !== 'pagina'}>
           <h2 id="titulo-pagina">Sua página</h2>
+          <div className="perfil-empresa__logo">
+            {perfil.logoUrl ? (
+              <img src={perfil.logoUrl} alt={`Logo de ${perfil.nomeFantasia}`} />
+            ) : (
+              <span className="perfil-empresa__sem-logo" aria-hidden="true">
+                {perfil.nomeFantasia.slice(0, 1)}
+              </span>
+            )}
+            <div className="perfil-empresa__logo-acoes">
+              <p className="pagina__descricao">
+                {perfil.logoUrl ? 'A logo aparece na sua página, no app e no topo do sistema.' : 'Sem logo, mostramos a inicial do nome.'}
+              </p>
+              <label className="botao botao--secundaria">
+                {enviandoLogo ? 'Enviando…' : perfil.logoUrl ? 'Trocar a logo' : 'Enviar a logo'}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/heic"
+                  className="visualmente-oculto"
+                  disabled={enviandoLogo}
+                  onChange={(e) => {
+                    const arquivo = e.target.files?.[0];
+                    e.target.value = '';
+                    if (arquivo) void trocarLogo(arquivo);
+                  }}
+                />
+              </label>
+              {perfil.logoUrl && (
+                <Botao variante="texto" onClick={() => void tirarLogo()}>
+                  Tirar a logo
+                </Botao>
+              )}
+            </div>
+          </div>
           <Campo
             rotulo="Endereço da página"
             ajuda={`Fica assim: ${linkPagina}. Use letras minúsculas, números e hífens.`}

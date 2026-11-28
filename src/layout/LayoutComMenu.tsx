@@ -42,7 +42,7 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
     (item) => !item.permissao || usuario?.permissoes.includes(item.permissao),
   );
   const grupos = [...new Set(visiveis.map((item) => item.grupo ?? ''))];
-  const nomeEmpresa = useNomeEmpresa(usuario?.empresaId ?? null);
+  const empresa = useNomeEmpresa(usuario?.empresaId ?? null);
   // O React Router guarda a posição no histórico (idx); acima de 0 há uma página anterior no sistema.
   useLocation();
   const podeVoltar = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
@@ -67,7 +67,12 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
         <p className="layout__marca">
           Jaguara <span>{area}</span>
         </p>
-        {nomeEmpresa && <p className="layout__empresa">{nomeEmpresa}</p>}
+        {empresa && (
+          <p className="layout__empresa">
+            {empresa.logoUrl && <img className="layout__logo" src={empresa.logoUrl} alt="" />}
+            {empresa.nome}
+          </p>
+        )}
         <div className="layout__usuario">
           <Link className="layout__pessoa" to={configuracoes ? `${configuracoes}?aba=dados` : '#'} title={conta?.email}>
             {conta?.nome && <strong>{conta.nome}</strong>}
@@ -121,20 +126,20 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
 }
 
 /** Nome fantasia da empresa do usuário, para o topo mostrar de quem é o sistema. */
-function useNomeEmpresa(empresaId: string | null): string | null {
-  const [nome, setNome] = useState<string | null>(null);
+function useNomeEmpresa(empresaId: string | null): { nome: string; logoUrl?: string } | null {
+  const [empresa, setEmpresa] = useState<{ nome: string; logoUrl?: string } | null>(null);
   useEffect(() => {
     if (!empresaId) return;
     let ativo = true;
     void api
       .GET('/empresas/{empresaId}', { params: { path: { empresaId } } })
       .then(({ data }) => {
-        if (ativo && data) setNome(data.nomeFantasia ?? null);
+        if (ativo && data?.nomeFantasia) setEmpresa({ nome: data.nomeFantasia, logoUrl: data.logoUrl });
       })
       .catch(() => undefined);
     return () => {
       ativo = false;
     };
   }, [empresaId]);
-  return nome;
+  return empresa;
 }

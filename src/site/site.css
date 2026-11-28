@@ -793,3 +793,9 @@
   gap: var(--espaco-sm);
   margin-top: var(--espaco-sm);
 }
+
+.site-vitrine__avatar--logo {
+  object-fit: contain;
+  background: var(--cor-elevado);
+  border: 1px solid var(--cor-cartao-borda);
+}

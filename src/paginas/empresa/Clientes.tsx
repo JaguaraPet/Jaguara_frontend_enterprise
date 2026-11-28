@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { enviarArquivo } from '../../api/arquivos';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
@@ -24,16 +25,6 @@ const CONSENTIMENTO: Record<string, string> = {
 };
 
 const VAZIO = { nome: '', cpf: '', telefone: '', email: '', observacoes: '' };
-
-/** Envia o arquivo direto ao armazenamento pela URL assinada; devolve se deu certo. */
-async function enviarArquivo(url: string, arquivo: File): Promise<boolean> {
-  try {
-    const r = await fetch(url, { method: 'PUT', body: arquivo, headers: { 'Content-Type': arquivo.type || 'application/octet-stream' } });
-    return r.ok;
-  } catch {
-    return false;
-  }
-}
 
 /** Clientes da empresa com o consentimento do termo (UC-21, RN41, ADR-010). */
 export function Clientes() {
