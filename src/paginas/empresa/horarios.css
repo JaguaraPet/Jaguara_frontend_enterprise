@@ -1,7 +1,24 @@
 /* Horários de atuação (UC-24): um dia por linha, faixas de horário lado a lado. */
 .horarios__dono {
-  max-width: 360px;
-  margin-bottom: var(--espaco-lg);
+  flex: 0 1 360px;
+}
+
+/* Escolha do profissional à esquerda e o botão de novo horário à direita, como nas outras listas. */
+.horarios__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-md);
+}
+
+.horarios__novo {
+  margin-left: auto;
+}
+
+.horarios__nota {
+  margin: var(--espaco-md) 0 0;
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
 }
 
 .horarios__formulario {
@@ -55,6 +72,75 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Plantão (UC-24 FA7): lua e etiqueta no dia em que começa; no dia seguinte, a continuação tracejada. */
+.horarios__semana ul li.horarios__plantao {
+  background: var(--cor-suave-info);
+}
+
+.horarios__semana ul li > span {
+  white-space: nowrap;
+}
+
+.horarios__plantao > svg,
+.horarios__continua > svg {
+  flex-shrink: 0;
+  color: var(--cor-secundaria);
+}
+
+.horarios__etiqueta {
+  padding: 2px var(--espaco-sm);
+  border-radius: 999px;
+  background: var(--cor-secundaria);
+  color: var(--cor-fundo);
+  font: var(--fonte-legenda);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.horarios__semana ul li.horarios__continua {
+  min-height: var(--alvo-toque-minimo);
+  border: 1px dashed var(--cor-secundaria);
+  background: transparent;
+}
+
+.horarios__origem {
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+.horarios__aviso-plantao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+  margin: var(--espaco-md) 0 0;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-suave-info);
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.horarios__aviso-plantao svg {
+  flex-shrink: 0;
+  color: var(--cor-secundaria);
+}
+
 .horarios__vazio {
   color: var(--cor-texto-secundario);
+}
+
+/* Celular: o dia em cima e os horários embaixo, para Alterar e Remover caberem na largura. */
+@media (max-width: 600px) {
+  .horarios__semana > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-xs);
+  }
+
+  .horarios__semana ul li {
+    flex-wrap: wrap;
+  }
+
+  .horarios__novo {
+    margin-left: 0;
+  }
 }

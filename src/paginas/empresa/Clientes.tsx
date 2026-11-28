@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { enviarArquivo } from '../../api/arquivos';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao } from '../../componentes';
+import { Alerta, Botao, Campo, Dialogo, Icone } from '../../componentes';
 import { Paginacao } from '../../componentes/Paginacao';
 import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from '../admin/erros';
@@ -13,19 +13,17 @@ import '../admin/admin.css';
 import '../admin/logs.css';
 import './clientes.css';
 import { ImportarClientes } from './ImportarClientes';
+import type { AvisoCliente } from './NovoCliente';
 
 type Cliente = components['schemas']['Cliente'];
 type Especie = components['schemas']['Especie'];
-type Meio = 'LINK_DIGITAL' | 'ASSINATURA_PRESENCIAL';
-type Aviso = { tipo: 'sucesso' | 'erro' | 'alerta'; titulo: string; mensagem?: string };
+type Aviso = AvisoCliente;
 
 const CONSENTIMENTO: Record<string, string> = {
   PENDENTE: 'Aguardando o aceite',
   VIGENTE: 'Consentimento vigente',
   REVOGADO: 'Revogado',
 };
-
-const VAZIO = { nome: '', cpf: '', telefone: '', email: '', observacoes: '' };
 
 /** Clientes da empresa com o consentimento do termo (UC-21, RN41, ADR-010). */
 export function Clientes() {
@@ -35,18 +33,15 @@ export function Clientes() {
   const [busca, setBusca] = useState('');
   const [lista, setLista] = useState<Cliente[] | null>(null);
   const [especies, setEspecies] = useState<Especie[]>([]);
-  const [form, setForm] = useState(VAZIO);
-  const [meio, setMeio] = useState<Meio>('LINK_DIGITAL');
-  const [salvando, setSalvando] = useState(false);
-  const [aviso, setAviso] = useState<Aviso | null>(null);
+  const volta = useLocation().state as { aviso?: string; avisoCliente?: Aviso } | null;
+  const [aviso, setAviso] = useState<Aviso | null>(
+    volta?.avisoCliente ?? (volta?.aviso ? { tipo: 'sucesso', titulo: volta.aviso } : null),
+  );
   const [petDe, setPetDe] = useState<Cliente | null>(null);
   const [pet, setPet] = useState({ nome: '', racaId: '', sexo: 'MACHO' as 'MACHO' | 'FEMEA', castrado: false });
   const [revogando, setRevogando] = useState<Cliente | null>(null);
   const [versao, setVersao] = useState(0);
-  const [novo, setNovo] = useState(false);
-  const [termo, setTermo] = useState<File | null>(null);
   const [importando, setImportando] = useState(false);
-  const avisoDeOutraTela = (useLocation().state as { aviso?: string } | null)?.aviso;
 
   useEffect(() => {
     if (!empresaId) return;
@@ -63,61 +58,6 @@ export function Clientes() {
       ativo = false;
     };
   }, [empresaId, versao]);
-
-  async function cadastrar(evento: FormEvent) {
-    evento.preventDefault();
-    if (meio === 'ASSINATURA_PRESENCIAL' && !termo) {
-      setAviso({ tipo: 'erro', titulo: 'Anexe o termo assinado', mensagem: 'Escolha o PDF ou a foto do termo que o cliente assinou.' });
-      return;
-    }
-    setSalvando(true);
-    const { data, error } = await api.POST('/empresas/{empresaId}/clientes', {
-      params: { path: { empresaId } },
-      body: {
-        nome: form.nome,
-        meioConsentimento: meio,
-        ...(form.cpf ? { cpf: form.cpf } : {}),
-        ...(form.telefone ? { telefone: form.telefone } : {}),
-        ...(form.email ? { email: form.email } : {}),
-        ...(form.observacoes ? { observacoes: form.observacoes } : {}),
-        ...(meio === 'ASSINATURA_PRESENCIAL' && termo
-          ? { evidenciaArquivo: { nomeArquivo: termo.name, tamanhoBytes: Math.max(1, termo.size) } }
-          : {}),
-      },
-    });
-    if (!error && data?.urlEnvioTermo && termo && !(await enviarArquivo(data.urlEnvioTermo, termo))) {
-      setSalvando(false);
-      setAviso({
-        tipo: 'alerta',
-        titulo: `${data.nome} cadastrado, mas o termo não foi enviado`,
-        mensagem: 'Use "Anexar termo" na lista para enviar a cópia de novo.',
-      });
-      setNovo(false);
-      setForm(VAZIO);
-      setTermo(null);
-      setVersao((v) => v + 1);
-      return;
-    }
-    setSalvando(false);
-    if (error) {
-      setAviso({ tipo: 'erro', titulo: 'Cliente não cadastrado', mensagem: mensagemDoErro(error) });
-      return;
-    }
-    setNovo(false);
-    setTermo(null);
-    setAviso(
-      data?.consentimento === 'VIGENTE'
-        ? { tipo: 'sucesso', titulo: `${data.nome} cadastrado`, mensagem: 'O consentimento está vigente.' }
-        : {
-            tipo: 'alerta',
-            titulo: 'Pré-cadastro aguardando o aceite',
-            mensagem:
-              'Enviamos o link do termo ao contato do cliente. Até ele concordar, o cadastro guarda só nome e contato e é excluído em 7 dias.',
-          },
-    );
-    setForm(VAZIO);
-    setVersao((v) => v + 1);
-  }
 
   async function cadastrarPet(evento: FormEvent) {
     evento.preventDefault();
@@ -191,80 +131,55 @@ export function Clientes() {
           <h1>Clientes</h1>
           <p className="pagina__descricao">Tutores atendidos pela empresa, com e sem o app.</p>
         </div>
-        {podeEditar && !novo && (
+        {podeEditar && (
           <div className="clientes__acoes">
             <Botao variante="secundaria" onClick={() => setImportando((v) => !v)}>
               {importando ? 'Fechar importação' : 'Importar planilha'}
             </Botao>
-            <Botao onClick={() => setNovo(true)}>+ Novo cliente</Botao>
+            <Link className="botao-link botao-link--primaria" to="/clientes/novo">
+              <Icone nome="plus" tamanho={18} />
+              Novo cliente
+            </Link>
           </div>
         )}
       </div>
-      {aviso ? (
-        <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />
-      ) : (
-        avisoDeOutraTela && <Alerta tipo="sucesso" titulo={avisoDeOutraTela} />
-      )}
+      {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
       {importando && podeEditar && <ImportarClientes empresaId={empresaId} aoTerminar={() => setVersao((v) => v + 1)} />}
-      {revogando && (
-        <>
-          <Alerta
-            tipo="alerta"
-            titulo={`Registrar a revogação de ${revogando.nome}?`}
-            mensagem="Use só quando o cliente pedir. Ele é inativado e os dados são anonimizados, exceto o que a lei exige guardar."
-          />
-          <div className="admin__acoes">
-            <Botao onClick={() => void revogar()}>Confirmar revogação</Botao>
+      <Dialogo
+        aberto={!!revogando}
+        titulo={`Registrar a revogação de ${revogando?.nome ?? ''}?`}
+        aoFechar={() => setRevogando(null)}
+        acoes={
+          <>
             <Botao variante="texto" onClick={() => setRevogando(null)}>
               Cancelar
             </Botao>
-          </div>
-        </>
-      )}
-
-      {podeEditar && novo && (
-        <Cartao titulo="Novo cliente" subtitulo="O cliente precisa consentir com o termo da empresa.">
-          <form className="admin__formulario" onSubmit={cadastrar} aria-label="Novo cliente">
-            <Campo rotulo="Nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} required />
-            <Campo rotulo="E-mail" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <Campo rotulo="Telefone" value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} />
-            <Campo rotulo="CPF (opcional)" value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} />
-            <fieldset className="admin__eventos">
-              <legend>Consentimento</legend>
-              <label>
-                <input type="radio" name="meio" checked={meio === 'LINK_DIGITAL'} onChange={() => setMeio('LINK_DIGITAL')} />
-                Enviar o link do termo ao cliente
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="meio"
-                  checked={meio === 'ASSINATURA_PRESENCIAL'}
-                  onChange={() => setMeio('ASSINATURA_PRESENCIAL')}
-                />
-                O cliente assinou o termo no balcão
-              </label>
-            </fieldset>
-            {meio === 'ASSINATURA_PRESENCIAL' && (
-              <label className="admin__selecao">
-                Termo assinado (PDF ou foto, até 10 MB)
-                <input
-                  type="file"
-                  accept="application/pdf,image/*"
-                  onChange={(e) => setTermo(e.target.files?.[0] ?? null)}
-                />
-              </label>
-            )}
-            <Botao type="submit" carregando={salvando}>
-              Cadastrar cliente
+            <Botao variante="perigo" onClick={() => void revogar()}>
+              Confirmar revogação
             </Botao>
-          </form>
-        </Cartao>
-      )}
+          </>
+        }
+      >
+        <p>Use só quando o cliente pedir. Ele é inativado e os dados são anonimizados, exceto o que a lei exige guardar.</p>
+      </Dialogo>
 
-      {petDe && (
-        <Cartao titulo={`Novo pet de ${petDe.nome}`} subtitulo="O pet passa para o tutor quando ele criar a conta.">
-          <form className="admin__formulario" onSubmit={cadastrarPet} aria-label="Novo pet do cliente">
+      <Dialogo
+        aberto={!!petDe}
+        titulo={`Novo pet de ${petDe?.nome ?? ''}`}
+        aoFechar={() => setPetDe(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setPetDe(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-pet-cliente">
+              Cadastrar pet
+            </Botao>
+          </>
+        }
+      >
+        <p>O pet passa para o tutor quando ele criar a conta.</p>
+          <form id="form-pet-cliente" className="dialogo__campos" onSubmit={cadastrarPet} aria-label="Novo pet do cliente">
             <Campo rotulo="Nome do pet" value={pet.nome} onChange={(e) => setPet({ ...pet, nome: e.target.value })} required />
             <label className="admin__selecao">
               Raça
@@ -291,15 +206,8 @@ export function Clientes() {
             <label>
               <input type="checkbox" checked={pet.castrado} onChange={(e) => setPet({ ...pet, castrado: e.target.checked })} /> Castrado
             </label>
-            <div className="admin__acoes">
-              <Botao type="submit">Cadastrar pet</Botao>
-              <Botao variante="texto" onClick={() => setPetDe(null)}>
-                Cancelar
-              </Botao>
-            </div>
           </form>
-        </Cartao>
-      )}
+      </Dialogo>
 
       {lista !== null && lista.length > 0 && (
         <div className="filtros">

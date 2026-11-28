@@ -143,3 +143,29 @@
   padding: 0;
   border: 0;
 }
+
+/* Celular: nome e descrição do perfil um embaixo do outro e as permissões numa coluna só. */
+@media (max-width: 600px) {
+  .perfis__cartao .admin__matriz > .admin__formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin__grupos {
+    columns: 1;
+  }
+}
+
+/* Um fieldset não encolhe abaixo do conteúdo por padrão; aqui o texto quebra a linha. */
+.admin__matriz {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin__matriz fieldset,
+.admin__eventos {
+  min-width: 0;
+}
+
+.admin__eventos label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

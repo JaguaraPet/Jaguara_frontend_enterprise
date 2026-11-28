@@ -47,6 +47,16 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
   useLocation();
   const podeVoltar = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
 
+  // Esc fecha o menu aberto no celular.
+  useEffect(() => {
+    if (!aberto) return;
+    const fechar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAberto(false);
+    };
+    window.addEventListener('keydown', fechar);
+    return () => window.removeEventListener('keydown', fechar);
+  }, [aberto]);
+
   return (
     <div className="layout">
       <header className="layout__topo">
@@ -116,6 +126,9 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
           </div>
         ))}
       </nav>
+      {aberto && (
+        <button type="button" className="layout__veu" aria-label="Fechar o menu" tabIndex={-1} onClick={() => setAberto(false)} />
+      )}
       <main className="layout__conteudo">
         <BarraDemonstracao />
         {extras}

@@ -8,6 +8,7 @@ import { usePaginacao } from '../../componentes/usePaginacao';
 import '../admin/admin.css';
 import '../admin/logs.css';
 import './indicadores.css';
+import './pagamentos.css';
 import { RecebimentoDireto } from './RecebimentoDireto';
 
 type Pagamento = components['schemas']['PagamentoDetalhado'];
@@ -96,7 +97,16 @@ export function Pagamentos() {
 
   return (
     <div className="pagina pagina--tela">
-      <h1>Pagamentos</h1>
+      <div className="pagamentos__topo">
+        <h1>Pagamentos</h1>
+        {lista && lista.length > 0 && (
+          <p className="pagamentos__total">
+            <span>Recebido no filtro</span>
+            <strong>{reais(total)}</strong>
+            <small>{confirmados.length} pagamentos confirmados</small>
+          </p>
+        )}
+      </div>
       <RecebimentoDireto />
       <form className="indicadores__filtros" onSubmit={aplicar} aria-label="Filtrar pagamentos">
         <label className="admin__selecao">
@@ -149,13 +159,6 @@ export function Pagamentos() {
         </>
       ) : (
         <>
-          <div className="indicadores__numeros">
-            <div className="indicadores__numero">
-              <span>Recebido no filtro</span>
-              <strong>{reais(total)}</strong>
-              <small>{confirmados.length} pagamentos confirmados</small>
-            </div>
-          </div>
           <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Pagamentos recebidos" tabIndex={0}>
             <table>
               <thead>

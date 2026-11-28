@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { api, URL_API } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Cartao } from '../../componentes';
@@ -67,8 +69,10 @@ export function Logs() {
     void buscar();
   }
 
+  const paginas = usePaginacao(logs ?? [], 25);
+
   return (
-    <div className="pagina">
+    <div className="pagina pagina--tela">
       <h1>Monitoramento e logs</h1>
       <div className="pagina__grade">
         <Cartao titulo="API" subtitulo="Situação agora">
@@ -109,7 +113,7 @@ export function Logs() {
       ) : logs.length === 0 ? (
         <Alerta tipo="info" titulo="Não há registros para este filtro" />
       ) : (
-        <div className="logs__tabela" role="region" aria-label="Registros de auditoria" tabIndex={0}>
+        <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Registros de auditoria" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -121,7 +125,7 @@ export function Logs() {
               </tr>
             </thead>
             <tbody>
-              {logs.map((log, i) => (
+              {paginas.itens.map((log, i) => (
                 <tr key={`${log.dataHora}-${i}`}>
                   <td>{log.dataHora ? new Date(log.dataHora).toLocaleString('pt-BR') : '-'}</td>
                   <td>
@@ -142,6 +146,13 @@ export function Logs() {
           </table>
         </div>
       )}
+      <Paginacao
+        pagina={paginas.pagina}
+        total={paginas.total}
+        quantidade={paginas.quantidade}
+        aoMudar={paginas.setPagina}
+        rotulo="Páginas de registros"
+      />
     </div>
   );
 }

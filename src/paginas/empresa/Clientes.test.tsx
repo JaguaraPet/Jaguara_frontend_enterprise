@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../../api/sessao';
 import { Clientes } from './Clientes';
 import { EditarCliente } from './EditarCliente';
+import { NovoCliente } from './NovoCliente';
 
 const json = (corpo: unknown, status = 200) =>
   Promise.resolve(
@@ -37,6 +38,18 @@ function servidor(clientes: Record<string, unknown>[], post: (corpo: Record<stri
   return enviados;
 }
 
+function abrirClientes() {
+  render(
+    <MemoryRouter initialEntries={['/clientes']}>
+      <Routes>
+        <Route path="/clientes" element={<Clientes />} />
+        <Route path="/clientes/novo" element={<NovoCliente />} />
+        <Route path="/clientes/:clienteId" element={<EditarCliente />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 describe('UC-21 · Clientes na web', () => {
   afterEach(() => {
     cleanup();
@@ -63,13 +76,10 @@ describe('UC-21 · Clientes na web', () => {
       clientes.push(novo);
       return json({ ...novo, urlEnvioTermo: 'https://s3/termo' }, 201);
     });
-    render(
-      <MemoryRouter>
-        <Clientes />
-      </MemoryRouter>,
-    );
-    await userEvent.click(await screen.findByRole('button', { name: '+ Novo cliente' }));
+    abrirClientes();
     await screen.findByText('Nenhum cliente cadastrado');
+    await userEvent.click(screen.getByRole('link', { name: 'Novo cliente' }));
+    expect(await screen.findByRole('heading', { name: 'Novo cliente' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Nome'), 'Carla Souza');
     await userEvent.type(screen.getByLabelText('E-mail'), 'carla@exemplo.com');
     await userEvent.click(screen.getByLabelText('O cliente assinou o termo no balcão'));
@@ -89,9 +99,10 @@ describe('UC-21 · Clientes na web', () => {
     expect(await screen.findByRole('button', { name: 'Ver o termo assinado de Carla Souza' })).toBeInTheDocument();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Cadastrar pet de Carla Souza' }));
-    await userEvent.type(screen.getByLabelText('Nome do pet'), 'Bolt');
-    await userEvent.selectOptions(screen.getByLabelText('Raça'), 'srd');
-    await userEvent.click(screen.getByRole('button', { name: 'Cadastrar pet' }));
+    const janela = await screen.findByRole('dialog');
+    await userEvent.type(within(janela).getByLabelText('Nome do pet'), 'Bolt');
+    await userEvent.selectOptions(within(janela).getByLabelText('Raça'), 'srd');
+    await userEvent.click(within(janela).getByRole('button', { name: 'Cadastrar pet' }));
     expect(await screen.findByText('Bolt cadastrado para Carla Souza')).toBeInTheDocument();
     expect(enviados[2]).toEqual({
       caminho: '/empresas/e1/clientes/c1/pets',
@@ -105,18 +116,14 @@ describe('UC-21 · Clientes na web', () => {
       { id: 'c2', codigo: 'CLI-002', nome: 'Davi', possuiConta: false, ativo: true, consentimento: 'PENDENTE', linkTermo: 'https://web/termo/abc' },
     ];
     servidor(clientes, () => json({ ...clientes[0], id: 'c3', nome: 'Eva' }, 201));
-    render(
-      <MemoryRouter>
-        <Clientes />
-      </MemoryRouter>,
-    );
-    await userEvent.click(await screen.findByRole('button', { name: '+ Novo cliente' }));
+    abrirClientes();
     const linha = (await screen.findByText('Davi')).closest('tr')!;
     expect(within(linha).getByText('Aguardando o aceite')).toBeInTheDocument();
     expect(within(linha).getByRole('button', { name: 'Cadastrar pet de Davi' })).toBeDisabled();
     expect(within(linha).getByRole('link', { name: 'link do termo' })).toHaveAttribute('href', 'https://web/termo/abc');
 
-    await userEvent.type(screen.getByLabelText('Nome'), 'Eva');
+    await userEvent.click(screen.getByRole('link', { name: 'Novo cliente' }));
+    await userEvent.type(await screen.findByLabelText('Nome'), 'Eva');
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar cliente' }));
     expect(await screen.findByText('Pré-cadastro aguardando o aceite')).toBeInTheDocument();
   });

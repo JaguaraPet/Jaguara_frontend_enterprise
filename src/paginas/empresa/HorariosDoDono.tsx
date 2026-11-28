@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Cartao, Dialogo } from '../../componentes';
+import { Alerta, Botao, Dialogo, Icone } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
 import '../admin/admin.css';
 import './horarios.css';
@@ -22,6 +22,32 @@ const DIAS: { valor: Dia; rotulo: string }[] = [
 
 const rotuloDia = (dia: Dia) => DIAS.find((d) => d.valor === dia)?.rotulo ?? dia;
 
+/** Dia seguinte na semana (domingo vira segunda). */
+const diaSeguinte = (dia: Dia) => DIAS[(DIAS.findIndex((d) => d.valor === dia) + 1) % DIAS.length].valor;
+
+/** Plantão (UC-24 FA7): o fim antes do início, ou igual a ele, termina no dia seguinte. */
+const ehPlantao = (inicio: string, fim: string) => !!inicio && !!fim && fim <= inicio;
+
+/** "Segunda, 08:00 às 12:00" ou, no plantão, "Segunda, 22:00 às 08:00 de terça". */
+function descrever(dia: Dia, inicio: string, fim: string): string {
+  const base = `${rotuloDia(dia)}, ${inicio} às ${fim}`;
+  return ehPlantao(inicio, fim) ? `${base} de ${rotuloDia(diaSeguinte(dia)).toLowerCase()}` : base;
+}
+
+/** Aviso no formulário quando o horário vira a noite, para não parecer erro de digitação. */
+function AvisoPlantao({ dia, inicio, fim }: { dia: Dia; inicio: string; fim: string }) {
+  if (!ehPlantao(inicio, fim)) return null;
+  const seguinte = diaSeguinte(dia);
+  const artigo = seguinte === 'SABADO' || seguinte === 'DOMINGO' ? 'no' : 'na';
+  const quando = `${artigo} ${rotuloDia(seguinte).toLowerCase()} às ${fim}`;
+  return (
+    <p className="horarios__aviso-plantao" role="status">
+      <Icone nome="weather-night" tamanho={18} />
+      {inicio === fim ? `Plantão de 24 horas: termina ${quando}.` : `Plantão: termina ${quando}.`}
+    </p>
+  );
+}
+
 /** Dono do horário: "f:<id>" para profissional, "r:<id>" para recurso. */
 const donoDo = (h: Horario) => (h.funcionarioId ? `f:${h.funcionarioId}` : `r:${h.recursoId}`);
 
@@ -29,8 +55,10 @@ interface Props {
   empresaId: string;
   dono: string;
   podeEditar: boolean;
-  /** Título do cartão de novo horário; muda na tela da sala ou equipamento. */
+  /** Título do botão e do modal de novo horário; muda na tela da sala ou equipamento. */
   tituloNovo?: string;
+  /** Fica na mesma linha do botão de novo horário (na tela Horários, a escolha do profissional). */
+  filtro?: ReactNode;
 }
 
 /** "Nenhum agendamento futuro" ou "3 agendamentos futuros caem neste horário". */
@@ -42,16 +70,18 @@ function textoDoImpacto(quantidade: number | null): string {
 }
 
 /**
- * Semana de horários de um profissional ou recurso (UC-24, RN29): o formulário de novo horário,
+ * Semana de horários de um profissional ou recurso (UC-24, RN29): o botão de novo horário (abre um modal),
  * os horários de cada dia e, para cada um, alterar (FA8) e remover com confirmação, avisando
  * quantos agendamentos futuros caem nele (FA9). Usado na tela Horários e na da sala ou equipamento.
  */
-export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo horário' }: Props) {
+export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo horário', filtro }: Props) {
   const [horarios, setHorarios] = useState<Horario[] | null>(null);
   const [dia, setDia] = useState<Dia>('SEGUNDA');
   const [inicio, setInicio] = useState('08:00');
   const [fim, setFim] = useState('18:00');
   const [salvando, setSalvando] = useState(false);
+  const [novoAberto, setNovoAberto] = useState(false);
+  const [erroNovo, setErroNovo] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'sucesso' | 'erro'; titulo: string; mensagem?: string } | null>(null);
   const [versao, setVersao] = useState(0);
   const [acao, setAcao] = useState<{ tipo: 'alterar' | 'remover'; horario: Horario } | null>(null);
@@ -99,10 +129,11 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
     });
     setSalvando(false);
     if (error) {
-      setAviso({ tipo: 'erro', titulo: 'Horário não salvo', mensagem: mensagemDoErro(error) });
+      setErroNovo(mensagemDoErro(error));
       return;
     }
-    setAviso({ tipo: 'sucesso', titulo: 'Horário salvo' });
+    setAviso({ tipo: 'sucesso', titulo: `Horário salvo: ${descrever(dia, inicio, fim)}` });
+    setNovoAberto(false);
     setVersao((v) => v + 1);
   }
 
@@ -111,6 +142,11 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
     setEdicao({ dia: h.diaSemana, inicio: h.horaInicio, fim: h.horaFim });
     setImpacto(null);
     setErroAcao(null);
+  }
+
+  function abrirNovo() {
+    setErroNovo(null);
+    setNovoAberto(true);
   }
 
   function fechar() {
@@ -131,7 +167,7 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
       setErroAcao(mensagemDoErro(error));
       return;
     }
-    setAviso({ tipo: 'sucesso', titulo: `Horário alterado para ${rotuloDia(edicao.dia)}, ${edicao.inicio} às ${edicao.fim}` });
+    setAviso({ tipo: 'sucesso', titulo: `Horário alterado para ${descrever(edicao.dia, edicao.inicio, edicao.fim)}` });
     fechar();
     setVersao((v) => v + 1);
   }
@@ -151,38 +187,22 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
   }
 
   const doDono = (horarios ?? []).filter((h) => donoDo(h) === dono);
-  const descricao = acao ? `${rotuloDia(acao.horario.diaSemana)}, ${acao.horario.horaInicio} às ${acao.horario.horaFim}` : '';
+  const descricao = acao ? descrever(acao.horario.diaSemana, acao.horario.horaInicio, acao.horario.horaFim) : '';
 
   return (
     <>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 
-      {podeEditar && (
-        <Cartao titulo={tituloNovo} subtitulo="Horários do mesmo profissional ou recurso não podem se sobrepor.">
-          <form className="horarios__formulario" onSubmit={adicionar} aria-label="Novo horário">
-            <label className="admin__selecao">
-              Dia
-              <select value={dia} onChange={(e) => setDia(e.target.value as Dia)}>
-                {DIAS.map((d) => (
-                  <option key={d.valor} value={d.valor}>
-                    {d.rotulo}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="admin__selecao">
-              Início
-              <input type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} required />
-            </label>
-            <label className="admin__selecao">
-              Fim
-              <input type="time" value={fim} onChange={(e) => setFim(e.target.value)} required />
-            </label>
-            <Botao type="submit" carregando={salvando}>
-              Adicionar
+      {(filtro || podeEditar) && (
+        <div className="horarios__barra">
+          {filtro}
+          {podeEditar && (
+            <Botao className="horarios__novo" onClick={abrirNovo}>
+              <Icone nome="plus" tamanho={18} />
+              {tituloNovo}
             </Botao>
-          </form>
-        </Cartao>
+          )}
+        </div>
       )}
 
       {horarios === null ? (
@@ -193,36 +213,55 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
             const doDia = doDono
               .filter((h) => h.diaSemana === d.valor)
               .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+            // Plantões do dia anterior que continuam na madrugada deste dia.
+            const continuacoes = doDono.filter(
+              (h) => diaSeguinte(h.diaSemana) === d.valor && ehPlantao(h.horaInicio, h.horaFim),
+            );
             return (
               <li key={d.valor}>
                 <strong>{d.rotulo}</strong>
-                {doDia.length === 0 ? (
+                {doDia.length + continuacoes.length === 0 ? (
                   <span className="horarios__vazio">Sem atendimento</span>
                 ) : (
                   <ul>
-                    {doDia.map((h) => (
-                      <li key={h.id}>
-                        {h.horaInicio} às {h.horaFim}
-                        {podeEditar && (
-                          <>
-                            <Botao
-                              variante="texto"
-                              onClick={() => abrir('alterar', h)}
-                              aria-label={`Alterar ${d.rotulo} ${h.horaInicio} às ${h.horaFim}`}
-                            >
-                              Alterar
-                            </Botao>
-                            <Botao
-                              variante="texto"
-                              onClick={() => abrir('remover', h)}
-                              aria-label={`Remover ${d.rotulo} ${h.horaInicio} às ${h.horaFim}`}
-                            >
-                              Remover
-                            </Botao>
-                          </>
-                        )}
+                    {continuacoes.map((h) => (
+                      <li
+                        key={`${h.id}-continua`}
+                        className="horarios__continua"
+                        title={`Continuação do plantão de ${rotuloDia(h.diaSemana).toLowerCase()}`}
+                      >
+                        <Icone nome="weather-night" tamanho={16} />
+                        <span>até {h.horaFim}</span>
+                        <span className="horarios__origem">plantão de {rotuloDia(h.diaSemana).toLowerCase()}</span>
                       </li>
                     ))}
+                    {doDia.map((h) => {
+                      const plantao = ehPlantao(h.horaInicio, h.horaFim);
+                      const nome = descrever(d.valor, h.horaInicio, h.horaFim);
+                      return (
+                        <li key={h.id} className={plantao ? 'horarios__plantao' : undefined}>
+                          {plantao && <Icone nome="weather-night" tamanho={16} />}
+                          <span>
+                            {h.horaInicio} às {h.horaFim}
+                          </span>
+                          {plantao && (
+                            <span className="horarios__etiqueta">
+                              {h.horaInicio === h.horaFim ? 'Plantão 24h' : 'Plantão'}
+                            </span>
+                          )}
+                          {podeEditar && (
+                            <>
+                              <Botao variante="texto" onClick={() => abrir('alterar', h)} aria-label={`Alterar ${nome}`}>
+                                Alterar
+                              </Botao>
+                              <Botao variante="texto" onClick={() => abrir('remover', h)} aria-label={`Remover ${nome}`}>
+                                Remover
+                              </Botao>
+                            </>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </li>
@@ -230,6 +269,49 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
           })}
         </ul>
       )}
+
+      <Dialogo
+        aberto={novoAberto}
+        titulo={tituloNovo}
+        aoFechar={() => setNovoAberto(false)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setNovoAberto(false)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-novo-horario" carregando={salvando}>
+              Adicionar
+            </Botao>
+          </>
+        }
+      >
+        {erroNovo && <Alerta tipo="erro" titulo="Horário não salvo" mensagem={erroNovo} />}
+        <form id="form-novo-horario" className="horarios__formulario" onSubmit={(e) => void adicionar(e)} aria-label="Novo horário">
+          <label className="admin__selecao">
+            Dia
+            <select value={dia} onChange={(e) => setDia(e.target.value as Dia)}>
+              {DIAS.map((d) => (
+                <option key={d.valor} value={d.valor}>
+                  {d.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="admin__selecao">
+            Início
+            <input type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} required />
+          </label>
+          <label className="admin__selecao">
+            Fim
+            <input type="time" value={fim} onChange={(e) => setFim(e.target.value)} required />
+          </label>
+        </form>
+        <AvisoPlantao dia={dia} inicio={inicio} fim={fim} />
+        <p className="horarios__nota">
+          Horários do mesmo profissional ou recurso não podem se sobrepor. Para um plantão, coloque o fim antes do
+          início: ele termina no dia seguinte.
+        </p>
+      </Dialogo>
 
       <Dialogo
         aberto={acao?.tipo === 'remover'}
@@ -286,6 +368,7 @@ export function HorariosDoDono({ empresaId, dono, podeEditar, tituloNovo = 'Novo
             <input type="time" value={edicao.fim} onChange={(e) => setEdicao({ ...edicao, fim: e.target.value })} required />
           </label>
         </form>
+        <AvisoPlantao dia={edicao.dia} inicio={edicao.inicio} fim={edicao.fim} />
         <p role="status">{textoDoImpacto(impacto)}</p>
       </Dialogo>
     </>

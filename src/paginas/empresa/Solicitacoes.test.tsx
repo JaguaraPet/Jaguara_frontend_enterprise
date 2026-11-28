@@ -98,7 +98,7 @@ describe('UC-41 · Solicitações pendentes na web', () => {
     api();
     render(<Solicitacoes />);
     await screen.findByText('Banho · Thor');
-    await userEvent.click(screen.getByRole('button', { name: 'Recusadas' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recusadas' }));
     expect(await screen.findByRole('cell', { name: 'Agenda cheia' })).toBeInTheDocument();
   });
 });

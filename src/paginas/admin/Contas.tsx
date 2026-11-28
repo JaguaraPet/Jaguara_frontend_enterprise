@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao } from '../../componentes';
+import { Alerta, Botao, Campo, Cartao, Icone } from '../../componentes';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { mensagemDoErro } from './erros';
 import './logs.css';
 import './admin.css';
@@ -130,66 +132,20 @@ export function Contas() {
 
   const acoes = conta ? acoesPara(conta.status) : [];
 
-  return (
-    <div className="pagina">
-      <h1>Contas de usuários</h1>
+  const paginas = usePaginacao(lista ?? [], 20);
 
-      <form className="admin__filtros" onSubmit={buscar} aria-label="Buscar contas">
-        <Campo rotulo="Nome ou e-mail" value={busca} onChange={(e) => setBusca(e.target.value)} />
-        <label className="admin__selecao">
-          Status
-          <select value={status} onChange={(e) => setStatus(e.target.value as StatusConta | '')}>
-            <option value="">Todos</option>
-            {(Object.keys(ROTULO_STATUS) as StatusConta[]).map((s) => (
-              <option key={s} value={s}>
-                {ROTULO_STATUS[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Botao type="submit" variante="secundaria">
-          Buscar
-        </Botao>
-      </form>
-
-      {erroLista && <Alerta tipo="erro" titulo="Não foi possível carregar as contas" />}
-      {lista === null ? (
-        <p role="status">Carregando…</p>
-      ) : lista.length === 0 ? (
-        <Alerta tipo="info" titulo="Nenhuma conta encontrada" />
-      ) : (
-        <div className="logs__tabela" role="region" aria-label="Contas encontradas" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Nome</th>
-                <th scope="col">E-mail</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">Status</th>
-                <th scope="col">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lista.map((c) => (
-                <tr key={c.id} aria-selected={c.id === selecionadaId}>
-                  <td>{c.nome}</td>
-                  <td>{c.email}</td>
-                  <td>{ROTULO_TIPO[c.tipo]}</td>
-                  <td>{ROTULO_STATUS[c.status]}</td>
-                  <td>
-                    <Botao variante="texto" onClick={() => abrir(c.id)} aria-label={`Abrir a conta de ${c.nome}`}>
-                      Abrir
-                    </Botao>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {conta && (
-        <Cartao titulo={conta.nome} subtitulo={`${conta.email} · ${ROTULO_TIPO[conta.tipo]}`}>
+  if (conta) {
+    return (
+      <div className="pagina pagina--formulario">
+        <p>
+          <button type="button" className="botao-link botao-link--discreto" onClick={() => { setSelecionadaId(null); setConta(null); }}>
+            <Icone nome="arrow-left" tamanho={18} />
+            Voltar para as contas
+          </button>
+        </p>
+        <h1>{conta.nome}</h1>
+        <p className="pagina__descricao">{`${conta.email} · ${ROTULO_TIPO[conta.tipo]}`}</p>
+        <Cartao>
           {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
           <dl className="admin__detalhes">
             <dt>Status</dt>
@@ -245,7 +201,75 @@ export function Contas() {
             </ul>
           )}
         </Cartao>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pagina pagina--tela">
+      <h1>Contas de usuários</h1>
+
+      <form className="admin__filtros" onSubmit={buscar} aria-label="Buscar contas">
+        <Campo rotulo="Nome ou e-mail" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <label className="admin__selecao">
+          Status
+          <select value={status} onChange={(e) => setStatus(e.target.value as StatusConta | '')}>
+            <option value="">Todos</option>
+            {(Object.keys(ROTULO_STATUS) as StatusConta[]).map((s) => (
+              <option key={s} value={s}>
+                {ROTULO_STATUS[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Botao type="submit" variante="secundaria">
+          Buscar
+        </Botao>
+      </form>
+
+      {erroLista && <Alerta tipo="erro" titulo="Não foi possível carregar as contas" />}
+      {lista === null ? (
+        <p role="status">Carregando…</p>
+      ) : lista.length === 0 ? (
+        <Alerta tipo="info" titulo="Nenhuma conta encontrada" />
+      ) : (
+        <div className="logs__tabela preenche preenche--rola" role="region" aria-label="Contas encontradas" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Status</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginas.itens.map((c) => (
+                <tr key={c.id} aria-selected={c.id === selecionadaId}>
+                  <td>{c.nome}</td>
+                  <td>{c.email}</td>
+                  <td>{ROTULO_TIPO[c.tipo]}</td>
+                  <td>{ROTULO_STATUS[c.status]}</td>
+                  <td>
+                    <Botao variante="texto" onClick={() => abrir(c.id)} aria-label={`Abrir a conta de ${c.nome}`}>
+                      Abrir
+                    </Botao>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
+      <Paginacao
+        pagina={paginas.pagina}
+        total={paginas.total}
+        quantidade={paginas.quantidade}
+        aoMudar={paginas.setPagina}
+        rotulo="Páginas de contas"
+      />
+
     </div>
   );
 }

@@ -1,0 +1,35 @@
+/* Receber pelo app: faixa compacta acima dos pagamentos, texto à esquerda e botão à direita. */
+.recebimento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-sm) var(--espaco-lg);
+  padding: var(--espaco-sm) var(--espaco-sm) var(--espaco-sm) var(--espaco-lg);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 999px;
+  background: var(--cor-cartao);
+}
+
+.recebimento__texto {
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--espaco-sm);
+  margin: 0;
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.recebimento__texto strong {
+  font: var(--fonte-corpo);
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+@media (max-width: 599px) {
+  .recebimento {
+    border-radius: var(--raio-padrao);
+    padding: var(--espaco-md);
+  }
+}

@@ -324,6 +324,78 @@
   }
 }
 
+/* Celular: nada no topo pode alargar a página; o nome de quem está logado fica em Configurações. */
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout__topo,
+  .layout__conteudo {
+    min-width: 0;
+  }
+
+  /* O menu é uma gaveta opaca que entra pela esquerda; a página fica escurecida atrás. */
+  .layout__menu {
+    right: auto;
+    width: min(320px, 86vw);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--cor-elevado);
+    border-right: 1px solid var(--cor-borda);
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.25);
+    padding: var(--espaco-lg) var(--espaco-sm) var(--espaco-xxl);
+  }
+
+  .layout__menu--aberto {
+    animation: layout-menu-entra 0.22s ease-out;
+  }
+
+  .layout__veu {
+    position: fixed;
+    inset: 61px 0 0 0;
+    z-index: 9;
+    padding: 0;
+    border: 0;
+    background: var(--cor-veu);
+    animation: layout-veu-entra 0.22s ease-out;
+    cursor: default;
+  }
+}
+
+@media (min-width: 769px) {
+  .layout__veu {
+    display: none;
+  }
+}
+
+/* No toque o hover "gruda" no último item tocado; só o item da página atual fica destacado. */
+@media (hover: none) {
+  .layout__menu a:hover:not(.active) {
+    background: transparent;
+  }
+}
+
+@keyframes layout-menu-entra {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+@keyframes layout-veu-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout__menu--aberto,
+  .layout__veu {
+    animation: none;
+  }
+}
+
 /* Celular estreito: só a pata da marca, para sobrar espaço ao nome da empresa. */
 @media (max-width: 480px) {
   .layout__marca {
@@ -479,4 +551,16 @@
   border-radius: 8px;
   object-fit: contain;
   background: var(--cor-elevado);
+}
+
+/* Celular: o nome de quem está logado sai do topo (fica em Configurações) para os botões caberem. */
+@media (max-width: 768px) {
+  .layout__pessoa {
+    display: none;
+  }
+
+  .layout__usuario {
+    flex-shrink: 0;
+    gap: var(--espaco-sm);
+  }
 }

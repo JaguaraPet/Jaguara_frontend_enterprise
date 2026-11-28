@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link, useLocation } from 'react-router';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Campo, Cartao, Dialogo } from '../../componentes';
+import { Alerta, Botao, Campo, Dialogo, Icone } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
 import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
@@ -19,17 +22,12 @@ export function Funcionarios() {
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const podeEditar = usuario?.permissoes.includes('funcionario:editar') ?? false;
-  const [convidando, setConvidando] = useState(false);
   const [lista, setLista] = useState<Funcionario[] | null>(null);
   const [perfis, setPerfis] = useState<Perfil[]>([]);
-  const [nome, setNome] = useState('');
-  const [cpf, setCpf] = useState('');
-  const [email, setEmail] = useState('');
-  const [cargo, setCargo] = useState('');
-  const [perfilId, setPerfilId] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [desligando, setDesligando] = useState<Funcionario | null>(null);
-  const [aviso, setAviso] = useState<Aviso | null>(null);
+  const avisoDaVolta = (useLocation().state as { aviso?: Aviso } | null)?.aviso ?? null;
+  const [aviso, setAviso] = useState<Aviso | null>(avisoDaVolta);
   const [versao, setVersao] = useState(0);
   const [editando, setEditando] = useState<Funcionario | null>(null);
   const [dados, setDados] = useState({ nome: '', cargo: '' });
@@ -51,31 +49,6 @@ export function Funcionarios() {
       ativo = false;
     };
   }, [empresaId, versao]);
-
-  async function cadastrar(evento: FormEvent) {
-    evento.preventDefault();
-    setSalvando(true);
-    const { data, error } = await api.POST('/empresas/{empresaId}/funcionarios', {
-      params: { path: { empresaId } },
-      body: { nome, cpf: cpf.replace(/\D/g, ''), email, cargo: cargo || undefined, perfilId },
-    });
-    setSalvando(false);
-    if (error) {
-      setAviso({ tipo: 'erro', titulo: 'Funcionário não cadastrado', mensagem: mensagemDoErro(error) });
-      return;
-    }
-    setAviso({
-      tipo: 'sucesso',
-      titulo: `Convite enviado para ${data?.email ?? email}`,
-      mensagem: 'O acesso começa quando a pessoa criar a senha pelo link do e-mail.',
-    });
-    setNome('');
-    setCpf('');
-    setEmail('');
-    setCargo('');
-    setConvidando(false);
-    setVersao((v) => v + 1);
-  }
 
   async function trocarPerfil(f: Funcionario, novo: string) {
     const { error } = await api.PATCH('/funcionarios/{funcionarioId}', {
@@ -128,65 +101,38 @@ export function Funcionarios() {
     setVersao((v) => v + 1);
   }
 
+  const paginas = usePaginacao(lista ?? [], 20);
+
   return (
     <div className="pagina pagina--tela">
       <div className="pagina__cabecalho">
         <h1>Equipe</h1>
-        {podeEditar && !convidando && <Botao onClick={() => setConvidando(true)}>+ Convidar funcionário</Botao>}
+        {podeEditar && (
+          <Link className="botao-link botao-link--primaria" to="/funcionarios/convidar">
+            <Icone nome="plus" tamanho={18} />
+            Convidar funcionário
+          </Link>
+        )}
       </div>
       {aviso && <Alerta tipo={aviso.tipo} titulo={aviso.titulo} mensagem={aviso.mensagem} />}
 
-      {desligando && (
-        <Alerta
-          tipo="alerta"
-          titulo={`Desligar ${desligando.nome}?`}
-          mensagem="A pessoa perde o acesso na hora e as sessões abertas são encerradas."
-        />
-      )}
-      {desligando && (
-        <div className="admin__acoes">
-          <Botao onClick={() => void confirmarDesligamento()}>Confirmar desligamento</Botao>
-          <Botao variante="texto" onClick={() => setDesligando(null)}>
-            Cancelar
-          </Botao>
-        </div>
-      )}
-
-      {podeEditar && convidando && (
-        <Cartao titulo="Novo funcionário" subtitulo="A pessoa recebe um convite por e-mail para criar a senha.">
-          <form className="admin__formulario" onSubmit={cadastrar} aria-label="Novo funcionário">
-            <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
-            <Campo
-              rotulo="CPF"
-              inputMode="numeric"
-              ajuda="Só os números."
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              required
-            />
-            <Campo rotulo="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <Campo rotulo="Cargo (opcional)" value={cargo} onChange={(e) => setCargo(e.target.value)} />
-            <label className="admin__selecao">
-              Perfil de acesso
-              <select value={perfilId} onChange={(e) => setPerfilId(e.target.value)} required>
-                <option value="">Escolha</option>
-                {perfis.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nome}
-                    {p.descricao ? ` · ${p.descricao}` : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Botao type="submit" carregando={salvando}>
-              Enviar convite
-            </Botao>
-            <Botao variante="texto" onClick={() => setConvidando(false)}>
+      <Dialogo
+        aberto={!!desligando}
+        titulo={`Desligar ${desligando?.nome ?? ''}?`}
+        aoFechar={() => setDesligando(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setDesligando(null)}>
               Cancelar
             </Botao>
-          </form>
-        </Cartao>
-      )}
+            <Botao variante="perigo" onClick={() => void confirmarDesligamento()}>
+              Confirmar desligamento
+            </Botao>
+          </>
+        }
+      >
+        <p>A pessoa perde o acesso na hora e as sessões abertas são encerradas.</p>
+      </Dialogo>
 
       {lista === null ? (
         <p role="status">Carregando…</p>
@@ -206,7 +152,7 @@ export function Funcionarios() {
               </tr>
             </thead>
             <tbody>
-              {lista.map((f) => (
+              {paginas.itens.map((f) => (
                 <tr key={f.id}>
                   <td>{f.nome}</td>
                   <td>{f.email}</td>
@@ -249,6 +195,13 @@ export function Funcionarios() {
           </table>
         </div>
       )}
+      <Paginacao
+        pagina={paginas.pagina}
+        total={paginas.total}
+        quantidade={paginas.quantidade}
+        aoMudar={paginas.setPagina}
+        rotulo="Páginas da equipe"
+      />
 
       <Dialogo
         aberto={!!editando}

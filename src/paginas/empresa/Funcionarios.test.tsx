@@ -1,7 +1,9 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../../api/sessao';
+import { ConvidarFuncionario } from './ConvidarFuncionario';
 import { Funcionarios } from './Funcionarios';
 
 const json = (corpo: unknown, status = 200) =>
@@ -16,6 +18,17 @@ const perfis = [
   { id: 'p1', nome: 'Atendente', descricao: 'Recepção', permissoes: ['agenda:ler'] },
   { id: 'p2', nome: 'Profissional', permissoes: ['atendimento:editar'] },
 ];
+
+function abrirEquipe() {
+  render(
+    <MemoryRouter initialEntries={['/funcionarios']}>
+      <Routes>
+        <Route path="/funcionarios" element={<Funcionarios />} />
+        <Route path="/funcionarios/convidar" element={<ConvidarFuncionario />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
 
 describe('UC-19 · Funcionários na web', () => {
   afterEach(() => {
@@ -52,10 +65,11 @@ describe('UC-19 · Funcionários na web', () => {
         return json(equipe);
       }),
     );
-    render(<Funcionarios />);
+    abrirEquipe();
     expect(await screen.findByText('Nenhum funcionário cadastrado')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: '+ Convidar funcionário' }));
-    await userEvent.type(screen.getByLabelText('Nome'), 'Rafa');
+    await userEvent.click(screen.getByRole('link', { name: 'Convidar funcionário' }));
+    await userEvent.type(await screen.findByLabelText('Nome'), 'Rafa');
+    await screen.findByRole('option', { name: /Atendente/ });
     await userEvent.type(screen.getByLabelText('CPF'), '529.982.247-25');
     await userEvent.type(screen.getByLabelText('E-mail'), 'rafa@exemplo.com');
     await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'p1');
@@ -89,14 +103,15 @@ describe('UC-19 · Funcionários na web', () => {
         return json([rafa]);
       }),
     );
-    render(<Funcionarios />);
+    abrirEquipe();
     await userEvent.selectOptions(await screen.findByLabelText('Perfil de Rafa'), 'p2');
     expect(await screen.findByText('Perfil de Rafa alterado')).toBeInTheDocument();
     expect(pedidos[0]).toEqual({ metodo: 'PATCH', corpo: { perfilId: 'p2' } });
 
     await userEvent.click(screen.getByRole('button', { name: 'Desligar Rafa' }));
-    expect(screen.getByText('Desligar Rafa?')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Confirmar desligamento' }));
+    const janela = await screen.findByRole('dialog');
+    expect(within(janela).getByText('Desligar Rafa?')).toBeInTheDocument();
+    await userEvent.click(within(janela).getByRole('button', { name: 'Confirmar desligamento' }));
     expect(await screen.findByText('Rafa foi desligado')).toBeInTheDocument();
     expect(await screen.findByText('Desligado')).toBeInTheDocument();
   });
@@ -118,7 +133,7 @@ describe('UC-19 · Funcionários na web', () => {
         return json([rafa]);
       }),
     );
-    render(<Funcionarios />);
+    abrirEquipe();
     await userEvent.click(await screen.findByRole('button', { name: 'Alterar Rafa' }));
     const janela = screen.getByRole('dialog');
     const nome = within(janela).getByLabelText('Nome');
@@ -141,7 +156,7 @@ describe('UC-19 · Funcionários na web', () => {
           : json([{ id: 'f1', nome: 'Rafa', email: 'rafa@exemplo.com', perfil: 'Atendente', perfilId: 'p1', ativo: true, pendente: false }]),
       ),
     );
-    render(<Funcionarios />);
+    abrirEquipe();
     expect(await screen.findByText('Atendente')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Enviar convite' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Desligar Rafa' })).not.toBeInTheDocument();

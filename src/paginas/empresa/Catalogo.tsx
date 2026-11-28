@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { Paginacao } from '../../componentes/Paginacao';
+import { usePaginacao } from '../../componentes/usePaginacao';
 import { api } from '../../api/cliente';
 import { Alerta } from '../../componentes';
 import { Abas } from '../../componentes/Abas';
@@ -49,6 +51,9 @@ export function Catalogo() {
     };
   }, [empresaId]);
 
+  const paginaServicos = usePaginacao(servicos ?? [], 20);
+  const paginaRecursos = usePaginacao(recursos ?? [], 20);
+
   return (
     <div className="pagina pagina--tela">
       <div className="pagina__cabecalho">
@@ -96,7 +101,7 @@ export function Catalogo() {
                   </tr>
                 </thead>
                 <tbody>
-                  {servicos.map((s) => (
+                  {paginaServicos.itens.map((s) => (
                     <tr key={s.id}>
                       <td>{s.nome}</td>
                       <td>{rotuloCategoria(s.categoria)}</td>
@@ -117,6 +122,15 @@ export function Catalogo() {
             </div>
           )}
         </div>
+      )}
+      {parte === 'servicos' && (
+        <Paginacao
+          pagina={paginaServicos.pagina}
+          total={paginaServicos.total}
+          quantidade={paginaServicos.quantidade}
+          aoMudar={paginaServicos.setPagina}
+          rotulo="Páginas de serviços"
+        />
       )}
 
       {parte === 'recursos' && (
@@ -141,7 +155,7 @@ export function Catalogo() {
                   </tr>
                 </thead>
                 <tbody>
-                  {recursos.map((r) => (
+                  {paginaRecursos.itens.map((r) => (
                     <tr key={r.id}>
                       <td>{r.nome}</td>
                       <td>{rotuloTipo(r.tipo)}</td>
@@ -160,6 +174,15 @@ export function Catalogo() {
             </div>
           )}
         </div>
+      )}
+      {parte === 'recursos' && (
+        <Paginacao
+          pagina={paginaRecursos.pagina}
+          total={paginaRecursos.total}
+          quantidade={paginaRecursos.quantidade}
+          aoMudar={paginaRecursos.setPagina}
+          rotulo="Páginas de salas e equipamentos"
+        />
       )}
     </div>
   );

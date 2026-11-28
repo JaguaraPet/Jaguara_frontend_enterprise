@@ -110,10 +110,12 @@ describe('UC-20, UC-22, UC-35 a UC-37 · Pets vinculados na web', () => {
     abrirPerfil();
     expect(await screen.findByText('Linha do tempo')).toBeInTheDocument();
     expect(screen.getByText(/Vacina V10/)).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Descrição'), 'Frango');
     await userEvent.click(screen.getByRole('button', { name: 'Registrar alergia' }));
-    expect(await screen.findByText('Alergia não registrada')).toBeInTheDocument();
-    expect(screen.getByText('Peça ao tutor a edição clínica.')).toBeInTheDocument();
+    const janela = await screen.findByRole('dialog');
+    await userEvent.type(within(janela).getByLabelText('Descrição'), 'Frango');
+    await userEvent.click(within(janela).getByRole('button', { name: 'Registrar alergia' }));
+    expect(await within(janela).findByText('Alergia não registrada')).toBeInTheDocument();
+    expect(within(janela).getByText('Peça ao tutor a edição clínica.')).toBeInTheDocument();
   });
 
   it('CT-36-03: deve alterar o exame sem perder o laudo e excluir com confirmação', async () => {

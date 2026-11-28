@@ -188,9 +188,12 @@
   gap: var(--espaco-lg);
 }
 
-.relatorios__acoes {
+.relatorios__barra {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-md);
 }
 
 .relatorios__contagens {
@@ -219,7 +222,8 @@
 /* Os dois gráficos lado a lado no computador, para a página caber na tela. */
 .indicadores__graficos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  /* No celular a coluna mínima não pode passar da largura da tela. */
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: var(--espaco-lg);
   align-items: stretch;
 }

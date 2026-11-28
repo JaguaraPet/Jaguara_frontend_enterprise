@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/cliente';
 import type { paths } from '../../api/esquema';
-import { Alerta, Botao, Cartao } from '../../componentes';
+import { Alerta, Botao } from '../../componentes';
+import './recebimento.css';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 
@@ -53,35 +54,40 @@ export function RecebimentoDireto() {
   if (!situacao?.disponivel) return null;
   const taxa = situacao.taxaPercentual.toLocaleString('pt-BR');
 
+  const data = situacao.conectadaEm ? ` em ${new Date(situacao.conectadaEm).toLocaleDateString('pt-BR')}` : '';
+
+  // Uma faixa de uma linha: o que importa é saber se a conta está conectada e o botão para mudar isso.
   return (
-    <Cartao titulo="Receber pelo app" subtitulo="Os pagamentos dos tutores caem direto na conta do Mercado Pago da empresa.">
+    <>
       {retorno === 'conectado' && <Alerta tipo="sucesso" titulo="Conta do Mercado Pago conectada" />}
       {retorno === 'erro' && (
         <Alerta tipo="erro" titulo="A conexão não foi concluída" mensagem="Tente de novo e autorize o Jaguara na tela do Mercado Pago." />
       )}
       {erro && <Alerta tipo="erro" titulo="Algo deu errado" mensagem={erro} />}
-      {situacao.conectada ? (
-        <>
-          <p>
-            Conta {situacao.contaGatewayId} conectada
-            {situacao.conectadaEm ? ` em ${new Date(situacao.conectadaEm).toLocaleDateString('pt-BR')}` : ''}. Taxa do
-            Jaguara: {taxa}% por pagamento.
-          </p>
-          {podeEditar && (
+      <section className="recebimento" aria-labelledby="titulo-recebimento">
+        <p className="recebimento__texto">
+          <strong id="titulo-recebimento">Receber pelo app</strong>
+          {situacao.conectada ? (
+            <span>
+              Conta {situacao.contaGatewayId} do Mercado Pago conectada{data}: os pagamentos dos tutores caem direto nela.
+              Taxa do Jaguara: {taxa}% por pagamento.
+            </span>
+          ) : (
+            <span>
+              Sem a conta do Mercado Pago conectada, o pagamento é combinado direto com vocês. Taxa do Jaguara: {taxa}% por
+              pagamento.
+            </span>
+          )}
+        </p>
+        {podeEditar &&
+          (situacao.conectada ? (
             <Botao variante="secundaria" onClick={() => void desconectar()}>
               Desconectar
             </Botao>
-          )}
-        </>
-      ) : (
-        <>
-          <p>
-            Enquanto a conta não estiver conectada, o tutor não paga a sua empresa pelo app, e o pagamento é combinado
-            direto com vocês. Taxa do Jaguara: {taxa}% por pagamento.
-          </p>
-          {podeEditar && <Botao onClick={() => void conectar()}>Conectar o Mercado Pago</Botao>}
-        </>
-      )}
-    </Cartao>
+          ) : (
+            <Botao onClick={() => void conectar()}>Conectar o Mercado Pago</Botao>
+          ))}
+      </section>
+    </>
   );
 }
