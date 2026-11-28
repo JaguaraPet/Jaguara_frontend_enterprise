@@ -3,7 +3,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--cor-fundo);
+  background: var(--estampa-fundo) repeat var(--cor-fundo);
   color: var(--cor-texto);
 }
 
@@ -19,6 +19,7 @@
 .site h2,
 .site h3 {
   margin: 0;
+  font-family: var(--fonte-familia-titulo);
   letter-spacing: -0.01em;
 }
 
@@ -31,7 +32,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgb(255 255 255 / 92%);
+  background: color-mix(in srgb, var(--cor-fundo) 90%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--cor-borda);
 }
@@ -61,12 +62,13 @@
   gap: var(--espaco-sm);
   font-size: 22px;
   font-weight: 800;
-  color: var(--cor-primaria) !important;
+  color: var(--cor-destaque) !important;
   text-decoration: none;
 }
 
 .site-marca__icone {
-  font-size: 20px;
+  display: inline-flex;
+  font-size: 22px;
 }
 
 .site-topo__nav {
@@ -81,7 +83,7 @@
 }
 
 .site-topo__nav a:hover {
-  color: var(--cor-primaria);
+  color: var(--cor-destaque);
 }
 
 .site-topo__entrar {
@@ -90,10 +92,24 @@
   border-radius: 999px;
 }
 
+.site-topo__nav a {
+  white-space: nowrap;
+}
+
 @media (max-width: 640px) {
   .site-topo__nav {
     gap: var(--espaco-md);
     font-size: 14px;
+  }
+}
+
+/*
+ * Celular estreito: o topo fica com a marca e "Entrar". Os caminhos para tutores e para
+ * empresas são os dois cartões logo no começo da página, e a marca volta ao início.
+ */
+@media (max-width: 480px) {
+  .site-topo__nav a:not(.site-topo__entrar) {
+    display: none;
   }
 }
 
@@ -107,7 +123,7 @@
   border: 2px solid var(--cor-primaria);
   border-radius: 999px;
   background: var(--cor-primaria);
-  color: var(--cor-branco) !important;
+  color: var(--cor-sobre-primaria) !important;
   font-weight: 700;
   text-decoration: none;
   text-align: center;
@@ -128,7 +144,7 @@
 
 .site-botao--contorno {
   background: transparent;
-  color: var(--cor-primaria) !important;
+  color: var(--cor-destaque) !important;
 }
 
 .site-botao--contorno:hover {
@@ -188,9 +204,8 @@
 .site-heroi {
   padding: 72px 0 64px;
   background:
-    radial-gradient(1000px 400px at 85% -10%, rgb(31 92 74 / 14%), transparent 60%),
-    radial-gradient(800px 380px at 0% 0%, rgb(138 75 15 / 12%), transparent 60%),
-    var(--cor-superficie);
+    radial-gradient(1000px 400px at 85% -10%, rgb(31 94 59 / 14%), transparent 60%),
+    radial-gradient(800px 380px at 0% 0%, rgb(245 179 1 / 12%), transparent 60%);
 }
 
 .site-heroi h1 {
@@ -238,7 +253,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cor-primaria);
+  color: var(--cor-destaque);
 }
 
 .site-caminhos {
@@ -259,9 +274,10 @@
   flex-direction: column;
   gap: var(--espaco-md);
   padding: var(--espaco-xxl);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: 20px;
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
   box-shadow: 0 16px 40px rgb(30 27 24 / 7%);
 }
 
@@ -270,7 +286,19 @@
 }
 
 .site-caminho__icone {
-  font-size: 34px;
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 30px;
+  color: var(--cor-destaque);
+  background: var(--cor-destaque-fundo);
+}
+
+.site-caminho--empresa .site-caminho__icone {
+  color: var(--cor-secundaria);
+  background: rgb(31 92 74 / 10%);
 }
 
 .site-caminho h2 {
@@ -347,11 +375,13 @@
   right: var(--espaco-lg);
   font-size: 13px;
   font-weight: 800;
-  color: var(--cor-primaria);
+  color: var(--cor-destaque);
 }
 
 .site-passo__icone {
+  display: inline-flex;
   font-size: 30px;
+  color: var(--cor-secundaria);
 }
 
 .site-passo h3 {
@@ -375,9 +405,10 @@
   flex-direction: column;
   gap: var(--espaco-sm);
   padding: var(--espaco-xl);
-  border: 1px solid var(--cor-borda);
-  border-radius: 16px;
-  background: var(--cor-fundo);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .site-cartao h3 {
@@ -391,7 +422,7 @@
 
 /* Faixa de empresas */
 .site-faixa {
-  background: var(--cor-secundaria);
+  background: var(--cor-mata);
   color: var(--cor-branco);
 }
 
@@ -484,14 +515,15 @@
   flex-direction: column;
   gap: var(--espaco-md);
   padding: var(--espaco-xxl);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: 20px;
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .site-plano--destaque {
-  border: 2px solid var(--cor-primaria);
-  box-shadow: 0 16px 40px rgb(138 75 15 / 14%);
+  border: 2px solid var(--cor-destaque);
+  box-shadow: 0 16px 40px rgb(245 179 1 / 14%);
 }
 
 .site-plano__selo {
@@ -501,7 +533,7 @@
   padding: 2px var(--espaco-md);
   border-radius: 999px;
   background: var(--cor-primaria);
-  color: var(--cor-branco);
+  color: var(--cor-sobre-primaria);
   font-size: 12px;
   font-weight: 800;
 }
@@ -552,8 +584,7 @@
 .site-vitrine__topo {
   padding: 56px 0 40px;
   background:
-    radial-gradient(900px 300px at 90% 0%, rgb(31 92 74 / 14%), transparent 60%),
-    var(--cor-superficie);
+    radial-gradient(900px 300px at 90% 0%, rgb(31 94 59 / 14%), transparent 60%);
 }
 
 .site-vitrine__cabecalho {
@@ -569,7 +600,7 @@
   width: 88px;
   height: 88px;
   border-radius: 24px;
-  background: var(--cor-secundaria);
+  background: var(--cor-mata);
   color: var(--cor-branco);
   font-size: 32px;
   font-weight: 800;
@@ -704,7 +735,7 @@
 /* Rodapé */
 .site-rodape {
   padding: 48px 0 32px;
-  background: #1e1b18;
+  background: var(--cor-mata);
   color: rgb(255 255 255 / 80%);
 }
 

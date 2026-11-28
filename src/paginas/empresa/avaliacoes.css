@@ -1,7 +1,18 @@
 .estrelas {
-  color: #c98a12;
-  letter-spacing: 1px;
+  display: inline-flex;
+  gap: 1px;
+  color: var(--cor-destaque);
   white-space: nowrap;
+}
+
+.avaliacoes__nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.avaliacoes__nota .icone {
+  color: var(--cor-destaque);
 }
 
 .estrelas--grande {
@@ -63,7 +74,7 @@
 .avaliacoes__barra span {
   display: block;
   height: 100%;
-  background: #c98a12;
+  background: var(--cor-destaque);
 }
 
 .avaliacoes__lista {
@@ -75,12 +86,13 @@
 }
 
 .avaliacoes__item {
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-padrao);
   padding: var(--espaco-lg);
   display: grid;
   gap: var(--espaco-sm);
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
 }
 
 .avaliacoes__item p {

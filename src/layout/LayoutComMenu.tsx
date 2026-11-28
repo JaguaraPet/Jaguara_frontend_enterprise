@@ -5,6 +5,7 @@ import { api } from '../api/cliente';
 import { sessao } from '../api/sessao';
 import { useUsuario } from '../sessao/useUsuario';
 import { BarraDemonstracao } from './BarraDemonstracao';
+import { BotaoTema } from '../componentes/BotaoTema';
 import './layout.css';
 
 export interface ItemMenu {
@@ -56,6 +57,7 @@ export function LayoutComMenu({ area, itens, sairPara, extras }: Props) {
         {nomeEmpresa && <p className="layout__empresa">{nomeEmpresa}</p>}
         <div className="layout__usuario">
           <span>{usuario?.perfil}</span>
+          <BotaoTema />
           <button
             type="button"
             className="layout__sair"

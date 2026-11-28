@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao, Cartao } from '../../componentes';
+import { Alerta, Botao, Cartao, Icone } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import './avaliacoes.css';
@@ -14,8 +14,9 @@ export function Estrelas({ nota, tamanho = 'normal' }: { nota: number; tamanho?:
   const cheias = Math.round(nota);
   return (
     <span className={`estrelas estrelas--${tamanho}`} role="img" aria-label={`${nota.toLocaleString('pt-BR')} de 5`}>
-      {'★'.repeat(cheias)}
-      <span className="estrelas__vazias">{'★'.repeat(5 - cheias)}</span>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Icone key={n} nome={n <= cheias ? 'star' : 'star-outline'} className={n <= cheias ? undefined : 'estrelas__vazias'} />
+      ))}
     </span>
   );
 }
@@ -92,7 +93,9 @@ export function Avaliacoes() {
               const pct = resumo.total ? Math.round((qtd / resumo.total) * 100) : 0;
               return (
                 <li key={n}>
-                  <span>{n} ★</span>
+                  <span className="avaliacoes__nota">
+                    {n} <Icone nome="star" />
+                  </span>
                   <span className="avaliacoes__barra">
                     <span style={{ width: `${pct}%` }} />
                   </span>

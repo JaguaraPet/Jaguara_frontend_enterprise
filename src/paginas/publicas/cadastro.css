@@ -85,9 +85,9 @@
 }
 
 .cadastro__etapa--atual .cadastro__etapa-numero {
-  border-color: var(--cor-secundaria);
-  background: var(--cor-secundaria);
-  color: var(--cor-branco);
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
 }
 
 .cadastro__etapa--feita .cadastro__etapa-numero {

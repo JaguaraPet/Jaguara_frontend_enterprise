@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
-import { Alerta, Botao } from '../../componentes';
+import { Alerta, Botao, Icone } from '../../componentes';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import './hoje.css';
@@ -45,16 +45,6 @@ function saudacao(): string {
   return 'Boa noite';
 }
 
-const ICONE_ESPECIE: Record<string, string> = {
-  Cachorro: '🐶',
-  Gato: '🐱',
-  Ave: '🐦',
-  Roedor: '🐹',
-  Coelho: '🐰',
-  Réptil: '🦎',
-  Peixe: '🐟',
-};
-
 function situacao(item: ItemAgenda): { rotulo: string; classe: string } {
   if (item.status === 'CANCELADO') return { rotulo: 'Cancelado', classe: 'cancelado' };
   if (item.status === 'NAO_COMPARECEU') return { rotulo: 'Não veio', classe: 'faltou' };
@@ -66,7 +56,7 @@ function situacao(item: ItemAgenda): { rotulo: string; classe: string } {
   }
   if (new Date(item.inicio) <= new Date()) return { rotulo: 'Aguardando', classe: 'aguardando' };
   return item.confirmado
-    ? { rotulo: 'Confirmado ✓', classe: 'confirmado' }
+    ? { rotulo: 'Confirmado', classe: 'confirmado' }
     : { rotulo: 'Agendado', classe: 'agendado' };
 }
 
@@ -202,7 +192,7 @@ export function Hoje() {
           <h1>{saudacao()}! Este é o dia da clínica.</h1>
         </div>
         <Link className="hoje__novo" to="/agenda/novo">
-          + Novo agendamento
+          Novo agendamento
         </Link>
       </header>
 
@@ -229,7 +219,7 @@ export function Hoje() {
           </Link>
         )}
         {resumo.semana.faturamento !== null && (
-          <div className="hoje-numero">
+          <div className="hoje-numero hoje-numero--ouro">
             <span className="hoje-numero__valor">{reais(resumo.semana.faturamento)}</span>
             <span className="hoje-numero__rotulo">
               recebidos em 7 dias · {resumo.semana.atendimentos} atendimentos
@@ -266,7 +256,6 @@ export function Hoje() {
                     </time>
                     <div className="hoje-item__corpo">
                       <p className="hoje-item__pet">
-                        <span aria-hidden="true">{ICONE_ESPECIE[item.especie] ?? '🐾'}</span>{' '}
                         <Link to={`/pets/${item.petId}`}>{item.petNome}</Link>
                         {item.tutorNome && <span className="hoje-item__tutor"> · {item.tutorNome}</span>}
                       </p>
@@ -277,12 +266,15 @@ export function Hoje() {
                       </p>
                       {item.alergias.length > 0 && (
                         <p className="hoje-item__alergia">
-                          <span aria-hidden="true">⚠</span> {item.alergias.join('; ')}
+                          <Icone nome="alert-outline" /> {item.alergias.join('; ')}
                         </p>
                       )}
                     </div>
                     <div className="hoje-item__lado">
-                      <span className={`hoje-situacao hoje-situacao--${s.classe}`}>{s.rotulo}</span>
+                      <span className={`hoje-situacao hoje-situacao--${s.classe}`}>
+                        {s.classe === 'confirmado' && <Icone nome="check" />}
+                        {s.rotulo}
+                      </span>
                       {item.status === 'AGENDADO' && (
                         <Link className="hoje-item__acao" to={`/agenda/${item.id}/atendimento`}>
                           Atender

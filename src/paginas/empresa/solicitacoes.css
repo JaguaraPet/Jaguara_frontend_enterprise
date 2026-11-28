@@ -19,5 +19,5 @@
   font: inherit;
   padding: var(--espaco-sm);
   border-radius: 8px;
-  border: 1px solid var(--cor-borda, #d9d1c7);
+  border: 1px solid var(--cor-borda);
 }

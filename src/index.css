@@ -1,12 +1,14 @@
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';
+@import '@fontsource/bricolage-grotesque/800.css';
 @import './tema/variaveis.css';
 
 :root {
   font: var(--fonte-corpo);
   color: var(--cor-texto);
-  background: var(--cor-fundo);
+  /* Estampa de onça tom sobre tom (identidade Selvagem). */
+  background: var(--estampa-fundo) repeat var(--cor-fundo);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -16,6 +18,7 @@ body {
 
 h1 {
   font: var(--fonte-titulo-1);
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
@@ -48,7 +51,7 @@ h2 {
 }
 
 .inicio h1 {
-  color: var(--cor-primaria-escura);
+  color: var(--cor-destaque);
 }
 
 .inicio p {
@@ -96,13 +99,12 @@ h2 {
   display: grid;
   place-items: center;
   padding: var(--espaco-lg);
-  background: var(--cor-superficie);
 }
 
 .entrar__cartao {
   width: 100%;
   max-width: 400px;
-  background: var(--cor-fundo);
+  background: var(--cor-elevado);
   border-radius: var(--raio-padrao);
   padding: var(--espaco-xxl) var(--espaco-xl);
   display: flex;
@@ -114,8 +116,7 @@ h2 {
 .entrar__marca {
   margin: 0;
   font: var(--fonte-titulo-2);
-  font-weight: 700;
-  color: var(--cor-primaria);
+  color: var(--cor-texto);
 }
 
 .entrar__links {
@@ -127,7 +128,7 @@ h2 {
 }
 
 a {
-  color: var(--cor-primaria);
+  color: var(--cor-destaque);
 }
 
 a:focus-visible {
@@ -181,18 +182,27 @@ a:focus-visible {
 /* Login: lado da marca e lado do formulário */
 .entrar {
   background:
-    radial-gradient(900px 420px at 0% 0%, rgb(31 92 74 / 16%), transparent 60%),
-    radial-gradient(700px 380px at 100% 100%, rgb(138 75 15 / 14%), transparent 60%),
-    var(--cor-superficie);
+    radial-gradient(900px 420px at 0% 0%, rgb(31 94 59 / 16%), transparent 60%),
+    radial-gradient(700px 380px at 100% 100%, rgb(245 179 1 / 14%), transparent 60%),
+    var(--estampa-fundo) repeat,
+    var(--cor-fundo);
 }
 
 .entrar__cartao {
   max-width: 420px;
-  border-radius: 16px;
-  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  border: 1px solid var(--cor-cartao-borda);
   box-shadow: 0 20px 48px rgb(30 27 24 / 10%);
 }
 
 .entrar__marca::before {
-  content: '🐾 ';
+  content: '';
+  color: var(--cor-destaque);
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  mask: var(--icone-pata) center / contain no-repeat;
 }

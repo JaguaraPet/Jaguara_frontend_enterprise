@@ -1,0 +1,70 @@
+/* Tabelas no celular: cada linha vira um cartão; o nome da coluna vem de data-rotulo. */
+@media (max-width: 640px) {
+  .tabela-responsiva,
+  .tabela-responsiva tbody,
+  .tabela-responsiva tr,
+  .tabela-responsiva td,
+  .tabela-responsiva tbody th {
+    display: block;
+  }
+
+  .tabela-responsiva thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .tabela-responsiva tbody {
+    display: grid;
+    gap: var(--espaco-md);
+  }
+
+  .tabela-responsiva tr {
+    padding: var(--espaco-md) var(--espaco-lg);
+    border: 1px solid var(--cor-borda);
+    border-radius: 12px;
+    background: var(--cor-fundo);
+  }
+
+  .tabela-responsiva td,
+  .tabela-responsiva tbody th {
+    display: grid;
+    grid-template-columns: minmax(96px, 38%) 1fr;
+    gap: var(--espaco-sm);
+    padding: var(--espaco-xs) 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .tabela-responsiva td::before,
+  .tabela-responsiva tbody th::before {
+    content: attr(data-rotulo);
+    /* O rótulo é só visual: o leitor de tela já anuncia o cabeçalho da coluna. */
+    content: attr(data-rotulo) / '';
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+  }
+
+  /* Célula sem título de coluna (só ações) ocupa a largura toda, com os botões lado a lado. */
+  .tabela-responsiva td[data-rotulo=''],
+  .tabela-responsiva td[data-rotulo='Ações'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-sm);
+    padding-top: var(--espaco-sm);
+  }
+
+  .tabela-responsiva td[data-rotulo='']::before,
+  .tabela-responsiva td[data-rotulo='Ações']::before {
+    display: none;
+  }
+
+  .logs__tabela {
+    overflow-x: visible;
+  }
+}

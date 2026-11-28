@@ -11,7 +11,7 @@
 }
 
 .clientes__anexar:focus-within {
-  outline: 2px solid var(--cor-primaria);
+  outline: 2px solid var(--cor-destaque);
   outline-offset: 2px;
 }
 

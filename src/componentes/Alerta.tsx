@@ -1,3 +1,6 @@
+import { Icone } from './Icone';
+import type { NomeIcone } from './icones';
+
 type Tipo = 'sucesso' | 'alerta' | 'erro' | 'info';
 
 interface Props {
@@ -6,11 +9,11 @@ interface Props {
   mensagem?: string;
 }
 
-const visual: Record<Tipo, { icone: string; rotulo: string }> = {
-  sucesso: { icone: '✓', rotulo: 'Sucesso' },
-  alerta: { icone: '!', rotulo: 'Atenção' },
-  erro: { icone: '✕', rotulo: 'Erro' },
-  info: { icone: 'i', rotulo: 'Informação' },
+const visual: Record<Tipo, { icone: NomeIcone; rotulo: string }> = {
+  sucesso: { icone: 'check', rotulo: 'Sucesso' },
+  alerta: { icone: 'exclamation', rotulo: 'Atenção' },
+  erro: { icone: 'close', rotulo: 'Erro' },
+  info: { icone: 'information-variant', rotulo: 'Informação' },
 };
 
 /**
@@ -22,7 +25,7 @@ export function Alerta({ tipo, titulo, mensagem }: Props) {
   return (
     <div className={`alerta alerta--${tipo}`} role={tipo === 'erro' || tipo === 'alerta' ? 'alert' : 'status'}>
       <span className="alerta__icone" aria-hidden="true">
-        {v.icone}
+        <Icone nome={v.icone} tamanho={16} />
       </span>
       <div>
         <p className="alerta__titulo">

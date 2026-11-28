@@ -21,9 +21,10 @@
   width: 100%;
   min-height: var(--alvo-toque-minimo);
   padding: var(--espaco-sm) var(--espaco-md);
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-cartao-borda);
   border-radius: var(--raio-padrao);
-  background: var(--cor-fundo);
+  background: var(--cor-cartao);
+  backdrop-filter: blur(12px);
   color: var(--cor-texto);
   text-align: left;
   font: var(--fonte-corpo);
@@ -32,7 +33,7 @@
 }
 
 .chat__conversa--aberta {
-  border-color: var(--cor-primaria);
+  border-color: var(--cor-destaque);
   background: var(--cor-superficie);
 }
 
@@ -52,7 +53,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: var(--cor-primaria);
-  color: var(--cor-branco);
+  color: var(--cor-sobre-primaria);
   font: var(--fonte-legenda);
   text-align: center;
 }
@@ -94,7 +95,7 @@
 .chat__minha {
   align-self: flex-end;
   background: var(--cor-primaria);
-  color: var(--cor-branco);
+  color: var(--cor-sobre-primaria);
 }
 
 .chat__autor {

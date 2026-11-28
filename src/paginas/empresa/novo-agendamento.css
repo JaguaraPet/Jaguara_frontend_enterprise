@@ -33,7 +33,7 @@
 }
 
 .novo-agendamento__horario--escolhido {
-  border-color: var(--cor-primaria);
+  border-color: var(--cor-destaque);
   background: var(--cor-superficie);
   font-weight: 600;
 }
