@@ -155,8 +155,6 @@ export function Hoje() {
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [lado, setLado] = useState<Lado>('pedidos');
-  // Hora de abrir a tela: o Atender só aparece nos horários que já começaram.
-  const [agora] = useState(() => Date.now());
 
   const empresaId = usuario?.empresaId;
   const [versao, setVersao] = useState(0);
@@ -289,7 +287,7 @@ export function Hoje() {
                         {s.classe === 'confirmado' && <Icone nome="check" />}
                         {s.rotulo}
                       </span>
-                      {item.status === 'AGENDADO' && new Date(item.inicio).getTime() <= agora && (
+                      {item.status === 'AGENDADO' && (
                         <Link className="hoje-item__acao" to={`/agenda/${item.id}/atendimento`}>
                           Atender
                         </Link>

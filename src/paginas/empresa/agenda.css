@@ -154,6 +154,7 @@
 }
 
 .agenda__item {
+  position: relative;
   display: grid;
   grid-template-rows: auto auto auto auto 1fr;
   gap: 2px;
@@ -225,6 +226,8 @@
 }
 
 .agenda__acao {
+  position: relative;
+  z-index: 1;
   align-self: end;
   display: flex;
   align-items: center;
@@ -261,6 +264,100 @@
 .agenda__acao--vazia:hover {
   visibility: hidden;
   background: none;
+}
+
+/* O nome do serviço abre o detalhe; a área clicável cobre o cartão inteiro, menos o botão de atender. */
+.agenda__abrir {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agenda__abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.agenda__abrir:focus-visible {
+  outline: none;
+}
+
+.agenda__abrir:focus-visible::after {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.agenda__item:has(.agenda__abrir):hover {
+  border-color: var(--cor-primaria);
+}
+
+.agenda__abrir .agenda__servico {
+  display: block;
+}
+
+.detalhe-agendamento {
+  display: grid;
+  gap: var(--espaco-sm);
+  margin: 0;
+}
+
+.detalhe-agendamento > div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: var(--espaco-sm);
+}
+
+.detalhe-agendamento dt {
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+  font-weight: 600;
+}
+
+.detalhe-agendamento dd {
+  margin: 0;
+}
+
+.detalhe-agendamento dd::first-letter {
+  text-transform: uppercase;
+}
+
+.detalhe-agendamento__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-md);
+}
+
+.detalhe-agendamento__form .admin__selecao {
+  grid-column: 1 / -1;
+}
+
+.detalhe-agendamento__motivo textarea {
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-texto-secundario);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: var(--fonte-corpo);
+  resize: vertical;
+}
+
+.detalhe-agendamento__nota {
+  color: var(--cor-texto-secundario);
+  font: var(--fonte-legenda);
+}
+
+@media (max-width: 479px) {
+  .detalhe-agendamento > div,
+  .detalhe-agendamento__form {
+    grid-template-columns: 1fr;
+  }
 }
 
 .agenda__vazio {

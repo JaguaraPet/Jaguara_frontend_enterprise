@@ -71,6 +71,18 @@ const TITULO_PASSO: Record<Passo, string> = {
   cobranca: 'Cobrança',
 };
 
+/** AAAA-MM-DD no fuso do navegador. */
+function diaLocal(d: Date): string {
+  const dois = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+}
+
+/** Valor de um campo datetime-local (AAAA-MM-DDTHH:MM, no fuso do navegador). */
+function paraCampo(d: Date): string {
+  const dois = (n: number) => String(n).padStart(2, '0');
+  return `${diaLocal(d)}T${dois(d.getHours())}:${dois(d.getMinutes())}`;
+}
+
 /** Registrar serviços e atendimento (UC-23, RN27, RN28). */
 export function RegistrarAtendimento() {
   const { agendamentoId = '' } = useParams();
@@ -115,13 +127,18 @@ export function RegistrarAtendimento() {
    * Leva à carteira do pet o que foi feito no atendimento: a vacina (com o selo da clínica e o
    * lembrete da próxima dose), o resultado do exame e a receita (com os lembretes das doses).
    */
-  // O registro só vale depois do horário agendado: antes disso a tela avisa em vez do formulário.
+  // O registro abre no dia agendado, a qualquer hora (o pet pode chegar antes), e depois dele.
   const [agora] = useState(() => Date.now());
   const inicioDoHorario = detalhe?.dataHoraInicio ?? contexto.dataHoraInicio;
-  const antesDoHorario = !!inicioDoHorario && new Date(inicioDoHorario).getTime() > agora;
-  const horaDoInicio = inicioDoHorario
-    ? new Date(inicioDoHorario).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+  const antesDoHorario = !!inicioDoHorario && diaLocal(new Date(inicioDoHorario)) > diaLocal(new Date(agora));
+  const diaDoHorario = inicioDoHorario
+    ? new Date(inicioDoHorario).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })
     : '';
+  // Quando o pet foi atendido: o horário agendado, se já passou; senão, agora. Dá para corrigir.
+  const [atendidoEm, setAtendidoEm] = useState('');
+  const atendidoPadrao = paraCampo(
+    inicioDoHorario && new Date(inicioDoHorario).getTime() <= agora ? new Date(inicioDoHorario) : new Date(agora),
+  );
 
   // O registro vai em etapas curtas; a da carteira de saúde só aparece quando o pet está liberado.
   const [etapa, setEtapa] = useState(0);
@@ -236,6 +253,7 @@ export function RegistrarAtendimento() {
       body: {
         procedimentosRealizados: procedimentos,
         observacoesClinicas: observacoes || undefined,
+        atendidoEm: new Date(atendidoEm || atendidoPadrao).toISOString(),
         itens: itens.map((i) => ({
           servicoId: i.servicoId,
           quantidade: i.quantidade,
@@ -309,8 +327,8 @@ export function RegistrarAtendimento() {
       {atendimento === null && antesDoHorario && (
         <Alerta
           tipo="info"
-          titulo={`O horário começa às ${horaDoInicio}`}
-          mensagem="O registro do atendimento abre a partir do horário agendado."
+          titulo={`O atendimento é no dia ${diaDoHorario}`}
+          mensagem="O registro abre no dia agendado."
         />
       )}
 
@@ -321,6 +339,16 @@ export function RegistrarAtendimento() {
 
             {passo === 'feito' && (
               <div className="etapas__conteudo">
+                <label className="admin__selecao">
+                  Quando foi atendido
+                  <input
+                    type="datetime-local"
+                    value={atendidoEm || atendidoPadrao}
+                    max={paraCampo(new Date(agora))}
+                    onChange={(e) => setAtendidoEm(e.target.value)}
+                    required
+                  />
+                </label>
                 <label className="admin__selecao">
                   Procedimentos realizados
                   <textarea value={procedimentos} onChange={(e) => setProcedimentos(e.target.value)} rows={4} required />

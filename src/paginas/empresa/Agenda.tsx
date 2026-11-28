@@ -3,23 +3,16 @@ import { Link } from 'react-router';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta } from '../../componentes';
+import { DetalheAgendamento } from './DetalheAgendamento';
+import type { AgendamentoDaAgenda, Opcao } from './DetalheAgendamento';
 import { useUsuario } from '../../sessao/useUsuario';
 import { diaDoInstante, diasDaSemana, hora, inicioDaSemana, rotuloDia, rotuloSemana, somarDias } from './semana';
 import './agenda.css';
 import './atendimento.css';
 import { Icone } from '../../componentes/Icone';
 
-type Agendamento = components['schemas']['Agendamento'] & {
-  servicoNome?: string;
-  petNome?: string;
-  profissionalNome?: string;
-  recursoNome?: string;
-};
+type Agendamento = AgendamentoDaAgenda;
 type Solicitacao = components['schemas']['Solicitacao'];
-interface Opcao {
-  id: string;
-  nome: string;
-}
 
 const STATUS: Record<string, string> = {
   AGENDADO: 'Agendado',
@@ -46,6 +39,9 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
   const [recursos, setRecursos] = useState<Opcao[]>([]);
   const [agenda, setAgenda] = useState<{ agendamentos: Agendamento[]; pendentes: Solicitacao[] } | null>(null);
   const [erro, setErro] = useState(false);
+  const [aberto, setAberto] = useState<Agendamento | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [versao, setVersao] = useState(0);
 
   // Opções dos filtros: só as que o perfil pode ver.
   useEffect(() => {
@@ -92,7 +88,7 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
     return () => {
       ativo = false;
     };
-  }, [empresaId, segunda, profissionalId, recursoId]);
+  }, [empresaId, segunda, profissionalId, recursoId, versao]);
 
   const dias = diasDaSemana(segunda);
   const diaHoje = diaDoInstante(hoje.toISOString());
@@ -172,6 +168,7 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
       </div>
 
       {erro && <Alerta tipo="erro" titulo="Não foi possível carregar a agenda" />}
+      {aviso && <Alerta tipo="sucesso" titulo={aviso} />}
       {agenda === null ? (
         <p role="status">Carregando…</p>
       ) : (
@@ -204,15 +201,25 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
                               </span>
                             )}
                           </div>
-                          <strong className="agenda__servico" title={a.servicoNome ?? 'Serviço'}>
-                            {a.servicoNome ?? 'Serviço'}
-                          </strong>
+                          <button
+                            type="button"
+                            className="agenda__abrir"
+                            onClick={() => {
+                              setAviso(null);
+                              setAberto(a);
+                            }}
+                            aria-label={`Abrir ${a.servicoNome ?? 'serviço'} de ${a.petNome ?? 'pet'} às ${hora(a.dataHoraInicio!)}`}
+                          >
+                            <strong className="agenda__servico" title={a.servicoNome ?? 'Serviço'}>
+                              {a.servicoNome ?? 'Serviço'}
+                            </strong>
+                          </button>
                           <span className="agenda__pet">{a.petNome ?? 'Pet'}</span>
                           <span className="agenda__detalhe" title={detalhe}>
                             {detalhe || ' '}
                           </span>
                           {podeAtender &&
-                          ((a.status === 'AGENDADO' && new Date(a.dataHoraInicio!).getTime() <= agora) ||
+                          ((a.status === 'AGENDADO' && diaDoInstante(a.dataHoraInicio!) <= diaHoje) ||
                             a.status === 'REALIZADO') ? (
                             <Link
                               className={`agenda__acao${a.status === 'REALIZADO' ? ' agenda__acao--ver' : ''}`}
@@ -240,6 +247,19 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
           })}
         </div>
       )}
+
+      <DetalheAgendamento
+        agendamento={aberto}
+        podeEditar={podeAgendar}
+        profissionais={profissionais}
+        recursos={recursos}
+        agora={agora}
+        aoFechar={() => setAberto(null)}
+        aoMudar={(texto) => {
+          setAviso(texto);
+          setVersao((v) => v + 1);
+        }}
+      />
     </div>
   );
 }
