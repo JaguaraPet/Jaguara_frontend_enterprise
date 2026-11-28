@@ -38,6 +38,14 @@ export function PerfilPet() {
   const [exameAberto, setExameAberto] = useState<{ modo: 'alterar' | 'excluir'; exame: Exame } | null>(null);
   const [erroExame, setErroExame] = useState<string | null>(null);
   const [salvandoExame, setSalvandoExame] = useState(false);
+  const [alergiaAberta, setAlergiaAberta] = useState<{
+    modo: 'alterar' | 'excluir';
+    id: string;
+    tipo: TipoAlergia;
+    descricao: string;
+    gravidade: Gravidade;
+  } | null>(null);
+  const [erroAlergia, setErroAlergia] = useState<string | null>(null);
   const [alergia, setAlergia] = useState<{ tipo: TipoAlergia; descricao: string; gravidade: Gravidade }>({
     tipo: 'ALERGIA',
     descricao: '',
@@ -133,6 +141,38 @@ export function PerfilPet() {
     }
     setAviso({ tipo: 'sucesso', titulo: `Exame ${exameAberto.exame.tipoExame} excluído do histórico` });
     setExameAberto(null);
+    setVersao((v) => v + 1);
+  }
+
+  async function salvarAlergia(evento: FormEvent) {
+    evento.preventDefault();
+    if (!alergiaAberta) return;
+    setSalvandoExame(true);
+    const { error } = await api.PATCH('/alergias/{alergiaId}', {
+      params: { path: { alergiaId: alergiaAberta.id } },
+      body: { tipo: alergiaAberta.tipo, descricao: alergiaAberta.descricao, gravidade: alergiaAberta.gravidade },
+    });
+    setSalvandoExame(false);
+    if (error) {
+      setErroAlergia(mensagemDoErro(error));
+      return;
+    }
+    setAviso({ tipo: 'sucesso', titulo: 'Alergia alterada' });
+    setAlergiaAberta(null);
+    setVersao((v) => v + 1);
+  }
+
+  async function excluirAlergia() {
+    if (!alergiaAberta) return;
+    setSalvandoExame(true);
+    const { error } = await api.DELETE('/alergias/{alergiaId}', { params: { path: { alergiaId: alergiaAberta.id } } });
+    setSalvandoExame(false);
+    if (error) {
+      setErroAlergia(mensagemDoErro(error));
+      return;
+    }
+    setAviso({ tipo: 'sucesso', titulo: `Alergia ${alergiaAberta.descricao} excluída` });
+    setAlergiaAberta(null);
     setVersao((v) => v + 1);
   }
 
@@ -270,8 +310,33 @@ export function PerfilPet() {
             {perfil.alergias?.length ? (
               <ul className="perfil__lista">
                 {perfil.alergias.map((a, i) => (
-                  <li key={i}>
-                    {a.descricao} ({GRAVIDADE[a.gravidade ?? ''] ?? a.gravidade})
+                  <li key={a.id ?? i} className={podeEditar && a.id ? 'perfil__item-editavel' : undefined}>
+                    <span>
+                      {a.descricao} ({GRAVIDADE[a.gravidade ?? ''] ?? a.gravidade})
+                    </span>
+                    {podeEditar && a.id && (
+                      <span className="perfil__acoes">
+                        {(['alterar', 'excluir'] as const).map((modo) => (
+                          <Botao
+                            key={modo}
+                            variante="texto"
+                            aria-label={`${modo === 'alterar' ? 'Alterar' : 'Excluir'} a alergia ${a.descricao}`}
+                            onClick={() => {
+                              setErroAlergia(null);
+                              setAlergiaAberta({
+                                modo,
+                                id: a.id!,
+                                tipo: (a.tipo ?? 'ALERGIA') as TipoAlergia,
+                                descricao: a.descricao ?? '',
+                                gravidade: (a.gravidade ?? 'LEVE') as Gravidade,
+                              });
+                            }}
+                          >
+                            {modo === 'alterar' ? 'Alterar' : 'Excluir'}
+                          </Botao>
+                        ))}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -417,6 +482,76 @@ export function PerfilPet() {
       >
         {erroExame && <Alerta tipo="erro" titulo="Exame não excluído" mensagem={erroExame} />}
         <p>O exame sai do histórico do pet. O laudo, se houver, continua nos documentos.</p>
+      </Dialogo>
+
+      <Dialogo
+        aberto={alergiaAberta?.modo === 'alterar'}
+        titulo="Alterar alergia"
+        aoFechar={() => setAlergiaAberta(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setAlergiaAberta(null)}>
+              Cancelar
+            </Botao>
+            <Botao type="submit" form="form-alergia" carregando={salvandoExame}>
+              Salvar
+            </Botao>
+          </>
+        }
+      >
+        {erroAlergia && <Alerta tipo="erro" titulo="Alergia não alterada" mensagem={erroAlergia} />}
+        {alergiaAberta && (
+          <form id="form-alergia" className="dialogo__campos" onSubmit={(e) => void salvarAlergia(e)} aria-label="Alterar alergia">
+            <label className="admin__selecao">
+              Tipo
+              <select
+                value={alergiaAberta.tipo}
+                onChange={(e) => setAlergiaAberta({ ...alergiaAberta, tipo: e.target.value as TipoAlergia })}
+              >
+                <option value="ALERGIA">Alergia</option>
+                <option value="RESTRICAO_ALIMENTAR">Restrição alimentar</option>
+                <option value="RESTRICAO_MEDICAMENTOSA">Restrição a medicamento</option>
+                <option value="OUTRA">Outra</option>
+              </select>
+            </label>
+            <Campo
+              rotulo="Descrição"
+              value={alergiaAberta.descricao}
+              onChange={(e) => setAlergiaAberta({ ...alergiaAberta, descricao: e.target.value })}
+              required
+            />
+            <label className="admin__selecao">
+              Gravidade
+              <select
+                value={alergiaAberta.gravidade}
+                onChange={(e) => setAlergiaAberta({ ...alergiaAberta, gravidade: e.target.value as Gravidade })}
+              >
+                <option value="LEVE">Leve</option>
+                <option value="MODERADA">Moderada</option>
+                <option value="GRAVE">Grave</option>
+              </select>
+            </label>
+          </form>
+        )}
+      </Dialogo>
+
+      <Dialogo
+        aberto={alergiaAberta?.modo === 'excluir'}
+        titulo={`Excluir a alergia ${alergiaAberta?.descricao ?? ''}?`}
+        aoFechar={() => setAlergiaAberta(null)}
+        acoes={
+          <>
+            <Botao variante="texto" onClick={() => setAlergiaAberta(null)}>
+              Cancelar
+            </Botao>
+            <Botao variante="perigo" carregando={salvandoExame} onClick={() => void excluirAlergia()}>
+              Excluir
+            </Botao>
+          </>
+        }
+      >
+        {erroAlergia && <Alerta tipo="erro" titulo="Alergia não excluída" mensagem={erroAlergia} />}
+        <p>O alerta some do perfil do pet para todos que o veem, inclusive no app do tutor.</p>
       </Dialogo>
     </div>
   );
