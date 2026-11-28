@@ -78,6 +78,17 @@ Use o cliente de `src/api/cliente.ts` (openapi-fetch); o endereço vem de `VITE_
 | Erro de CORS no navegador | A origem da web precisa estar em `URL_WEB` no `.env` da API |
 | CI falha em "Cliente da API igual ao contrato" | Rode `npm run api:gerar` e versione o `src/api/esquema.ts` |
 
+## Testes de ponta a ponta (Playwright)
+
+Os fluxos críticos da empresa ficam em `e2e/` e rodam no Chromium, em tela de computador e de celular (TST-01, seção 3): login com senha errada e certa e o menu do perfil (DS-01), aceite de solicitação com a profissional escolhida (DS-03, CT-41-01), recusa que exige o motivo (CT-41-02), cadastro de serviço no catálogo (UC-38) e a rota protegida. A web roda de verdade (`npm run dev` na porta 5174) e a API é simulada em `e2e/api-falsa.ts`, então não precisa de backend nem de banco.
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Na falha, o Playwright guarda o rastro em `test-results/` (`npx playwright show-trace <arquivo>`). No CI, o job "Testes de ponta a ponta" roda em todo pull request e anexa o relatório quando algo falha.
+
 ## Dependências
 
 - Gerenciador: **npm** (versão 11 ou maior), com o `package-lock.json` versionado. Instale com `npm ci` para reproduzir exatamente as versões do lock.
@@ -86,5 +97,5 @@ Use o cliente de `src/api/cliente.ts` (openapi-fetch); o endereço vem de `VITE_
 
 ## Integração e entrega contínuas
 
-- **CI** (`.github/workflows/ci.yml`): em todo pull request, roda lint, verificação de tipos, testes e build, além da auditoria das dependências de produção. O pull request só entra com o CI verde (ADR-008).
+- **CI** (`.github/workflows/ci.yml`): em todo pull request, roda lint, verificação de tipos, testes e build, além da auditoria das dependências de produção, e os testes de ponta a ponta num job separado. O pull request só entra com o CI verde (ADR-008).
 - **CD** (`.github/workflows/cd.yml`): a cada merge na `main` publica a imagem `ghcr.io/jaguarapet/jaguara-web` (nginx com o build estático). Com as variáveis do CapRover configuradas, implanta em homologação; as tags `vX.Y.Z` vão para produção (ENT-01).
