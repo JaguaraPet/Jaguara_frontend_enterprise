@@ -9,6 +9,7 @@ import { useUsuario } from '../../sessao/useUsuario';
 import '../admin/admin.css';
 import './indicadores.css';
 import './atendimento.css';
+import { Icone } from '../../componentes/Icone';
 
 type Atendimento = components['schemas']['Atendimento'];
 type Servico = components['schemas']['Servico'];
@@ -256,7 +257,7 @@ export function RegistrarAtendimento() {
   return (
     <div className="pagina">
       <p>
-        <Link to="/agenda">‹ Voltar para a agenda</Link>
+        <Link className="botao-link botao-link--discreto" to="/agenda"><Icone nome="arrow-left" tamanho={18} />Voltar para a agenda</Link>
       </p>
       <h1>Atendimento</h1>
       {subtitulo && <p className="atendimento__contexto">{subtitulo}</p>}

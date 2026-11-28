@@ -232,7 +232,7 @@ export function Hoje() {
         <section className="hoje-bloco" aria-labelledby="titulo-agenda">
           <div className="hoje-bloco__topo">
             <h2 id="titulo-agenda">Agenda de hoje</h2>
-            <Link to="/agenda">Ver a semana</Link>
+            <Link className="botao-link" to="/agenda">Ver a semana</Link>
           </div>
           {proximo && (
             <p className="hoje__proximo">
@@ -243,10 +243,10 @@ export function Hoje() {
           {ativos.length === 0 ? (
             <div className="hoje-vazio">
               <p>Nenhum atendimento marcado para hoje.</p>
-              <Link to="/agenda/novo">Agendar um cliente</Link>
+              <Link className="botao-link" to="/agenda/novo">Agendar um cliente</Link>
             </div>
           ) : (
-            <ol className="hoje-agenda">
+            <ol className="hoje-agenda rolagem-interna">
               {resumo.agenda.map((item) => {
                 const s = situacao(item);
                 return (
@@ -293,13 +293,13 @@ export function Hoje() {
             <div className="hoje-bloco__topo">
               <h2 id="titulo-pedidos">Pedidos de agendamento</h2>
               {resumo.solicitacoes.total > resumo.solicitacoes.itens.length && (
-                <Link to="/solicitacoes">Ver todos ({resumo.solicitacoes.total})</Link>
+                <Link className="botao-link" to="/solicitacoes">Ver todos ({resumo.solicitacoes.total})</Link>
               )}
             </div>
             {resumo.solicitacoes.itens.length === 0 ? (
               <p className="hoje-vazio">Nenhum pedido esperando. Os novos aparecem aqui na hora.</p>
             ) : (
-              <ul className="hoje-pedidos">
+              <ul className="hoje-pedidos rolagem-interna">
                 {resumo.solicitacoes.itens.map((p) => (
                   <CartaoPedido
                     key={p.id}
@@ -321,7 +321,7 @@ export function Hoje() {
             {resumo.vacinas.length === 0 ? (
               <p className="hoje-vazio">Nenhum cliente com vacina atrasada ou vencendo neste mês.</p>
             ) : (
-              <ul className="hoje-lista">
+              <ul className="hoje-lista rolagem-interna">
                 {resumo.vacinas.map((v) => (
                   <li key={`${v.petId}-${v.vacina}`}>
                     <div>
@@ -351,9 +351,9 @@ export function Hoje() {
             <section className="hoje-bloco" aria-labelledby="titulo-cobrancas">
               <div className="hoje-bloco__topo">
                 <h2 id="titulo-cobrancas">Cobranças em aberto</h2>
-                <Link to="/pagamentos">Pagamentos</Link>
+                <Link className="botao-link" to="/pagamentos">Pagamentos</Link>
               </div>
-              <ul className="hoje-lista">
+              <ul className="hoje-lista rolagem-interna">
                 {resumo.cobrancas.itens.map((c) => (
                   <li key={c.id}>
                     <div>

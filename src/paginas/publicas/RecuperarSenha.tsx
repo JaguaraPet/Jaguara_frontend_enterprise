@@ -47,7 +47,7 @@ export function RecuperarSenha() {
               mensagem="Se houver uma conta com este e-mail, enviamos um link que vale por 2 horas."
             />
             <p>
-              <Link to="/entrar">Voltar para o login</Link>
+              <Link className="botao-link" to="/entrar">Voltar para o login</Link>
             </p>
           </>
         ) : (
@@ -66,7 +66,7 @@ export function RecuperarSenha() {
               Enviar link
             </Botao>
             <p>
-              <Link to="/entrar">Lembrei a senha</Link>
+              <Link className="botao-link" to="/entrar">Lembrei a senha</Link>
             </p>
           </>
         )}
@@ -118,7 +118,7 @@ export function RedefinirSenha() {
           <>
             <Alerta tipo="erro" titulo="Link incompleto" mensagem="Abra o link do e-mail de novo ou peça outro." />
             <p>
-              <Link to="/recuperar-senha">Pedir outro link</Link>
+              <Link className="botao-link" to="/recuperar-senha">Pedir outro link</Link>
             </p>
           </>
         ) : pronto ? (
@@ -139,7 +139,7 @@ export function RedefinirSenha() {
             {erroApi && <Alerta tipo="erro" titulo={erroApi.titulo} mensagem={erroApi.mensagem} />}
             {erroApi?.titulo === 'Link inválido ou expirado' && (
               <p>
-                <Link to="/recuperar-senha">Pedir outro link</Link>
+                <Link className="botao-link" to="/recuperar-senha">Pedir outro link</Link>
               </p>
             )}
             <Campo
