@@ -81,3 +81,45 @@
   gap: var(--espaco-sm);
   min-height: var(--alvo-toque-minimo);
 }
+
+/* Logo da empresa: prévia quadrada e os botões de enviar e tirar. */
+.perfil-empresa__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-lg);
+}
+
+.perfil-empresa__logo img,
+.perfil-empresa__sem-logo {
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 20px;
+  background: var(--cor-elevado);
+  object-fit: contain;
+}
+
+.perfil-empresa__sem-logo {
+  display: grid;
+  place-items: center;
+  background: var(--cor-mata);
+  color: var(--cor-branco);
+  font: var(--fonte-titulo-1);
+}
+
+.perfil-empresa__logo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-sm);
+}
+
+.perfil-empresa__logo-acoes p {
+  flex-basis: 100%;
+}
+
+.perfil-empresa__logo-acoes label:focus-within {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}

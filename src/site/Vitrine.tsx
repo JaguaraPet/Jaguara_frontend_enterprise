@@ -78,9 +78,13 @@ export function Vitrine() {
     <article className="site-vitrine">
       <header className="site-vitrine__topo">
         <div className="site-secao__conteudo site-vitrine__cabecalho">
-          <span className="site-vitrine__avatar" aria-hidden="true">
-            {iniciais(empresa.nomeFantasia)}
-          </span>
+          {empresa.logoUrl ? (
+            <img className="site-vitrine__avatar site-vitrine__avatar--logo" src={empresa.logoUrl} alt={`Logo de ${empresa.nomeFantasia}`} />
+          ) : (
+            <span className="site-vitrine__avatar" aria-hidden="true">
+              {iniciais(empresa.nomeFantasia)}
+            </span>
+          )}
           <div>
             <p className="site-sobretitulo">{TIPO[empresa.tipo] ?? 'Serviços para pets'}</p>
             <h1>{empresa.nomeFantasia}</h1>
