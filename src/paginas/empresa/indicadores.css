@@ -8,18 +8,30 @@
 }
 
 .indicadores__escolha {
+  margin: 0 0 var(--espaco-lg);
+}
+
+.indicadores__escolha summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque-minimo);
+  padding: 0 var(--espaco-lg);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 999px;
+  background: var(--cor-cartao);
+  font: var(--fonte-legenda);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.indicadores__escolha fieldset {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-sm) var(--espaco-lg);
-  margin: 0 0 var(--espaco-lg);
+  margin: var(--espaco-sm) 0 0;
   padding: var(--espaco-md);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-padrao);
-}
-
-.indicadores__escolha legend {
-  font: var(--fonte-legenda);
-  font-weight: 600;
 }
 
 .indicadores__escolha label {
@@ -230,3 +242,10 @@
 
 /* Baixar o relatório: PDF, Excel e CSV lado a lado. */
 .relatorios__baixar { display: flex; flex-wrap: wrap; gap: var(--espaco-sm); }
+
+.grafico__vazio {
+  margin: 0;
+  padding: var(--espaco-xl) 0;
+  text-align: center;
+  color: var(--cor-texto-secundario);
+}

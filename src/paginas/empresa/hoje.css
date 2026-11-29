@@ -503,9 +503,20 @@
   background: var(--cor-suave-info);
 }
 
-/* Abas do lado direito: pedidos, vacinas e cobranças. */
+/* Abas do lado direito: pedidos, vacinas e cobranças. Numa tela de 1280 px a coluna é estreita:
+   as abas ocupam a largura toda, com menos espaço interno, para "A receber (1)" não sair cortado. */
 .hoje__lateral .abas {
   margin-bottom: 0;
+  width: 100%;
+}
+
+.hoje__lateral .abas__aba {
+  flex: 1 1 auto;
+  padding-inline: 10px;
+}
+
+.hoje__lateral .hoje-bloco {
+  padding: var(--espaco-lg);
 }
 
 .hoje-painel {
