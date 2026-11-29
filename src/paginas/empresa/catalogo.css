@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--espaco-md);
-  align-items: end;
+  align-items: start;
 }
 
 .catalogo__descricao {
@@ -144,7 +144,7 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
   gap: var(--espaco-sm);
-  align-items: end;
+  align-items: start;
   flex-basis: 100%;
 }
 
@@ -297,7 +297,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--espaco-sm) var(--espaco-md);
-  align-items: end;
+  align-items: start;
 }
 
 .estoque__previa {
