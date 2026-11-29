@@ -117,8 +117,14 @@
 
 .site-topo__entrar {
   padding: var(--espaco-sm) var(--espaco-lg);
-  border: 1px solid var(--cor-borda);
+  border: 1.5px solid var(--cor-texto);
   border-radius: 999px;
+  background: var(--cor-elevado);
+}
+
+/* As seções com endereço (#planos, #duvidas...) param logo abaixo do cabeçalho fixo. */
+.site [id] {
+  scroll-margin-top: 80px;
 }
 
 .site-topo__nav a {
