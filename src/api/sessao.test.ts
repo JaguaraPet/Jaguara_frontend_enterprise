@@ -42,4 +42,25 @@ describe('sessão da web', () => {
     expect(localStorage.getItem('jaguara.refreshToken')).toBeNull();
     expect(sessao.usuario).toBeNull();
   });
+
+  it('deve guardar o aparelho lembrado e mandar no próximo login do mesmo e-mail', async () => {
+    const token = tokenFalso({ sub: 'u1', tipo: 'EMPRESA', perfil: 'Empresa', empresaId: 'u1', permissoes: [] });
+    const fetchFalso = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ accessToken: token, refreshToken: 'r1', expiraEm: '', dispositivoConfiavel: 'aparelho-1' }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: token, refreshToken: 'r2', expiraEm: '' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchFalso);
+
+    await sessao.entrar('Clinica@Exemplo.com', 'Senha@123', '123456', true);
+    const primeiro = JSON.parse(fetchFalso.mock.calls[0][1].body as string);
+    expect(primeiro).toMatchObject({ codigo: '123456', lembrarDispositivo: true });
+
+    await sessao.entrar('clinica@exemplo.com', 'Senha@123');
+    const segundo = JSON.parse(fetchFalso.mock.calls[1][1].body as string);
+    expect(segundo).toEqual({ email: 'clinica@exemplo.com', senha: 'Senha@123', dispositivoConfiavel: 'aparelho-1' });
+  });
 });

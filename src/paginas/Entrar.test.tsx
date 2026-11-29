@@ -76,6 +76,20 @@ describe('Tela de login da web (UC-02)', () => {
     await userEvent.type(await screen.findByLabelText('Código do aplicativo'), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar código' }));
     expect(await screen.findByText('Painel aberto')).toBeInTheDocument();
-    expect(entrar).toHaveBeenLastCalledWith('clinica@exemplo.com', 'Senha@123', '123456');
+    expect(entrar).toHaveBeenLastCalledWith('clinica@exemplo.com', 'Senha@123', '123456', false);
+  });
+
+  it('deve pedir para lembrar o dispositivo quando a caixa é marcada junto com o código', async () => {
+    const entrar = vi
+      .spyOn(sessao, 'entrar')
+      .mockRejectedValueOnce(new ErroApi({ codigo: 'DOIS_FATORES_NECESSARIO' }))
+      .mockResolvedValueOnce(usuario('FUNCIONARIO'));
+    abrir();
+    await preencherEEntrar();
+    await userEvent.type(await screen.findByLabelText('Código do aplicativo'), '123456');
+    await userEvent.click(screen.getByLabelText(/Lembrar deste dispositivo por 30 dias/));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar código' }));
+    expect(await screen.findByText('Painel aberto')).toBeInTheDocument();
+    expect(entrar).toHaveBeenLastCalledWith('clinica@exemplo.com', 'Senha@123', '123456', true);
   });
 });

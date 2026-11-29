@@ -19,6 +19,8 @@ interface Tokens {
   accessToken: string;
   refreshToken: string;
   expiraEm: string;
+  /** Só no login com "lembrar deste dispositivo". */
+  dispositivoConfiavel?: string;
 }
 
 export interface Problema {
@@ -30,6 +32,24 @@ export interface Problema {
 
 const CHAVE_REFRESH = 'jaguara.refreshToken';
 const CHAVE_DEMONSTRACAO = 'jaguara.demonstracao';
+/** Aparelho lembrado na verificação em duas etapas, por e-mail (vale 30 dias na API). */
+const chaveDispositivo = (email: string) => `jaguara.dispositivo.${email.trim().toLowerCase()}`;
+
+function lerDispositivo(email: string): string | undefined {
+  try {
+    return localStorage.getItem(chaveDispositivo(email)) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function guardarDispositivo(email: string, token: string) {
+  try {
+    localStorage.setItem(chaveDispositivo(email), token);
+  } catch {
+    // sem localStorage, o código é pedido de novo no próximo login
+  }
+}
 
 /** Dados da demonstração em uso, para a barra "Você está numa demonstração". */
 export interface Demonstracao {
@@ -139,12 +159,24 @@ export const sessao = {
     return () => ouvintes.delete(ouvinte);
   },
 
-  /** UC-02: entra com e-mail e senha. */
-  async entrar(email: string, senha: string, codigo?: string): Promise<Usuario> {
-    const resposta = await postar('/auth/login', { email, senha, ...(codigo ? { codigo } : {}) });
+  /**
+   * UC-02: entra com e-mail e senha. Com a segunda etapa, manda o aparelho lembrado (se houver) e,
+   * com `lembrar`, pede para a API lembrar este aparelho por 30 dias.
+   */
+  async entrar(email: string, senha: string, codigo?: string, lembrar = false): Promise<Usuario> {
+    const dispositivoConfiavel = lerDispositivo(email);
+    const resposta = await postar('/auth/login', {
+      email,
+      senha,
+      ...(codigo ? { codigo } : {}),
+      ...(codigo && lembrar ? { lembrarDispositivo: true } : {}),
+      ...(dispositivoConfiavel ? { dispositivoConfiavel } : {}),
+    });
     if (!resposta.ok) throw new ErroApi((await resposta.json()) as Problema);
     esquecerMenuRecolhido();
-    guardar((await resposta.json()) as Tokens);
+    const tokens = (await resposta.json()) as Tokens;
+    if (tokens.dispositivoConfiavel) guardarDispositivo(email, tokens.dispositivoConfiavel);
+    guardar(tokens);
     return usuario!;
   },
 

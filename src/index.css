@@ -265,6 +265,18 @@ h2 {
   color: var(--cor-texto);
 }
 
+/* "Lembrar deste dispositivo" na segunda etapa: caixa ao lado do texto. */
+.entrar__lembrar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-sm);
+  font: var(--fonte-legenda);
+}
+
+.entrar__lembrar input {
+  margin-top: 3px;
+}
+
 .entrar__links {
   display: flex;
   justify-content: space-between;

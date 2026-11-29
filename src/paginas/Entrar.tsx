@@ -44,6 +44,7 @@ export function Entrar({ tipos, titulo, destino, rodape = true }: Props) {
   const [senha, setSenha] = useState('');
   const [pedeCodigo, setPedeCodigo] = useState(false);
   const [codigo, setCodigo] = useState('');
+  const [lembrar, setLembrar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -52,7 +53,7 @@ export function Entrar({ tipos, titulo, destino, rodape = true }: Props) {
     setErro(null);
     setEnviando(true);
     try {
-      const usuario = await sessao.entrar(email, senha, pedeCodigo ? codigo : undefined);
+      const usuario = await sessao.entrar(email, senha, pedeCodigo ? codigo : undefined, pedeCodigo && lembrar);
       if (!tipos.includes(usuario.tipo)) {
         await sessao.sair();
         setErro(
@@ -120,6 +121,10 @@ export function Entrar({ tipos, titulo, destino, rodape = true }: Props) {
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
             />
+            <label className="entrar__lembrar">
+              <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
+              Lembrar deste dispositivo por 30 dias (não marque em computador de uso compartilhado)
+            </label>
           </>
         )}
         <Botao type="submit" larguraTotal carregando={enviando}>
