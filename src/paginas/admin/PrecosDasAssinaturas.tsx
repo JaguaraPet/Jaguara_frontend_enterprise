@@ -41,7 +41,8 @@ export function PrecosDasAssinaturas({ aoSalvar }: { aoSalvar?: () => void }) {
   useEffect(() => {
     void api.GET('/admin/precos-plataforma').then(({ data, error }) => {
       if (error) setAviso({ tipo: 'erro', titulo: 'Não foi possível abrir os preços', mensagem: mensagemDoErro(error) });
-      else if (data) {
+      // Só mostra o formulário com os preços de verdade (uma resposta diferente não quebra a página).
+      else if (data && typeof data.pantera === 'number' && Array.isArray(data.planos)) {
         setAtuais(data);
         setForm(valoresDe(data));
       }

@@ -29,7 +29,7 @@ test.describe('Fluxo da empresa na web Enterprise', () => {
     await simularApi(page);
     await page.goto('/entrar');
     await page.getByLabel('E-mail').fill('banho.cheiroso@exemplo.com');
-    await page.getByLabel('Senha').fill('SenhaErrada1');
+    await page.getByLabel('Senha', { exact: true }).fill('SenhaErrada1');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('E-mail ou senha incorretos').first()).toBeVisible();
 
