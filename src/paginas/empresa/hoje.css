@@ -513,9 +513,10 @@
 .hoje__lateral .abas__aba {
   flex: 1 1 auto;
   padding-inline: 10px;
+  white-space: nowrap;
 }
 
-.hoje__lateral .hoje-bloco {
+.hoje-bloco.hoje__lateral {
   padding: var(--espaco-lg);
 }
 
