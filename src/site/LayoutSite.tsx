@@ -11,7 +11,10 @@ const ANO = new Date().getFullYear();
 export function LayoutSite() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    // Para uma seção da página (Como funciona, Planos, Dúvidas), desce com animação; sem ela para
+    // quem pediu menos movimento no sistema.
+    const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
 
@@ -26,7 +29,9 @@ export function LayoutSite() {
             Jaguara
           </Link>
           <nav aria-label="Principal" className="site-topo__nav">
-            <Link to={`${caminhoSite('/')}#tutores`}>Para tutores</Link>
+            <Link to={`${caminhoSite('/')}#como-funciona`}>Como funciona</Link>
+            <Link to={`${caminhoSite('/')}#planos`}>Planos</Link>
+            <Link to={`${caminhoSite('/')}#duvidas`}>Dúvidas</Link>
             <Link to={caminhoSite('/empresas')}>Para empresas</Link>
             <BotaoModoEscuro />
             <a className="site-topo__entrar" href={`${urlEnterprise()}/entrar`}>
@@ -44,7 +49,7 @@ export function LayoutSite() {
             <p className="site-marca site-marca--rodape">
               <Icone nome="paw" /> Jaguara
             </p>
-            <p>A vida do seu pet num lugar só, levada a qualquer clínica.</p>
+            <p>A vida do seu pet em um lugar só.</p>
           </div>
           <nav aria-label="Rodapé">
             <Link to={caminhoSite('/empresas')}>Jaguara Enterprise</Link>
