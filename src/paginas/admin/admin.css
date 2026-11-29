@@ -1,8 +1,21 @@
 /* Formulários da administração (UX-02): campos em coluna, largura confortável. */
 .admin__formulario {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-md);
   max-width: 560px;
+}
+
+/* Lista com opção comprida (ex.: perfil de acesso com a descrição) não estica o formulário. */
+.admin__formulario > *,
+.admin__selecao {
+  min-width: 0;
+}
+
+.admin__selecao select {
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 
 .admin__selecao {
