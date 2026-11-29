@@ -76,7 +76,11 @@
   min-width: 0;
   padding-left: 40px;
 }
-.campo__busca .campo__senha {
+.campo__busca .campo__entrada:focus-visible {
+  padding-left: 39px;
+}
+/* Senha: o olho fica dentro do campo, à direita. */
+.campo__senha {
   position: relative;
   display: flex;
 }
@@ -111,9 +115,6 @@
 .campo__olho:focus-visible {
   outline: 2px solid var(--cor-destaque);
   outline-offset: -2px;
-}
-.campo__entrada:focus-visible {
-  padding-left: 39px;
 }
 .campo__lupa {
   position: absolute;
