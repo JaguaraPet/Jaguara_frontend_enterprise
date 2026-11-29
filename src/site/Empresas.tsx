@@ -1,4 +1,4 @@
-import { urlEnterprise } from './enderecos';
+import { urlDemonstracao, urlEnterprise } from './enderecos';
 
 const RECURSOS = [
   ['Tela Hoje', 'Agenda do dia, pedidos para responder, cobranças em aberto e vacinas de clientes vencendo.'],
@@ -39,7 +39,7 @@ export function Empresas() {
             Sistema para clínicas veterinárias, pet shops, hotéis, creches e casas de cuidado, ligado ao app que o seu cliente usa.
           </p>
           <div className="site-heroi__acoes">
-            <a className="site-botao site-botao--grande" href={`${urlEnterprise()}/demonstracao`}>
+            <a className="site-botao site-botao--grande" href={urlDemonstracao()}>
               Experimentar a demonstração
             </a>
             <a className="site-botao site-botao--contorno site-botao--grande" href={`${urlEnterprise()}/cadastro`}>

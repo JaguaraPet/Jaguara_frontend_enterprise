@@ -5,6 +5,7 @@ import { api } from '../api/cliente';
 import { ErroApi, sessao } from '../api/sessao';
 import type { TipoUsuario } from '../api/sessao';
 import { Alerta, Botao, Campo } from '../componentes';
+import { urlDemonstracao } from '../site/enderecos';
 
 interface Props {
   /** Tipos de conta que entram por esta tela. */
@@ -130,7 +131,7 @@ export function Entrar({ tipos, titulo, destino, rodape = true }: Props) {
         </div>
         {rodape && (
           <p className="entrar__demonstracao">
-            Quer conhecer antes? <Link to="/demonstracao">Experimente a demonstração</Link>
+            Quer conhecer antes? <a href={urlDemonstracao()}>Experimente a demonstração</a>
           </p>
         )}
       </form>
