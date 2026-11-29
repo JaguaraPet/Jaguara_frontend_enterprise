@@ -5,6 +5,7 @@ import type { components } from '../../api/esquema';
 import { Alerta, Campo, Cartao } from '../../componentes';
 import { BotoesExportar } from '../../componentes/BotoesExportar';
 import { mensagemDoErro } from './erros';
+import { PrecosDasAssinaturas } from './PrecosDasAssinaturas';
 import './admin.css';
 
 type Financeiro = components['schemas']['FinanceiroPlataforma'];
@@ -28,6 +29,7 @@ export function Receita() {
   const [dados, setDados] = useState<Financeiro | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [tipo, setTipo] = useState<'' | 'PANTERA' | 'ENTERPRISE'>('');
+  const [versao, setVersao] = useState(0);
 
   useEffect(() => {
     let ativo = true;
@@ -39,7 +41,7 @@ export function Receita() {
     return () => {
       ativo = false;
     };
-  }, [mes]);
+  }, [mes, versao]);
 
   const assinaturas = (dados?.assinaturas ?? []).filter((a) => !tipo || a.tipo === tipo);
 
@@ -64,6 +66,7 @@ export function Receita() {
           <Link to="/admin/recebimentos">Configurar a conta do Jaguara</Link>
         </>
       )}
+      <PrecosDasAssinaturas aoSalvar={() => setVersao((v) => v + 1)} />
       <div className="receita__filtros">
         <Campo rotulo="Mês" type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} />
       </div>

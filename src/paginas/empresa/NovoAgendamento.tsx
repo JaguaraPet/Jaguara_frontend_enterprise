@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
-import { SEM_RECARREGAR } from '../../layout/EmJanela';
+import { marcarMudanca, SEM_RECARREGAR } from '../../layout/EmJanela';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Alerta, Botao, Campo, Cartao } from '../../componentes';
@@ -170,6 +170,8 @@ export function NovoAgendamento() {
       setErro(mensagemDoErro(error));
       return;
     }
+    // Fechar pelo X ou por Voltar também mostra o agendamento novo na agenda, sem recarregar a página.
+    marcarMudanca();
     const pet = pets.find((p) => p.id === petId)?.nome ?? 'o pet';
     setCriado(
       porDiaria

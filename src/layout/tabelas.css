@@ -1,14 +1,15 @@
-/* Tabelas no celular: cada linha vira um cartão; o nome da coluna vem de data-rotulo. */
+/* Tabelas no celular: cada linha vira um cartão; o nome da coluna vem de data-rotulo.
+   "table." dá mais peso que o .logs__tabela td (que vem depois e apagava o espaço do rótulo). */
 @media (max-width: 640px) {
-  .tabela-responsiva,
-  .tabela-responsiva tbody,
-  .tabela-responsiva tr,
-  .tabela-responsiva td,
-  .tabela-responsiva tbody th {
+  table.tabela-responsiva,
+  table.tabela-responsiva tbody,
+  table.tabela-responsiva tr,
+  table.tabela-responsiva td,
+  table.tabela-responsiva tbody th {
     display: block;
   }
 
-  .tabela-responsiva thead {
+  table.tabela-responsiva thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -17,12 +18,12 @@
     white-space: nowrap;
   }
 
-  .tabela-responsiva tbody {
+  table.tabela-responsiva tbody {
     display: grid;
     gap: var(--espaco-md);
   }
 
-  .tabela-responsiva tr {
+  table.tabela-responsiva tr {
     padding: var(--espaco-md) var(--espaco-lg);
     border: 1px solid var(--cor-borda);
     border-radius: 12px;
@@ -31,8 +32,8 @@
 
   /* O rótulo fica numa coluna à esquerda e o conteúdo corre normal ao lado dele: pílulas e
      etiquetas guardam o próprio tamanho (num grid elas esticavam até a borda do cartão). */
-  .tabela-responsiva td,
-  .tabela-responsiva tbody th {
+  table.tabela-responsiva td,
+  table.tabela-responsiva tbody th {
     --largura-rotulo: clamp(96px, 38%, 160px);
     position: relative;
     min-height: 1.5em;
@@ -43,8 +44,8 @@
     text-align: left;
   }
 
-  .tabela-responsiva td::before,
-  .tabela-responsiva tbody th::before {
+  table.tabela-responsiva td::before,
+  table.tabela-responsiva tbody th::before {
     content: attr(data-rotulo);
     /* O rótulo é só visual: o leitor de tela já anuncia o cabeçalho da coluna. */
     content: attr(data-rotulo) / '';
@@ -57,20 +58,20 @@
   }
 
   /* Célula sem título de coluna (só ações) ocupa a largura toda, com os botões lado a lado. */
-  .tabela-responsiva td[data-rotulo=''],
-  .tabela-responsiva td[data-rotulo='Ações'] {
+  table.tabela-responsiva td[data-rotulo=''],
+  table.tabela-responsiva td[data-rotulo='Ações'] {
     display: flex;
     flex-wrap: wrap;
     gap: var(--espaco-sm);
     padding: var(--espaco-sm) 0 0;
   }
 
-  .tabela-responsiva td.admin__acoes > * {
+  table.tabela-responsiva td.admin__acoes > * {
     margin: 0;
   }
 
-  .tabela-responsiva td[data-rotulo='']::before,
-  .tabela-responsiva td[data-rotulo='Ações']::before {
+  table.tabela-responsiva td[data-rotulo='']::before,
+  table.tabela-responsiva td[data-rotulo='Ações']::before {
     display: none;
   }
 

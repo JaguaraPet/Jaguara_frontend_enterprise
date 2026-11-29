@@ -79,6 +79,43 @@
 .campo__busca .campo__entrada:focus-visible {
   padding-left: 39px;
 }
+/* Senha: o olho fica dentro do campo, à direita. */
+.campo__senha {
+  position: relative;
+  display: flex;
+}
+.campo__senha .campo__entrada {
+  flex: 1;
+  min-width: 0;
+  padding-right: 48px;
+}
+.campo__senha .campo__entrada:focus-visible {
+  padding-right: 47px;
+}
+.campo__olho {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-padrao);
+  background: none;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.campo__olho:hover,
+.campo__olho[aria-pressed='true'] {
+  color: var(--cor-destaque);
+}
+.campo__olho:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: -2px;
+}
 .campo__lupa {
   position: absolute;
   top: 50%;
@@ -595,8 +632,11 @@ label.filtros__chip { display: inline-flex; align-items: center; justify-content
   position: relative;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  /* Base automática, não 0%: com "flex: 1" a caixa ficava com altura zero no navegador de alguns
+     celulares (a janela sem altura definida), e só a borda aparecia, como um risco. */
+  flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
 }
 
 .janela__titulo {
@@ -606,8 +646,9 @@ label.filtros__chip { display: inline-flex; align-items: center; justify-content
 
 /* A parte que rola: o formulário inteiro, com os botões presos embaixo (regra mais abaixo). */
 .janela__corpo {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--espaco-xl);
@@ -649,6 +690,16 @@ label.filtros__chip { display: inline-flex; align-items: center; justify-content
   max-width: none;
   margin: 0;
   padding: 0;
+  min-width: 0;
+}
+
+/* Nada dentro da janela passa da largura dela (lista com opção comprida esticava o formulário). */
+.janela__corpo :is(.cartao, form, .campo, .admin__selecao, fieldset) {
+  min-width: 0;
+}
+
+.janela__corpo :is(input, select, textarea) {
+  max-width: 100%;
 }
 
 .janela .pagina > p:first-child:has(> .botao-link--discreto) {

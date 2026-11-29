@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { Icone } from '../componentes/Icone';
 import type { NomeIcone } from '../componentes/icones';
-import { caminhoSite, URL_APK, urlEnterprise } from './enderecos';
+import { caminhoSite, URL_APK, urlDemonstracao } from './enderecos';
 
 const PASSOS = [
   {
@@ -78,7 +78,7 @@ export function Inicio() {
                     Android em breve
                   </span>
                 )}
-                <a className="site-botao site-botao--contorno" href={`${urlEnterprise()}/demonstracao?como=tutor`}>
+                <a className="site-botao site-botao--contorno" href={`${urlDemonstracao()}?como=tutor`}>
                   Ver a demonstração
                 </a>
               </div>
@@ -93,7 +93,7 @@ export function Inicio() {
                 <Link className="site-botao" to={caminhoSite('/empresas')}>
                   Conhecer o Enterprise
                 </Link>
-                <a className="site-botao site-botao--contorno" href={`${urlEnterprise()}/demonstracao`}>
+                <a className="site-botao site-botao--contorno" href={urlDemonstracao()}>
                   Ver a demonstração
                 </a>
               </div>
@@ -141,7 +141,7 @@ export function Inicio() {
                     Baixar para Android
                   </a>
                 )}
-                <a className="site-botao site-botao--contorno" href={`${urlEnterprise()}/demonstracao?como=tutor`}>
+                <a className="site-botao site-botao--contorno" href={`${urlDemonstracao()}?como=tutor`}>
                   Ver a demonstração no navegador
                 </a>
               </div>
@@ -161,7 +161,7 @@ export function Inicio() {
             </p>
           </div>
           <div className="site-faixa__acoes">
-            <a className="site-botao site-botao--claro" href={`${urlEnterprise()}/demonstracao`}>
+            <a className="site-botao site-botao--claro" href={urlDemonstracao()}>
               Experimentar a demonstração
             </a>
             <Link className="site-botao site-botao--contorno-claro" to={caminhoSite('/empresas')}>

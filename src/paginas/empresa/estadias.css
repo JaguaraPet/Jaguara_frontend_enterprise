@@ -29,6 +29,20 @@
   border-color: var(--cor-destaque);
 }
 
+.estadias__passo[aria-current='step'] {
+  border-color: var(--cor-destaque);
+  background: var(--cor-destaque-fundo, var(--cor-cartao));
+}
+
+.estadias__passo-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--cor-destaque);
+  font-weight: 700;
+}
+
 .estadias__passo:focus-visible {
   outline: 3px solid var(--cor-secundaria);
   outline-offset: 2px;

@@ -26,6 +26,17 @@ export function urlEnterprise(): string {
   return origem('app.');
 }
 
+/**
+ * Demonstração pública. Na produção ela fica desligada (dados de mentira não entram lá), então os
+ * botões levam à da prévia (app.previa.X); na prévia, na homologação e em desenvolvimento, à local.
+ */
+export function urlDemonstracao(): string {
+  if (local()) return `${window.location.origin}/demonstracao`;
+  const producao = !/^(previa|homologacao)\./.test(base());
+  if (!producao) return `${urlEnterprise()}/demonstracao`;
+  return `${window.location.protocol}//app.previa.${base().replace(/^www\./, '')}/demonstracao`;
+}
+
 /** Onde fica o site (homepage e páginas públicas das empresas). */
 export function urlSite(): string {
   if (local()) return `${window.location.origin}/site`;

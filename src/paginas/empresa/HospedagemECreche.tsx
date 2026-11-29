@@ -76,24 +76,46 @@ export function HospedagemECreche() {
   const petsEmTurma = Object.values(petsPorTurma).reduce((t, n) => t + n, 0);
   const carregando = diarias === null || recursos === null;
 
+  const irPara = (p: Parte) => setParametros(p === 'diarias' ? {} : { aba: p }, { replace: true });
+  const parteOndeFica: Parte = temCreche || !temHotel ? 'turmas' : 'baias';
+  // A turma que mais precisa de pets (a primeira sem nenhum, ou a primeira da lista).
+  const turmaParaPets = turmas.find((t) => !petsPorTurma[t.id!]) ?? turmas[0];
+
+  // Cada passo leva a um lugar diferente e diz para onde vai; o passo da aba aberta fica marcado.
   const passos = [
     {
       feito: (diarias ?? []).length > 0,
       titulo: '1. Diárias',
       texto: 'O preço e a entrada e saída de cada diária (hotel, creche, cuidado diurno).',
-      parte: 'diarias' as Parte,
+      atual: parte === 'diarias',
+      acao: (diarias ?? []).length === 0 && editaServico ? 'Cadastrar a primeira diária' : 'Ver as diárias',
+      ir: () =>
+        (diarias ?? []).length === 0 && editaServico ? void navegar('/estadias/diarias/nova') : irPara('diarias'),
     },
     {
       feito: (!temCreche || turmas.length > 0) && (!temHotel || baias.length > 0) && (turmas.length > 0 || baias.length > 0),
       titulo: '2. Onde o pet fica',
       texto: 'Turmas da creche, com o horário de cada dia, e baias ou quartos do hotel, com as vagas.',
-      parte: (temCreche || !temHotel ? 'turmas' : 'baias') as Parte,
+      atual: parte === 'turmas' || parte === 'baias',
+      acao: parteOndeFica === 'turmas' ? 'Ver turmas da creche' : 'Ver baias e quartos',
+      ir: () => irPara(parteOndeFica),
     },
     {
       feito: turmas.length === 0 || petsEmTurma > 0,
       titulo: '3. Pets nas turmas',
       texto: 'Cada pet da creche numa turma: a diária dele usa o horário e a vaga da turma.',
-      parte: 'turmas' as Parte,
+      atual: false,
+      acao: turmaParaPets
+        ? `Pôr pets na turma ${turmaParaPets.nome}`
+        : editaRecurso
+          ? 'Cadastrar uma turma primeiro'
+          : 'Ainda não há turmas',
+      ir: () =>
+        turmaParaPets
+          ? void navegar(`/estadias/turmas/${turmaParaPets.id}`, { state: { aba: 'pets' } })
+          : editaRecurso
+            ? void navegar('/estadias/turmas/nova')
+            : irPara('turmas'),
     },
   ];
 
@@ -134,12 +156,17 @@ export function HospedagemECreche() {
                 type="button"
                 className="estadias__passo"
                 data-feito={p.feito}
-                onClick={() => setParametros(p.parte === 'diarias' ? {} : { aba: p.parte }, { replace: true })}
+                aria-current={p.atual ? 'step' : undefined}
+                onClick={p.ir}
               >
                 <Icone nome={p.feito ? 'check-circle' : 'check-circle-outline'} tamanho={22} />
                 <span>
                   <strong>{p.titulo}</strong>
                   <span>{p.texto}</span>
+                  <span className="estadias__passo-acao">
+                    {p.acao}
+                    <Icone nome="chevron-right" tamanho={16} />
+                  </span>
                 </span>
               </button>
             </li>

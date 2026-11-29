@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { api } from '../../api/cliente';
 import { Alerta } from '../../componentes';
 import { Abas } from '../../componentes/Abas';
@@ -79,11 +80,21 @@ export function Horarios() {
       </header>
 
       {nenhumDono ? (
-        <Alerta
-          tipo="info"
-          titulo="Cadastre profissionais ou recursos primeiro"
-          mensagem="Os horários de atuação são de cada profissional ou recurso da empresa."
-        />
+        <>
+          <Alerta
+            tipo="info"
+            titulo="Cadastre a equipe ou as salas primeiro"
+            mensagem="O expediente é de cada profissional (em Equipe) ou de cada sala e equipamento (em Catálogo). Depois de cadastrar, volte aqui para definir os horários."
+          />
+          <div className="admin__acoes">
+            <Link className="botao-link botao-link--primaria" to="/funcionarios/convidar">
+              Convidar profissional
+            </Link>
+            <Link className="botao-link" to="/catalogo/recursos/novo">
+              Cadastrar sala ou equipamento
+            </Link>
+          </div>
+        </>
       ) : (
         carregou && (
           <>

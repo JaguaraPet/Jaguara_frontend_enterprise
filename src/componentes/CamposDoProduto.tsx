@@ -187,7 +187,9 @@ function Flutuante({
       });
     };
     posicionar();
-    const fora = (e: MouseEvent | TouchEvent) => {
+    // Só o clique (ou toque, que o celular converte em mousedown) fora fecha. Arrastar para rolar a
+    // tela, com o teclado aberto, não fecha a lista.
+    const fora = (e: MouseEvent) => {
       const alvo = e.target as Node;
       if (caixa.contains(alvo) || alvo === el || el.contains(alvo)) return;
       // Clique em outro campo: quem abre o outro é o ouvinte geral.
@@ -197,12 +199,10 @@ function Flutuante({
     window.addEventListener('resize', posicionar);
     document.addEventListener('scroll', posicionar, true);
     document.addEventListener('mousedown', fora, true);
-    document.addEventListener('touchstart', fora, true);
     return () => {
       window.removeEventListener('resize', posicionar);
       document.removeEventListener('scroll', posicionar, true);
       document.removeEventListener('mousedown', fora, true);
-      document.removeEventListener('touchstart', fora, true);
     };
   }, [el, larguraMinima, larguraMaxima]);
 

@@ -265,6 +265,18 @@ h2 {
   color: var(--cor-texto);
 }
 
+/* "Lembrar deste dispositivo" na segunda etapa: caixa ao lado do texto. */
+.entrar__lembrar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-sm);
+  font: var(--fonte-legenda);
+}
+
+.entrar__lembrar input {
+  margin-top: 3px;
+}
+
 .entrar__links {
   display: flex;
   justify-content: space-between;
@@ -318,6 +330,19 @@ a:focus-visible {
 
 .pagina__cabecalho h1 {
   margin: 0;
+}
+
+/* Link e botão do cabeçalho com a mesma altura: trocar de aba (link numa, botão na outra) não mexe as abas. */
+.pagina__cabecalho > .botao-link {
+  min-height: var(--alvo-toque-minimo);
+}
+
+/* Telas em abas de grupo (Equipe, Indicadores): o cabeçalho tem a mesma altura com ou sem botão,
+   então as abas ficam no mesmo lugar ao trocar de uma tela para a outra. */
+.pagina__cabecalho--grupo {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 44px;
 }
 
 .pagina h1 {

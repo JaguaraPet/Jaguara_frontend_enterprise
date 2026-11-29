@@ -6,7 +6,7 @@ import { Alerta, Botao, Campo, Cartao, Dialogo, Icone } from '../../componentes'
 import { useUsuario } from '../../sessao/useUsuario';
 import { SEM_RECARREGAR } from '../../layout/EmJanela';
 import { mensagemDoErro } from '../admin/erros';
-import { CATEGORIAS, cobrancaPadrao } from './itensCatalogo';
+import { CATEGORIAS, CATEGORIAS_DIARIA, cobrancaPadrao } from './itensCatalogo';
 import type { Categoria, Cobranca, Servico, ServicoEntrada } from './itensCatalogo';
 import '../admin/admin.css';
 import './catalogo.css';
@@ -178,24 +178,27 @@ export function EditarServico({
                 value={form.categoria}
                 onChange={(e) => {
                   const categoria = e.target.value as Categoria;
-                  // Ao trocar para hospedagem ou creche, sugere a cobrança por diária.
-                  setForm({ ...form, categoria, cobranca: novo ? cobrancaPadrao(categoria) : form.cobranca });
+                  // Ao trocar para hospedagem ou creche, sugere a cobrança por diária (a diária já é).
+                  setForm({ ...form, categoria, cobranca: novo && !diaria ? cobrancaPadrao(categoria) : form.cobranca });
                 }}
               >
-                {CATEGORIAS.map((c) => (
+                {(diaria ? CATEGORIAS.filter((c) => CATEGORIAS_DIARIA.includes(c.valor) || c.valor === form.categoria) : CATEGORIAS).map((c) => (
                   <option key={c.valor} value={c.valor}>
                     {c.rotulo}
                   </option>
                 ))}
               </select>
             </label>
-            <label className="admin__selecao">
-              Como cobra
-              <select value={form.cobranca} onChange={(e) => setForm({ ...form, cobranca: e.target.value as Cobranca })}>
-                <option value="POR_ATENDIMENTO">Por atendimento (consulta, banho, visita)</option>
-                <option value="POR_DIARIA">Por diária (hospedagem, creche, cuidado diurno)</option>
-              </select>
-            </label>
+            {/* Em Hospedagem e creche, tudo é por diária: a escolha só aparece no Catálogo. */}
+            {!diaria && (
+              <label className="admin__selecao">
+                Como cobra
+                <select value={form.cobranca} onChange={(e) => setForm({ ...form, cobranca: e.target.value as Cobranca })}>
+                  <option value="POR_ATENDIMENTO">Por atendimento (consulta, banho, visita)</option>
+                  <option value="POR_DIARIA">Por diária (hospedagem, creche, cuidado diurno)</option>
+                </select>
+              </label>
+            )}
             <Campo
               rotulo={form.cobranca === 'POR_DIARIA' ? 'Preço da diária (R$)' : 'Preço (R$)'}
               inputMode="decimal"

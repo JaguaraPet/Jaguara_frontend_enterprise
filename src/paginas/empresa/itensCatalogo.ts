@@ -35,6 +35,9 @@ export const CATEGORIAS: { valor: Categoria; rotulo: string }[] = [
   { valor: 'OUTRO', rotulo: 'Outro' },
 ];
 
+/** O que se cobra por diária (Hospedagem e creche): hotel, creche e cuidado por dia (pet sitter). */
+export const CATEGORIAS_DIARIA: Categoria[] = ['HOSPEDAGEM', 'CRECHE', 'PET_SITTER', 'OUTRO'];
+
 export const TIPOS_RECURSO: { valor: TipoRecurso; rotulo: string }[] = [
   { valor: 'SALA', rotulo: 'Sala' },
   { valor: 'EQUIPAMENTO', rotulo: 'Equipamento' },

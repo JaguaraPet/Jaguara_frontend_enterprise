@@ -604,6 +604,23 @@
     min-height: 16rem;
   }
 
+  /*
+   * Tela baixa (notebook de 768 px de altura com a barra do navegador): a lista com altura mínima
+   * passava do fim da página e o respiro de baixo sumia, com o conteúdo colado na borda. Aqui a
+   * página deixa de caber na tela e rola inteira; cada lista fica com altura própria e rola por dentro.
+   */
+  @media (max-height: 760px) {
+    .layout__conteudo > .pagina--tela {
+      flex: none;
+    }
+
+    .pagina--tela > .preenche {
+      flex: none;
+      height: 22rem;
+      min-height: 0;
+    }
+  }
+
   .preenche--rola {
     overflow-y: auto;
     overscroll-behavior: contain;

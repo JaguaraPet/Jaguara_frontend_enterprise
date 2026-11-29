@@ -880,3 +880,24 @@
 .conta-estadia__diario img { display: block; max-width: 220px; margin-top: var(--espaco-xs); border-radius: 10px; }
 .conta-estadia__quando { font: var(--fonte-legenda); font-size: 12px; color: var(--cor-texto-secundario); }
 .conta-estadia__escrever { display: grid; gap: var(--espaco-sm); }
+
+/*
+ * Tela de computador com pouco espaço para a agenda (notebook pequeno, menu aberto ou zoom): as
+ * sete colunas ficavam tão estreitas que nome, pet e serviço eram cortados. Abaixo de ~1000 px de
+ * agenda, cada dia ganha largura mínima e a semana rola para o lado (a coluna que cresce no mouse
+ * fica para quando há espaço).
+ */
+.agenda {
+  container: agenda / inline-size;
+}
+
+@media (min-width: 1024px) {
+  @container agenda (max-width: 1000px) {
+    .agenda__dias.agenda__dias {
+      grid-template-columns: repeat(7, minmax(150px, 1fr)) !important;
+      overflow-x: auto;
+      transition: none;
+      scrollbar-width: thin;
+    }
+  }
+}

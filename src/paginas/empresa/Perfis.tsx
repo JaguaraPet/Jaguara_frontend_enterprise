@@ -117,7 +117,9 @@ export function Perfis() {
 
   return (
     <div className="pagina pagina--tela">
-      <h1>Equipe</h1>
+      <div className="pagina__cabecalho pagina__cabecalho--grupo">
+        <h1>Equipe</h1>
+      </div>
       <AbasDoGrupo grupo="equipe" />
       <p>Cada funcionário usa um perfil, e o perfil define o que ele vê e faz no Jaguara.</p>
       {perfis === null ? (

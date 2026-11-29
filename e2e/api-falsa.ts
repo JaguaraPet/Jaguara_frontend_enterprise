@@ -155,7 +155,7 @@ export async function simularApi(page: Page, inicial: Partial<Estado> = {}): Pro
 export async function entrar(page: Page) {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill('banho.cheiroso@exemplo.com');
-  await page.getByLabel('Senha').fill(SENHA);
+  await page.getByLabel('Senha', { exact: true }).fill(SENHA);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.getByRole('heading', { name: /Este é o dia d[ao] / }).waitFor();
 }

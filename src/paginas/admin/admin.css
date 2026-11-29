@@ -1,8 +1,21 @@
 /* Formulários da administração (UX-02): campos em coluna, largura confortável. */
 .admin__formulario {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-md);
   max-width: 560px;
+}
+
+/* Lista com opção comprida (ex.: perfil de acesso com a descrição) não estica o formulário. */
+.admin__formulario > *,
+.admin__selecao {
+  min-width: 0;
+}
+
+.admin__selecao select {
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 
 .admin__selecao {
@@ -252,4 +265,19 @@ td.admin__acoes > * {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--espaco-md);
+}
+
+/* Preços das assinaturas do Jaguara (Receita): quatro campos lado a lado, quebrando no celular. */
+.precos-plataforma {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--espaco-md, 12px);
+  align-items: start;
+}
+.precos-plataforma__acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-md, 12px);
 }

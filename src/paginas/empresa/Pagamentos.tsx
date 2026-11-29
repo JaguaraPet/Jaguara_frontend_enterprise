@@ -167,26 +167,21 @@ export function Pagamentos() {
     <div className="pagina pagina--tela">
       <div className="pagamentos__topo">
         <h1>Pagamentos</h1>
+        {/* O total fica sempre no lugar (invisível enquanto carrega), para o topo não mudar de altura ao trocar de aba. */}
         {aba === 'receber' ? (
-          contas && (
-            <p className="pagamentos__total">
-              <span>Falta receber</span>
-              <strong>{reais(aReceber)}</strong>
-              <small>{contas.length === 1 ? '1 conta em aberto' : `${contas.length} contas em aberto`}</small>
-            </p>
-          )
+          <p className="pagamentos__total" style={contas ? undefined : { visibility: 'hidden' }}>
+            <span>Falta receber</span>
+            <strong>{reais(contas ? aReceber : 0)}</strong>
+            <small>{contas?.length === 1 ? '1 conta em aberto' : `${contas?.length ?? 0} contas em aberto`}</small>
+          </p>
         ) : (
-          lista &&
-          lista.length > 0 && (
-            <p className="pagamentos__total">
-              <span>{aba === 'local' ? 'Recebido no local' : 'Recebido no filtro'}</span>
-              <strong>{reais(total)}</strong>
-              <small>{confirmados.length} pagamentos confirmados</small>
-            </p>
-          )
+          <p className="pagamentos__total" style={lista ? undefined : { visibility: 'hidden' }}>
+            <span>{aba === 'local' ? 'Recebido no local' : 'Recebido no filtro'}</span>
+            <strong>{reais(lista ? total : 0)}</strong>
+            <small>{confirmados.length === 1 ? '1 pagamento confirmado' : `${confirmados.length} pagamentos confirmados`}</small>
+          </p>
         )}
       </div>
-      {aba === 'recebidos' && <RecebimentoDireto />}
       <div className="pagamentos__barra">
         <Abas
           id="pagamentos"
@@ -229,6 +224,8 @@ export function Pagamentos() {
           }
         />
       </div>
+      {/* Abaixo das abas: o que só existe numa aba não empurra as abas ao trocar. */}
+      {aba === 'recebidos' && <RecebimentoDireto />}
       {filtros}
 
       {aviso && <Alerta tipo="sucesso" titulo={aviso} />}
