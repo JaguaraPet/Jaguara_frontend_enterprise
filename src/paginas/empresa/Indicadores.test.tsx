@@ -96,4 +96,22 @@ describe('UC-17 · Indicadores na web', () => {
     expect(screen.getByText('Os indicadores mostram só os dados da sua empresa.')).toBeInTheDocument();
     expect(screen.queryByText('Atendimentos realizados', { selector: 'span' })).not.toBeInTheDocument();
   });
+
+  it('período sem atendimento: aviso no lugar do gráfico vazio, e a escolha dos indicadores fica fechada num botão', async () => {
+    entrarComo('e1');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => json({ ...dados, atendimentos: 0, atendimentosPorDia: [{ data: '2026-11-01', quantidade: 0 }] })),
+    );
+    render(
+      <MemoryRouter>
+        <Indicadores />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Os atendimentos realizados aparecem aqui, dia a dia.')).toBeInTheDocument();
+    const escolha = screen.getByText(/Indicadores exibidos \(\d de \d\)/);
+    expect(escolha.closest('details')).not.toHaveAttribute('open');
+    await userEvent.click(escolha);
+    expect(escolha.closest('details')).toHaveAttribute('open');
+  });
 });

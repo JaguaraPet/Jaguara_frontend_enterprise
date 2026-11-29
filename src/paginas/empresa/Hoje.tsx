@@ -202,6 +202,7 @@ export function Hoje() {
     ...(temCobrancas ? [{ chave: 'cobrancas' as const, rotulo: `A receber (${resumo.cobrancas!.total})` }] : []),
   ];
   const ladoAtivo = lado === 'cobrancas' && !temCobrancas ? 'pedidos' : lado;
+  const temConteudo = ativos.length > 0 || resumo.solicitacoes.total > 0 || resumo.vacinas.length > 0 || temCobrancas;
   const atendidos = ativos.filter((a) => a.status === 'REALIZADO').length;
   const proximo = ativos.find((a) => a.status === 'AGENDADO' && new Date(a.fim) > new Date());
 
@@ -251,7 +252,8 @@ export function Hoje() {
         )}
       </section>
 
-      <div className="hoje__colunas preenche">
+      {/* Com algo para mostrar, as colunas ocupam o resto da tela e as listas rolam por dentro; vazias, ficam do tamanho do aviso. */}
+      <div className={`hoje__colunas${temConteudo ? ' preenche' : ''}`}>
         <section className="hoje-bloco" aria-labelledby="titulo-agenda">
           <div className="hoje-bloco__topo">
             <h2 id="titulo-agenda">Agenda de hoje</h2>

@@ -653,6 +653,8 @@ label.filtros__chip { display: inline-flex; align-items: center; justify-content
   overscroll-behavior: contain;
   padding: var(--espaco-xl);
   scrollbar-width: thin;
+  /* Ao passar de campo (Tab ou toque), o campo para acima dos botões presos embaixo, não atrás deles. */
+  scroll-padding-bottom: 96px;
 }
 
 .janela__fechar {
@@ -1172,3 +1174,7 @@ main:focus {
 .foto-arquivo__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--fonte-legenda); }
 .foto-arquivo__aviso { margin: 0; font: var(--fonte-legenda); color: var(--cor-erro); }
 
+/* Formulário fora da janela (tela inteira): o campo em foco também para acima dos botões presos embaixo. */
+html {
+  scroll-padding-bottom: 96px;
+}

@@ -183,3 +183,20 @@
   opacity: 0;
   cursor: pointer;
 }
+
+/* Tabela de clientes numa tela de 1280 px: e-mail e telefone um embaixo do outro, e os botões de
+   ação quebram linha em vez de empurrar a tabela para fora da tela. */
+.logs__tabela td.clientes__contato {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 240px;
+}
+
+.clientes__contato span {
+  display: block;
+}
+
+.logs__tabela td.clientes__acoes-tabela {
+  white-space: normal;
+  min-width: 180px;
+}

@@ -244,7 +244,16 @@ export function Clientes() {
                       {c.nome}
                     </Link>
                   </td>
-                  <td>{[c.email, c.telefone].filter(Boolean).join(' · ') || '-'}</td>
+                  <td className="clientes__contato">
+                    {c.email || c.telefone ? (
+                      <>
+                        {c.email && <span>{c.email}</span>}
+                        {c.telefone && <span>{c.telefone}</span>}
+                      </>
+                    ) : (
+                      '-'
+                    )}
+                  </td>
                   <td>{c.possuiConta ? 'Sim' : 'Não'}</td>
                   <td>
                     {CONSENTIMENTO[c.consentimento ?? ''] ?? c.consentimento}
@@ -258,7 +267,7 @@ export function Clientes() {
                     )}
                   </td>
                   {podeEditar && (
-                    <td className="admin__acoes">
+                    <td className="admin__acoes clientes__acoes-tabela">
                       {c.ativo && (
                         <BotaoLink to={`/clientes/${c.id}`} aria-label={`Alterar dados de ${c.nome}`}>
                           Alterar

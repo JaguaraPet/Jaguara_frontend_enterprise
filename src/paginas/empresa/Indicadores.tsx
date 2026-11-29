@@ -102,15 +102,21 @@ export function Indicadores({ hoje: hojeTeste }: { hoje?: Date }) {
         </Botao>
       </form>
 
-      <fieldset className="indicadores__escolha nao-imprimir">
-        <legend>Indicadores exibidos</legend>
-        {opcoes.map((i) => (
-          <label key={i.valor}>
-            <input type="checkbox" checked={ve(i.valor)} onChange={() => alternar(i.valor)} />
-            {i.rotulo}
-          </label>
-        ))}
-      </fieldset>
+      {/* A escolha fica fechada num botão: aberta o tempo todo, ocupava o espaço dos números. */}
+      <details className="indicadores__escolha nao-imprimir">
+        <summary>
+          Indicadores exibidos ({opcoes.filter((i) => ve(i.valor)).length} de {opcoes.length})
+        </summary>
+        <fieldset>
+          <legend className="visualmente-oculto">Indicadores exibidos</legend>
+          {opcoes.map((i) => (
+            <label key={i.valor}>
+              <input type="checkbox" checked={ve(i.valor)} onChange={() => alternar(i.valor)} />
+              {i.rotulo}
+            </label>
+          ))}
+        </fieldset>
+      </details>
 
       {erro && <Alerta tipo="erro" titulo="Indicadores indisponíveis" mensagem={erro} />}
       {!erro && !dados && <p role="status">Carregando…</p>}
@@ -206,6 +212,10 @@ function GraficoPorDia({ dias }: { dias: { data: string; quantidade: number }[] 
           : `${atendimentosTexto(total)} no período · mais movimentado: ${diaSemana(pico!.data)}, ${diaMes(pico!.data)}, com ${maior}`
       }
     >
+      {total === 0 ? (
+        // Sem atendimento no período, o eixo de 0 a 4 sem barra confundia: fica só o aviso.
+        <p className="grafico__vazio">Os atendimentos realizados aparecem aqui, dia a dia.</p>
+      ) : (
       <div className="grafico" aria-hidden="true" onMouseLeave={() => setFocado(null)}>
         <div className="grafico__eixo">
           {marcas.map((m) => (
@@ -241,6 +251,7 @@ function GraficoPorDia({ dias }: { dias: { data: string; quantidade: number }[] 
           ))}
         </div>
       </div>
+      )}
       <div className="visualmente-oculto">
         <table>
           <caption>Atendimentos por dia</caption>
