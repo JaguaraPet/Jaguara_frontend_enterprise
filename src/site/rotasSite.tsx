@@ -1,6 +1,5 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import type { RouteObject } from 'react-router';
-import { Empresas } from './Empresas';
 import { Inicio } from './Inicio';
 import { LayoutSite } from './LayoutSite';
 import { PagamentoConcluido } from './PagamentoConcluido';
@@ -16,7 +15,8 @@ export function rotasDoSite(base: '' | '/site'): RouteObject[] {
       element: <LayoutSite />,
       children: [
         { index: true, element: <Inicio /> },
-        { path: 'empresas', element: <Empresas /> },
+        // A antiga página para empresas virou parte da inicial: o endereço leva até a parte dela.
+        { path: 'empresas', element: <Navigate to={{ pathname: base || '/', hash: '#para-empresas' }} replace /> },
         ...(base
           ? []
           : [

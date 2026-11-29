@@ -7,7 +7,7 @@ import './site.css';
 
 const ANO = new Date().getFullYear();
 
-/** Cabeçalho e rodapé das páginas públicas (homepage, empresas e página de cada empresa). */
+/** Cabeçalho e rodapé das páginas públicas (homepage e página de cada empresa). */
 export function LayoutSite() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -32,7 +32,6 @@ export function LayoutSite() {
             <Link to={`${caminhoSite('/')}#como-funciona`}>Como funciona</Link>
             <Link to={`${caminhoSite('/')}#planos`}>Planos</Link>
             <Link to={`${caminhoSite('/')}#duvidas`}>Dúvidas</Link>
-            <Link to={caminhoSite('/empresas')}>Para empresas</Link>
             <BotaoModoEscuro />
             <a className="site-topo__entrar" href={`${urlEnterprise()}/entrar`}>
               Entrar
@@ -52,7 +51,7 @@ export function LayoutSite() {
             <p>A vida do seu pet em um lugar só.</p>
           </div>
           <nav aria-label="Rodapé">
-            <Link to={caminhoSite('/empresas')}>Jaguara Enterprise</Link>
+            <Link to={`${caminhoSite('/')}#planos`}>Planos</Link>
             <a href="https://github.com/JaguaraPet/Jaguara_doc/tree/main/docs/08-juridico" target="_blank" rel="noreferrer">
               Termos de uso e privacidade
             </a>

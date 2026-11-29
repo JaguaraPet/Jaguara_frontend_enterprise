@@ -3,9 +3,9 @@ import { api } from '../api/cliente';
 
 /** Os planos do Enterprise com o preço padrão; o site troca pelo preço atual que a administração definiu. */
 export const PLANOS = [
-  { plano: 'ESSENCIAL', nome: 'Essencial', limite: 3, usuarios: 'até 3 usuários', preco: 59, destaque: false, para: 'Para quem atende sozinho ou com uma pequena equipe.' },
-  { plano: 'EQUIPE', nome: 'Equipe', limite: 10, usuarios: 'até 10 usuários', preco: 119, destaque: true, para: 'Para pet shops e clínicas com vários profissionais.' },
-  { plano: 'CLINICA', nome: 'Clínica', limite: 30, usuarios: 'até 30 usuários', preco: 229, destaque: false, para: 'Para clínicas e hospitais com equipe grande.' },
+  { plano: 'ESSENCIAL', nome: 'Essencial', limite: 3, preco: 59, destaque: false, para: 'Para quem atende sozinho ou com uma pequena equipe.' },
+  { plano: 'EQUIPE', nome: 'Equipe', limite: 10, preco: 119, destaque: true, para: 'Para pet shops e clínicas com vários profissionais.' },
+  { plano: 'CLINICA', nome: 'Clínica', limite: 30, preco: 229, destaque: false, para: 'Para clínicas e hospitais com equipe grande.' },
 ];
 
 /** Preço padrão do PANTERA (assistente virtual do app do tutor). */
