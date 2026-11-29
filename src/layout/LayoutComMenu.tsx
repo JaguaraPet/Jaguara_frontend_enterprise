@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/cliente';
@@ -22,6 +22,12 @@ export interface ItemMenu {
   icone?: NomeIcone;
   /** Outros endereços do mesmo item (as abas da tela): com eles abertos, o item fica marcado. */
   tambem?: string[];
+  /**
+   * Item da conta (perfil da empresa, plano, configurações, ajuda): no computador fica no menu que
+   * abre pelo nome de quem está logado, no topo, e sai da barra lateral; no celular, onde o nome não
+   * aparece, continua na gaveta do menu.
+   */
+  naConta?: boolean;
 }
 
 /** O item é o da tela aberta: o endereço dele (ou de uma das abas dele). */
@@ -58,6 +64,26 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
     (item) => !item.permissao || usuario?.permissoes.includes(item.permissao),
   );
   const grupos = [...new Set(visiveis.map((item) => item.grupo ?? ''))];
+  const daConta = visiveis.filter((item) => item.naConta);
+  // Menu da conta, aberto pelo nome no topo; fecha ao trocar de tela, com Esc ou com um clique fora.
+  const [contaAbertaEm, setContaAbertaEm] = useState<string | null>(null);
+  const contaAberta = contaAbertaEm === local.key;
+  const menuConta = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!contaAberta) return;
+    const fora = (e: MouseEvent) => {
+      if (!menuConta.current?.contains(e.target as Node)) setContaAbertaEm(null);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setContaAbertaEm(null);
+    };
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', tecla);
+    return () => {
+      document.removeEventListener('mousedown', fora);
+      document.removeEventListener('keydown', tecla);
+    };
+  }, [contaAberta]);
   const [recolhidas, setRecolhidas] = useState<string[]>(lerRecolhidas);
   // Menu recolhido numa faixa de ícones (escolha guardada neste navegador); a tela fica no meio.
   const [estreito, setEstreito] = useState(lerEstreito);
@@ -183,10 +209,50 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
           </p>
         )}
         <div className="layout__usuario">
-          <Link className="layout__pessoa" to={configuracoes ? `${configuracoes}?aba=dados` : '#'} title={conta?.email}>
-            {conta?.nome && <strong>{conta.nome}</strong>}
-            <span>{usuario?.perfil}</span>
-          </Link>
+          {daConta.length > 0 ? (
+            <div className="layout__conta" ref={menuConta}>
+              <button
+                type="button"
+                className="layout__pessoa"
+                aria-haspopup="menu"
+                aria-expanded={contaAberta}
+                aria-controls="menu-conta"
+                title={conta?.email}
+                onClick={() => setContaAbertaEm(contaAberta ? null : local.key)}
+              >
+                {conta?.nome && <strong>{conta.nome}</strong>}
+                <span>
+                  {usuario?.perfil}
+                  <Icone nome="chevron-down" tamanho={14} className={contaAberta ? 'layout__seta--aberta' : undefined} />
+                </span>
+              </button>
+              {contaAberta && (
+                <ul className="layout__conta-menu" id="menu-conta" role="menu" aria-label="Sua conta">
+                  {configuracoes && (
+                    <li role="none">
+                      <Link role="menuitem" to={`${configuracoes}?aba=dados`}>
+                        <Icone nome="account-outline" tamanho={20} />
+                        Meus dados
+                      </Link>
+                    </li>
+                  )}
+                  {daConta.map((item) => (
+                    <li role="none" key={item.caminho}>
+                      <Link role="menuitem" to={item.caminho} aria-current={ehAtual(item, caminhoAtual) ? 'page' : undefined}>
+                        {item.icone && <Icone nome={item.icone} tamanho={20} />}
+                        {item.rotulo}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <Link className="layout__pessoa" to={configuracoes ? `${configuracoes}?aba=dados` : '#'} title={conta?.email}>
+              {conta?.nome && <strong>{conta.nome}</strong>}
+              <span>{usuario?.perfil}</span>
+            </Link>
+          )}
           {configuracoes ? (
             <Link className="botao-tema" to={configuracoes} aria-label="Configurações" title="Configurações">
               <Icone nome="cog-outline" tamanho={20} />
@@ -245,7 +311,9 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
           return (
           <div
             key={grupo || 'topo'}
-            className={`layout__grupo${recolhida ? ' layout__grupo--recolhida' : ''}${soAtual ? ' layout__grupo--so-atual' : ''}`}
+            className={`layout__grupo${recolhida ? ' layout__grupo--recolhida' : ''}${soAtual ? ' layout__grupo--so-atual' : ''}${
+              doGrupo.every((item) => item.naConta) ? ' layout__grupo--so-celular' : ''
+            }`}
           >
             {grupo && (
               <button

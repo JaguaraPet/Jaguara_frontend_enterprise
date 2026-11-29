@@ -123,6 +123,11 @@ input[type='time'] {
   display: none;
 }
 
+/* Campo de data ou hora vazio: o "dd/mm/aaaa" fica apagado, como a dica dos outros campos. */
+:where(input[type='date'], input[type='time'])[value='']::-webkit-datetime-edit {
+  color: var(--cor-texto-secundario);
+}
+
 /* Escolher arquivo no formato dos botões secundários, em vez do botão cinza do navegador. */
 input[type='file'] {
   font: var(--fonte-legenda);

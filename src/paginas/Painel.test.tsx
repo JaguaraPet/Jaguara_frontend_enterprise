@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../api/sessao';
@@ -14,7 +14,7 @@ function abrirPainel(usuario: Usuario) {
     [
       {
         path: '/',
-        element: <LayoutComMenu area="Enterprise" itens={itensEmpresa} sairPara="/entrar" />,
+        element: <LayoutComMenu area="Enterprise" itens={itensEmpresa} sairPara="/entrar" configuracoes="/configuracoes" />,
         children: [{ index: true, element: <Painel /> }],
       },
     ],
@@ -55,6 +55,25 @@ describe('Web Enterprise: painel e menu por perfil (RN20)', () => {
     });
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
     for (const item of itensEmpresa) expect(menu).toHaveTextContent(item.rotulo);
+  });
+
+  it('deve abrir pelo nome no topo o menu da conta, com perfil, plano, configurações e ajuda', async () => {
+    abrirPainel({
+      id: 'e1',
+      tipo: 'EMPRESA',
+      perfil: 'Empresa',
+      empresaId: 'e1',
+      permissoes: ['agenda:ler', 'empresa:editar'],
+    });
+    const botao = screen.getByRole('button', { name: /Empresa/ });
+    expect(botao).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(botao);
+    const contaMenu = await screen.findByRole('menu', { name: 'Sua conta' });
+    for (const rotulo of ['Meus dados', 'Perfil da empresa', 'Plano', 'Configurações', 'Ajuda e suporte']) {
+      expect(within(contaMenu).getByRole('menuitem', { name: rotulo })).toBeInTheDocument();
+    }
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: 'Sua conta' })).not.toBeInTheDocument();
   });
 });
 

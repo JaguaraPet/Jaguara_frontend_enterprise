@@ -1050,3 +1050,73 @@
     mask-image: none !important;
   }
 }
+
+/* Menu da conta (perfil da empresa, plano, configurações, ajuda), aberto pelo nome no topo. */
+.layout__conta {
+  position: relative;
+}
+
+button.layout__pessoa {
+  border: 0;
+  background: none;
+  padding: var(--espaco-xs) var(--espaco-sm);
+  border-radius: var(--raio-padrao);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: right;
+}
+
+button.layout__pessoa:hover,
+button.layout__pessoa[aria-expanded='true'] {
+  background: var(--cor-cartao);
+}
+
+button.layout__pessoa span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.layout__conta-menu {
+  position: absolute;
+  top: calc(100% + var(--espaco-xs));
+  right: 0;
+  z-index: 30;
+  min-width: 220px;
+  margin: 0;
+  padding: var(--espaco-xs);
+  list-style: none;
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-elevado);
+  box-shadow: 0 16px 32px -16px color-mix(in srgb, var(--cor-sombra) 60%, transparent);
+}
+
+.layout__conta-menu a {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  min-height: var(--alvo-toque-minimo);
+  padding: 0 var(--espaco-md);
+  border-radius: calc(var(--raio-padrao) - 2px);
+  color: var(--cor-texto);
+  text-decoration: none;
+  font: var(--fonte-corpo);
+}
+
+.layout__conta-menu a:hover,
+.layout__conta-menu a[aria-current='page'] {
+  background: var(--cor-cartao);
+}
+
+/* No computador, os itens da conta saem da barra lateral (estão no menu do nome); no celular ficam. */
+@media (min-width: 769px) {
+  .layout__grupo--so-celular {
+    display: none;
+  }
+}
+
+.layout__seta--aberta {
+  transform: rotate(180deg);
+}
