@@ -9,7 +9,9 @@ const ANO = new Date().getFullYear();
 
 /** Cabeçalho e rodapé das páginas públicas (homepage e página de cada empresa). */
 export function LayoutSite() {
-  const { pathname, hash } = useLocation();
+  // A chave muda a cada clique, mesmo no mesmo endereço: clicar de novo em "Baixar o app" depois de
+  // rolar a página desce outra vez até a seção.
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
     // Para uma seção da página (Como funciona, Planos, Dúvidas), desce com animação; sem ela para
     // quem pediu menos movimento no sistema.
@@ -32,7 +34,7 @@ export function LayoutSite() {
     return () => {
       ativo = false;
     };
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return (
     <div className="site">
