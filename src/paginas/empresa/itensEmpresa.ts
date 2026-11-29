@@ -19,8 +19,8 @@ export const itensEmpresa: (ItemMenu & { descricao: string })[] = [
   { grupo: 'Gestão', rotulo: 'Equipe', icone: 'badge-account-horizontal-outline', caminho: '/funcionarios', tambem: ['/perfis', '/atividade'], permissao: 'funcionario:ler', descricao: 'Pessoas e convites, perfis de acesso e quem fez o quê' },
   { grupo: 'Gestão', rotulo: 'Pagamentos', icone: 'cash-multiple', caminho: '/pagamentos', permissao: 'financeiro:ler', descricao: 'Recebimentos e cobranças' },
   { grupo: 'Gestão', rotulo: 'Indicadores', icone: 'chart-line', caminho: '/indicadores', tambem: ['/relatorios'], permissao: 'relatorio:ler', descricao: 'Painel de atendimentos e faturamento, e relatórios em PDF' },
-  { grupo: 'Conta', rotulo: 'Perfil da empresa', icone: 'storefront-outline', caminho: '/perfil-empresa', permissao: 'empresa:editar', descricao: 'O que o tutor vê no app e na sua página' },
-  { grupo: 'Conta', rotulo: 'Plano', icone: 'crown-outline', caminho: '/plano', permissao: 'empresa:editar', descricao: 'Assinatura, teste grátis e limites' },
-  { grupo: 'Conta', rotulo: 'Configurações', icone: 'cog-outline', caminho: '/configuracoes', descricao: 'Aparência, segurança da conta e privacidade' },
-  { grupo: 'Conta', rotulo: 'Ajuda e suporte', icone: 'help-circle-outline', caminho: '/suporte', descricao: 'Chamados com a equipe do Jaguara' },
+  { grupo: 'Conta', rotulo: 'Perfil da empresa', icone: 'storefront-outline', caminho: '/perfil-empresa', naConta: true, permissao: 'empresa:editar', descricao: 'O que o tutor vê no app e na sua página' },
+  { grupo: 'Conta', rotulo: 'Plano', icone: 'crown-outline', caminho: '/plano', naConta: true, permissao: 'empresa:editar', descricao: 'Assinatura, teste grátis e limites' },
+  { grupo: 'Conta', rotulo: 'Configurações', icone: 'cog-outline', caminho: '/configuracoes', naConta: true, descricao: 'Aparência, segurança da conta e privacidade' },
+  { grupo: 'Conta', rotulo: 'Ajuda e suporte', icone: 'help-circle-outline', caminho: '/suporte', naConta: true, descricao: 'Chamados com a equipe do Jaguara' },
 ];
