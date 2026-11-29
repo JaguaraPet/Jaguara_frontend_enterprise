@@ -79,7 +79,7 @@ export function Indicadores({ hoje: hojeTeste }: { hoje?: Date }) {
 
   return (
     <div className="pagina">
-      <div className="pagina__cabecalho">
+      <div className="pagina__cabecalho pagina__cabecalho--grupo">
         <h1>Indicadores</h1>
         {/* PDF pela impressão do navegador: a folha sai só com os números e gráficos (sem menu). */}
         <Botao variante="secundaria" icone="download" className="nao-imprimir" onClick={() => window.print()}>

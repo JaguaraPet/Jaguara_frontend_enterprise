@@ -151,7 +151,9 @@ export function Relatorios() {
 
   return (
     <div className="pagina pagina--tela">
-      <h1>Indicadores</h1>
+      <div className="pagina__cabecalho pagina__cabecalho--grupo">
+        <h1>Indicadores</h1>
+      </div>
       <AbasDoGrupo grupo="indicadores" />
 
       <form className="indicadores__filtros" onSubmit={gerar} aria-label="Gerar relatório">

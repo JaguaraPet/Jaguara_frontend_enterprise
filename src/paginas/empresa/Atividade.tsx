@@ -61,11 +61,11 @@ export function Atividade() {
 
   return (
     <div className="pagina pagina--tela">
-      <div>
+      <div className="pagina__cabecalho pagina__cabecalho--grupo">
         <h1>Equipe</h1>
-        <p className="pagina__descricao">Quem fez o quê no Jaguara Enterprise, com data e hora.</p>
       </div>
       <AbasDoGrupo grupo="equipe" />
+      <p className="pagina__descricao">Quem fez o quê no Jaguara Enterprise, com data e hora.</p>
       <div className="filtros">
         <label>
           Pessoa

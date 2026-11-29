@@ -106,7 +106,7 @@ export function Funcionarios() {
 
   return (
     <div className="pagina pagina--tela">
-      <div className="pagina__cabecalho">
+      <div className="pagina__cabecalho pagina__cabecalho--grupo">
         <h1>Equipe</h1>
         {podeEditar && (
           <Link className="botao-link botao-link--primaria" to="/funcionarios/convidar">

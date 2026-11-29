@@ -320,6 +320,14 @@ a:focus-visible {
   margin: 0;
 }
 
+/* Telas em abas de grupo (Equipe, Indicadores): o cabeçalho tem a mesma altura com ou sem botão,
+   então as abas ficam no mesmo lugar ao trocar de uma tela para a outra. */
+.pagina__cabecalho--grupo {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 44px;
+}
+
 .pagina h1 {
   font: var(--fonte-titulo-1);
   letter-spacing: -0.01em;
