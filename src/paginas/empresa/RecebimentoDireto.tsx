@@ -76,7 +76,7 @@ export function RecebimentoDireto() {
           <strong id="titulo-recebimento">Receber pelo app</strong>
           {situacao.simulado ? (
             <span>
-              Modo de demonstração: os pagamentos pelo app são simulados e aprovados na hora, sem dinheiro de verdade.
+              Pagamento simulado: o Jaguara ainda não ligou o Mercado Pago, então os pagamentos pelo app são aprovados na hora, sem dinheiro de verdade.
             </span>
           ) : !situacao.disponivel ? (
             <span>O recebimento pelo app ainda não foi liberado pelo Jaguara. Os tutores pagam no local.</span>

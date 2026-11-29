@@ -90,14 +90,14 @@ describe('Recebimento pelo Mercado Pago na web', () => {
     expect(screen.queryByRole('button', { name: 'Conectar o Mercado Pago' })).not.toBeInTheDocument();
   });
 
-  it('deve avisar o modo de demonstração, sem botão de conectar', async () => {
+  it('deve avisar que o pagamento é simulado, sem botão de conectar', async () => {
     dona();
     vi.stubGlobal(
       'fetch',
       vi.fn(() => json({ disponivel: true, simulado: true, conectada: false, taxaPercentual: 0, planosAutomaticos: 0 })),
     );
     render(<RecebimentoDireto />);
-    expect(await screen.findByText(/Modo de demonstração/)).toBeInTheDocument();
+    expect(await screen.findByText(/Pagamento simulado/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Conectar o Mercado Pago' })).not.toBeInTheDocument();
   });
 });
