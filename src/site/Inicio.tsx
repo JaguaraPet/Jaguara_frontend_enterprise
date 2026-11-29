@@ -1,3 +1,4 @@
+import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -73,12 +74,35 @@ const PERGUNTAS = [
  */
 const DEPOIMENTOS: { frase: string; nome: string; detalhe: string; foto: string }[] = [];
 
-/** Baixar o APK quando o build tiver o link; sem ele, o app web. */
+/** Leva à seção "Baixe o app", com os botões do Android e do iPhone (com a rolagem suave do site). */
 function BotaoApp({ children, classe }: { children: ReactNode; classe: string }) {
   return (
-    <a className={classe} href={URL_APK ?? urlTutor()}>
+    <Link className={classe} to={`${caminhoSite('/')}#baixar`}>
       {children}
-    </a>
+    </Link>
+  );
+}
+
+/** QR Code de um endereço, para abrir no celular quem está no computador. */
+function QrDoCelular({ endereco, rotulo }: { endereco: string; rotulo: string }) {
+  const [imagem, setImagem] = useState<string | null>(null);
+  useEffect(() => {
+    let ativo = true;
+    QRCode.toDataURL(endereco, { margin: 1, width: 240 })
+      .then((url) => {
+        if (ativo) setImagem(url);
+      })
+      .catch(() => null);
+    return () => {
+      ativo = false;
+    };
+  }, [endereco]);
+  if (!imagem) return null;
+  return (
+    <figure className="ini-baixar__qr">
+      <img src={imagem} width={120} height={120} alt={`QR Code: ${rotulo}`} />
+      <figcaption>No computador? Aponte a câmera do celular.</figcaption>
+    </figure>
   );
 }
 
@@ -173,7 +197,7 @@ export function Inicio() {
             </h1>
             <p>O tutor agenda pelo app, a empresa atende no Enterprise e a vacina aparece na carteira do pet. Sem papel e sem digitar duas vezes.</p>
             <div className="ini-acoes">
-              <BotaoApp classe="ini-botao ini-botao--ouro">{URL_APK ? 'Baixar o app grátis' : 'Usar o app grátis'}</BotaoApp>
+              <BotaoApp classe="ini-botao ini-botao--ouro">Baixar o app grátis</BotaoApp>
               <a className="ini-botao ini-botao--contorno" href={urlDemonstracao()}>
                 Sou empresa: ver a demonstração
               </a>
@@ -200,6 +224,9 @@ export function Inicio() {
               />
             </div>
             <div className="ini-celular">
+              <span className="ini-celular__status" aria-hidden="true">
+                <span>9:41</span>
+              </span>
               <img src="/site/app-inicio.webp" width={600} height={1298} alt="Início do app do tutor: aniversário do Bento, rotina do dia e a barra de navegação." />
             </div>
           </div>
@@ -241,7 +268,7 @@ export function Inicio() {
                 ))}
               </ul>
               <div className="ini-acoes">
-                <BotaoApp classe="ini-botao ini-botao--ouro">{URL_APK ? 'Baixar o app' : 'Usar o app'}</BotaoApp>
+                <BotaoApp classe="ini-botao ini-botao--ouro">Baixar o app</BotaoApp>
                 <a className="ini-botao ini-botao--contorno" href={`${urlDemonstracao()}?como=tutor`}>
                   Ver como tutor
                 </a>
@@ -268,6 +295,48 @@ export function Inicio() {
               </div>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section className="ini-baixar ini-sobre-estampa" id="baixar" aria-labelledby="titulo-baixar">
+        <div className="ini-miolo">
+          <div className="ini-baixar__cabeca">
+            <h2 id="titulo-baixar">Baixe o app do tutor</h2>
+            <p>Grátis, para Android e iPhone. Ainda não está nas lojas: veja como funciona em cada um.</p>
+          </div>
+          <div className="ini-baixar__grade">
+            <article className="ini-baixar__opcao ini-cartao">
+              <h3>Android</h3>
+              <p>
+                O Jaguara ainda não está na Play Store: o app vem direto do nosso site, num arquivo APK. Ao abrir o arquivo, o Android
+                pergunta se pode instalar apps desta origem; é só permitir uma vez.
+              </p>
+              {URL_APK ? (
+                <a className="ini-botao ini-botao--ouro" href={URL_APK}>
+                  Baixar para Android
+                </a>
+              ) : (
+                <span className="ini-botao ini-botao--desativado" aria-disabled="true">
+                  Android em breve
+                </span>
+              )}
+              {URL_APK && <QrDoCelular endereco={URL_APK} rotulo="baixar o app para Android" />}
+            </article>
+            <article className="ini-baixar__opcao ini-cartao">
+              <h3>iPhone</h3>
+              <p>
+                No iPhone, o Jaguara é instalado pelo Safari e fica na tela de início, com ícone próprio e em tela cheia, sem passar pela
+                App Store. O botão abre o app e mostra os toques que a Apple pede para instalar.
+              </p>
+              <a className="ini-botao ini-botao--ouro" href={`${urlTutor()}/?instalar=1`}>
+                Instalar no iPhone
+              </a>
+              <QrDoCelular endereco={`${urlTutor()}/?instalar=1`} rotulo="instalar o app no iPhone" />
+            </article>
+          </div>
+          <p className="ini-baixar__nota">
+            Prefere não instalar? Use pelo navegador em <a href={urlTutor()}>{urlTutor().replace(/^https?:[/][/]/, '')}</a>.
+          </p>
         </div>
       </section>
 
@@ -333,7 +402,7 @@ export function Inicio() {
                 <li>Agenda com as empresas</li>
                 <li>Compartilhamento com quem você quiser</li>
               </ul>
-              <BotaoApp classe="ini-botao ini-botao--ouro">{URL_APK ? 'Baixar o app' : 'Usar o app'}</BotaoApp>
+              <BotaoApp classe="ini-botao ini-botao--ouro">Baixar o app</BotaoApp>
             </article>
             <p className="ini-planos__grupo ini-planos__grupo--empresa">
               Jaguara Enterprise <small>para clínicas, pet shops, hotéis e creches</small>
@@ -412,7 +481,7 @@ export function Inicio() {
         <div className="ini-miolo">
           <h2 id="titulo-final">Comece hoje: o tutor baixa o app, a empresa testa a demonstração.</h2>
           <div className="ini-acoes">
-            <BotaoApp classe="ini-botao ini-botao--ouro">{URL_APK ? 'Baixar o app grátis' : 'Usar o app grátis'}</BotaoApp>
+            <BotaoApp classe="ini-botao ini-botao--ouro">Baixar o app grátis</BotaoApp>
             <a className="ini-botao ini-botao--contorno" href={urlDemonstracao()}>
               Ver a demonstração
             </a>
