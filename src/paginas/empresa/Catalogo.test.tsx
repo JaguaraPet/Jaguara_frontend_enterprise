@@ -119,6 +119,23 @@ describe('UC-38 · Catálogo na web', () => {
     expect(within(linha).getByText('60 min')).toBeInTheDocument();
   });
 
+  it('nova diária: só categorias que se cobram por dia, sem a escolha de como cobra', async () => {
+    entrar();
+    servidor();
+    render(
+      <MemoryRouter initialEntries={['/estadias/diarias/nova']}>
+        <Routes>
+          <Route path="/estadias/diarias/nova" element={<EditarServico lista="/estadias" diaria />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const categoria = await screen.findByRole('combobox', { name: 'Categoria' });
+    expect(within(categoria).getAllByRole('option').map((o) => o.textContent)).toEqual(['Hospedagem', 'Pet sitter', 'Creche', 'Outro']);
+    expect(screen.queryByRole('combobox', { name: 'Como cobra' })).toBeNull();
+    await userEvent.selectOptions(categoria, 'CRECHE');
+    expect(screen.getByLabelText('Preço da diária (R$)')).toBeInTheDocument();
+  });
+
   it('CT-38-02: deve avisar que o preço novo não muda os agendamentos já marcados', async () => {
     entrar();
     servidor();
