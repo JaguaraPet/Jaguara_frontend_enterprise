@@ -320,6 +320,11 @@ a:focus-visible {
   margin: 0;
 }
 
+/* Link e botão do cabeçalho com a mesma altura: trocar de aba (link numa, botão na outra) não mexe as abas. */
+.pagina__cabecalho > .botao-link {
+  min-height: var(--alvo-toque-minimo);
+}
+
 /* Telas em abas de grupo (Equipe, Indicadores): o cabeçalho tem a mesma altura com ou sem botão,
    então as abas ficam no mesmo lugar ao trocar de uma tela para a outra. */
 .pagina__cabecalho--grupo {
