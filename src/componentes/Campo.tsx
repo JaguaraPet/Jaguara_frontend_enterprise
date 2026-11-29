@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import { Icone } from './Icone';
 
@@ -18,6 +18,9 @@ export function Campo({ rotulo, erro, ajuda, id, type, ...props }: Props) {
   const busca = type === 'search' || /^buscar\b/i.test(rotulo);
   const idCampo = id ?? gerado;
   const idDescricao = erro || ajuda ? `${idCampo}-descricao` : undefined;
+  // Senha: o olho mostra o que foi digitado, para conferir antes de enviar.
+  const senha = type === 'password';
+  const [verSenha, setVerSenha] = useState(false);
   return (
     <div className="campo">
       <label className="campo__rotulo" htmlFor={idCampo}>
@@ -34,6 +37,27 @@ export function Campo({ rotulo, erro, ajuda, id, type, ...props }: Props) {
             aria-describedby={idDescricao}
             {...props}
           />
+        </span>
+      ) : senha ? (
+        <span className="campo__senha">
+          <input
+            id={idCampo}
+            type={verSenha ? 'text' : 'password'}
+            className="campo__entrada"
+            aria-invalid={erro ? true : undefined}
+            aria-describedby={idDescricao}
+            {...props}
+          />
+          <button
+            type="button"
+            className="campo__olho"
+            aria-label={verSenha ? 'Esconder a senha' : 'Mostrar a senha'}
+            aria-pressed={verSenha}
+            aria-controls={idCampo}
+            onClick={() => setVerSenha((v) => !v)}
+          >
+            <Icone nome={verSenha ? 'eye-off-outline' : 'eye-outline'} tamanho={20} />
+          </button>
         </span>
       ) : (
         <input

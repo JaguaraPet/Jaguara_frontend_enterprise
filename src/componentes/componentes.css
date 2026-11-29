@@ -76,7 +76,43 @@
   min-width: 0;
   padding-left: 40px;
 }
-.campo__busca .campo__entrada:focus-visible {
+.campo__busca .campo__senha {
+  position: relative;
+  display: flex;
+}
+.campo__senha .campo__entrada {
+  flex: 1;
+  min-width: 0;
+  padding-right: 48px;
+}
+.campo__senha .campo__entrada:focus-visible {
+  padding-right: 47px;
+}
+.campo__olho {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-padrao);
+  background: none;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.campo__olho:hover,
+.campo__olho[aria-pressed='true'] {
+  color: var(--cor-destaque);
+}
+.campo__olho:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: -2px;
+}
+.campo__entrada:focus-visible {
   padding-left: 39px;
 }
 .campo__lupa {
