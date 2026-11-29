@@ -34,7 +34,10 @@ export function EditarRecurso({
   const usuario = useUsuario();
   const empresaId = usuario?.empresaId ?? '';
   const navegar = useNavigate();
-  const recemCriado = (useLocation().state as { aviso?: string } | null)?.aviso;
+  const estadoDaRota = useLocation().state as { aviso?: string; aba?: 'horarios' | 'pets' } | null;
+  const recemCriado = estadoDaRota?.aviso;
+  // O passo "Pets nas turmas" de Hospedagem e creche abre a turma já na aba dos pets.
+  const abaPedida = estadoDaRota?.aba;
   const novo = !recursoId;
   const [atual, setAtual] = useState<Recurso | null>(null);
   const [nome, setNome] = useState('');
@@ -46,7 +49,9 @@ export function EditarRecurso({
   const [confirmando, setConfirmando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [naoAchou, setNaoAchou] = useState(false);
-  const [aba, setAba] = useState<'dados' | 'horarios' | 'pets'>(recemCriado && tipoFixo !== 'BAIA' ? 'horarios' : 'dados');
+  const [aba, setAba] = useState<'dados' | 'horarios' | 'pets'>(
+    abaPedida ?? (recemCriado && tipoFixo !== 'BAIA' ? 'horarios' : 'dados'),
+  );
   const turma = (atual?.tipo ?? tipo) === 'TURMA';
   // A janela do "novo" continua montada ao virar a do recurso criado: abre nos horários.
   useEffect(() => {

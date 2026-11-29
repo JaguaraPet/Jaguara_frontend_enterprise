@@ -91,6 +91,38 @@ describe('Hospedagem e creche, estoque e reembolso na web', () => {
     expect(screen.getByRole('link', { name: '+ Nova baia ou quarto' })).toHaveAttribute('href', '/estadias/baias/nova');
   });
 
+  it('cada passo leva a um lugar: o terceiro abre a turma já nos pets', async () => {
+    logado();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const url = new URL(entrada.url);
+        if (url.pathname.endsWith('/servicos'))
+          return json([{ id: 'd1', nome: 'Diária da creche', categoria: 'CRECHE', cobranca: 'POR_DIARIA', preco: 75, duracaoMinutos: 600, ativo: true }]);
+        if (url.pathname.endsWith('/recursos')) return json([{ id: 't1', nome: 'Turma dos pequenos', tipo: 'TURMA', capacidade: 8, ativo: true }]);
+        return json([]);
+      }),
+    );
+    function Turma() {
+      return <p>Janela da turma</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/estadias']}>
+        <Routes>
+          <Route path="/estadias" element={<HospedagemECreche />} />
+          <Route path="/estadias/turmas/:id" element={<Turma />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const passo2 = await screen.findByRole('button', { name: /2\. Onde o pet fica/ });
+    expect(screen.getByRole('button', { name: /1\. Diárias/ })).toHaveAttribute('aria-current', 'step');
+    await userEvent.click(passo2);
+    expect(screen.getByRole('tab', { name: /Turmas da creche/ })).toHaveAttribute('aria-selected', 'true');
+    expect(passo2).toHaveAttribute('aria-current', 'step');
+    await userEvent.click(screen.getByRole('button', { name: /Pôr pets na turma Turma dos pequenos/ }));
+    expect(await screen.findByText('Janela da turma')).toBeInTheDocument();
+  });
+
   it('deve registrar a entrada no estoque e mostrar o histórico com quem fez', async () => {
     const chamadas: unknown[] = [];
     let saldo = 3;
