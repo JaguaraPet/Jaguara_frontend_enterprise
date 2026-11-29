@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api/cliente';
 import { urlDemonstracao, urlEnterprise } from './enderecos';
 
 const RECURSOS = [
@@ -11,11 +13,32 @@ const RECURSOS = [
   ['Página da empresa', 'Um endereço jaguarapet.com.br/e/sua-empresa para pôr na bio do Instagram, com serviços, produtos e avaliações.'],
 ];
 
+/** Os planos com o preço padrão; o site troca pelo preço atual que a administração definiu. */
 const PLANOS = [
-  { nome: 'Essencial', usuarios: 'até 3 usuários', preco: '59', destaque: false },
-  { nome: 'Equipe', usuarios: 'até 10 usuários', preco: '119', destaque: true },
-  { nome: 'Clínica', usuarios: 'até 30 usuários', preco: '229', destaque: false },
+  { plano: 'ESSENCIAL', nome: 'Essencial', usuarios: 'até 3 usuários', preco: 59, destaque: false },
+  { plano: 'EQUIPE', nome: 'Equipe', usuarios: 'até 10 usuários', preco: 119, destaque: true },
+  { plano: 'CLINICA', nome: 'Clínica', usuarios: 'até 30 usuários', preco: 229, destaque: false },
 ];
+
+/** "59" ou "59,90": sem centavos quando o preço é redondo. */
+const precoDoSite = (v: number) =>
+  v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+
+/** Planos com o preço atual (GET /precos-plataforma); sem resposta, ficam os de padrão. */
+function usePlanosAtuais() {
+  const [planos, setPlanos] = useState(PLANOS);
+  useEffect(() => {
+    let ativo = true;
+    void api.GET('/precos-plataforma').then(({ data }) => {
+      if (!ativo || !data) return;
+      setPlanos(PLANOS.map((p) => ({ ...p, preco: data.planos.find((x) => x.plano === p.plano)?.precoMensal ?? p.preco })));
+    });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+  return planos;
+}
 
 const PERGUNTAS = [
   ['Preciso instalar alguma coisa?', 'Não. O Enterprise roda no navegador, no computador da recepção ou no tablet.'],
@@ -29,6 +52,7 @@ const PERGUNTAS = [
 
 /** Página de venda do Jaguara Enterprise (jaguarapet.com.br/empresas). */
 export function Empresas() {
+  const planos = usePlanosAtuais();
   return (
     <>
       <section className="site-heroi site-heroi--empresas">
@@ -70,13 +94,13 @@ export function Empresas() {
           <p className="site-sobretitulo">Planos</p>
           <h2 id="titulo-planos">Pague pelo tamanho da sua equipe</h2>
           <div className="site-planos">
-            {PLANOS.map((p) => (
+            {planos.map((p) => (
               <article key={p.nome} className={`site-plano${p.destaque ? ' site-plano--destaque' : ''}`}>
                 {p.destaque && <span className="site-plano__selo">Mais escolhido</span>}
                 <h3>{p.nome}</h3>
                 <p className="site-plano__usuarios">{p.usuarios}</p>
                 <p className="site-plano__preco">
-                  <span>R$</span> {p.preco}
+                  <span>R$</span> {precoDoSite(p.preco)}
                   <small>/mês</small>
                 </p>
                 <ul>

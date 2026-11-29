@@ -266,3 +266,18 @@ td.admin__acoes > * {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--espaco-md);
 }
+
+/* Preços das assinaturas do Jaguara (Receita): quatro campos lado a lado, quebrando no celular. */
+.precos-plataforma {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--espaco-md, 12px);
+  align-items: start;
+}
+.precos-plataforma__acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-md, 12px);
+}
