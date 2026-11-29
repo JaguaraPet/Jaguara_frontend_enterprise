@@ -67,6 +67,25 @@ describe('Campos do produto (lista, calendário e horas)', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
+  it('deve manter a lista aberta ao arrastar a tela para rolar e fechar com um toque fora', async () => {
+    render(
+      <>
+        <p>Fora</p>
+        <Lista aoMudar={vi.fn()} />
+        <CamposDoProduto />
+      </>,
+    );
+    fireEvent.mouseDown(screen.getByLabelText('Pet'));
+    await screen.findByRole('listbox', { name: 'Pet' });
+    // Começar a arrastar fora (com o teclado aberto, para rolar) não fecha.
+    fireEvent.touchStart(screen.getByText('Fora'), { touches: [{ clientX: 10, clientY: 10 }] });
+    fireEvent.scroll(document);
+    expect(screen.getByRole('listbox', { name: 'Pet' })).toBeInTheDocument();
+    // O toque de verdade fora (que vira mousedown) fecha.
+    fireEvent.mouseDown(screen.getByText('Fora'));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
   it('deve escolher o dia no calendário do produto e fechar só ele com Esc', async () => {
     const aoMudar = vi.fn();
     render(
