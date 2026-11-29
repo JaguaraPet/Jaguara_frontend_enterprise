@@ -14,8 +14,24 @@ export function LayoutSite() {
     // Para uma seção da página (Como funciona, Planos, Dúvidas), desce com animação; sem ela para
     // quem pediu menos movimento no sistema.
     const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
-    else window.scrollTo(0, 0);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const descer = (comportamento: ScrollBehavior) =>
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: comportamento, block: 'start' });
+    descer(suave ? 'smooth' : 'auto');
+    // Abrindo a página já com o endereço da seção, a fonte dos títulos chega depois e muda a altura
+    // do que está acima; quando ela termina de carregar, a seção volta a ficar logo abaixo do topo.
+    let ativo = true;
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      void document.fonts.ready.then(() => {
+        if (ativo) descer('auto');
+      });
+    }
+    return () => {
+      ativo = false;
+    };
   }, [pathname, hash]);
 
   return (
