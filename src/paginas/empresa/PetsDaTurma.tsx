@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/cliente';
+import { marcarMudanca } from '../../layout/EmJanela';
 import { Alerta, Botao, Cartao } from '../../componentes';
 import { mensagemDoErro } from '../admin/erros';
 
@@ -56,6 +57,8 @@ export function PetsDaTurma({
       return;
     }
     setEscolhido('');
+    // Ao fechar a janela, Hospedagem e creche mostra a turma com o pet novo, sem recarregar a página.
+    marcarMudanca();
     setAviso({ tipo: 'sucesso', titulo: turma ? `${nome} entrou na turma` : `${nome} saiu da turma` });
     setVersao((v) => v + 1);
   }
@@ -162,7 +165,9 @@ export function TurmaDoPet({
     if (error) {
       setAtual(antes);
       setErro(mensagemDoErro(error));
+      return;
     }
+    marcarMudanca();
   }
 
   return (

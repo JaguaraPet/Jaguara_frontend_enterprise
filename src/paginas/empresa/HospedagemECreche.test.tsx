@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../../api/sessao';
 import { EstoqueDoProduto } from './EstoqueDoProduto';
 import { resumoDaSemana, textoDaJanela } from './estadias';
+import { EmJanela, ListaComJanela } from '../../layout/EmJanela';
 import { HospedagemECreche } from './HospedagemECreche';
+import { PetsDaTurma } from './PetsDaTurma';
 import { RespostaReembolso } from './RespostaReembolso';
 
 const json = (corpo: unknown, status = 200) =>
@@ -121,6 +123,50 @@ describe('Hospedagem e creche, estoque e reembolso na web', () => {
     expect(passo2).toHaveAttribute('aria-current', 'step');
     await userEvent.click(screen.getByRole('button', { name: /Pôr pets na turma Turma dos pequenos/ }));
     expect(await screen.findByText('Janela da turma')).toBeInTheDocument();
+  });
+
+  it('pôr um pet na turma e fechar a janela: a turma já mostra o pet, sem recarregar a página', async () => {
+    logado();
+    const naTurma: { petId: string; nome: string; desde: string }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const url = new URL(entrada.url);
+        if (entrada.method === 'PUT') {
+          naTurma.push({ petId: 'p1', nome: 'Pipoca', desde: '2026-11-29T12:00:00Z' });
+          return json({});
+        }
+        if (url.pathname.endsWith('/servicos'))
+          return json([{ id: 'd1', nome: 'Diária da creche', categoria: 'CRECHE', cobranca: 'POR_DIARIA', preco: 75, duracaoMinutos: 600, ativo: true }]);
+        if (url.pathname.endsWith('/recursos')) return json([{ id: 't1', nome: 'Turma do barulho', tipo: 'TURMA', capacidade: 4, ativo: true }]);
+        if (url.pathname.endsWith('/t1/pets')) return json(naTurma);
+        if (url.pathname.endsWith('/pets-vinculados')) return json([{ id: 'p1', nome: 'Pipoca' }]);
+        return json([]);
+      }),
+    );
+    render(
+      <MemoryRouter initialEntries={['/estadias?aba=turmas']}>
+        <Routes>
+          <Route path="/estadias" element={<ListaComJanela><HospedagemECreche /></ListaComJanela>}>
+            <Route
+              path="turmas/:id"
+              element={
+                <EmJanela voltar="/estadias?aba=turmas" rotulo="Turma da creche">
+                  <PetsDaTurma empresaId="e1" recursoId="t1" capacidade={4} podeEditar />
+                </EmJanela>
+              }
+            />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('0 pets · 4 vagas por dia')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir Turma do barulho' }));
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Pôr um pet na turma' }), 'p1');
+    await userEvent.click(screen.getByRole('button', { name: 'Pôr na turma' }));
+    expect(await screen.findByText('Pipoca entrou na turma')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Fechar/ }));
+    expect(await screen.findByText('1 pet · 4 vagas por dia')).toBeInTheDocument();
   });
 
   it('deve registrar a entrada no estoque e mostrar o histórico com quem fez', async () => {
