@@ -52,6 +52,7 @@ const PARA_EMPRESAS = [
   ['Atendimento que vira carteira', 'Vacina, exame e receita registrados no atendimento chegam ao app do tutor.'],
   ['Hospedagem e creche', 'Diárias, turmas, check-in e check-out, com o tutor acompanhando.'],
   ['Pagamento por Pix e cartão', 'Pelo Mercado Pago, direto na sua conta.'],
+  ['Página da sua empresa', 'Um endereço jaguarapet.com.br/e/sua-empresa para a bio do Instagram, com serviços, produtos e avaliações.'],
 ];
 
 const VANTAGENS = [
@@ -65,6 +66,10 @@ const PERGUNTAS = [
   ['A empresa vê todos os dados do meu pet?', 'Só o que você compartilhar, e só enquanto você quiser. Vacinas, exames e alergias ficam fechados até você liberar.'],
   ['Tem para iPhone?', 'Ainda não na App Store. No iPhone, use o Jaguara pelo navegador e adicione à tela de início.'],
   ['Preciso instalar alguma coisa na empresa?', 'Não. O Enterprise roda no navegador, no computador da recepção ou no tablet.'],
+  [
+    'Meus clientes precisam ter o app?',
+    'Não. A empresa pode atender clientes sem conta; quem tem o app ganha lembretes, carteira e agendamento online.',
+  ],
   ['Posso testar antes de assinar?', 'Sim. A demonstração cria uma clínica, pet shop, hotel, creche ou casa de cuidado de exemplo só para você, sem cadastro. Depois do cadastro, são 14 dias grátis.'],
 ];
 
@@ -274,7 +279,7 @@ export function Inicio() {
                 </a>
               </div>
             </article>
-            <article className="ini-caminho">
+            <article className="ini-caminho" id="para-empresas">
               <h3>Para clínicas, pet shops, hotéis e creches</h3>
               <p>A agenda que enche sozinha e o cliente que não falta.</p>
               <ul>
@@ -289,8 +294,8 @@ export function Inicio() {
                 <a className="ini-botao ini-botao--ouro" href={urlDemonstracao()}>
                   Experimentar a demonstração
                 </a>
-                <Link className="ini-botao ini-botao--contorno" to={caminhoSite('/empresas')}>
-                  Conhecer o Enterprise
+                <Link className="ini-botao ini-botao--contorno" to={`${caminhoSite('/')}#planos`}>
+                  Ver os planos
                 </Link>
               </div>
             </article>

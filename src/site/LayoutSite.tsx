@@ -7,15 +7,31 @@ import './site.css';
 
 const ANO = new Date().getFullYear();
 
-/** Cabeçalho e rodapé das páginas públicas (homepage, empresas e página de cada empresa). */
+/** Cabeçalho e rodapé das páginas públicas (homepage e página de cada empresa). */
 export function LayoutSite() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     // Para uma seção da página (Como funciona, Planos, Dúvidas), desce com animação; sem ela para
     // quem pediu menos movimento no sistema.
     const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
-    else window.scrollTo(0, 0);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const descer = (comportamento: ScrollBehavior) =>
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: comportamento, block: 'start' });
+    descer(suave ? 'smooth' : 'auto');
+    // Abrindo a página já com o endereço da seção, a fonte dos títulos chega depois e muda a altura
+    // do que está acima; quando ela termina de carregar, a seção volta a ficar logo abaixo do topo.
+    let ativo = true;
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      void document.fonts.ready.then(() => {
+        if (ativo) descer('auto');
+      });
+    }
+    return () => {
+      ativo = false;
+    };
   }, [pathname, hash]);
 
   return (
@@ -32,7 +48,6 @@ export function LayoutSite() {
             <Link to={`${caminhoSite('/')}#como-funciona`}>Como funciona</Link>
             <Link to={`${caminhoSite('/')}#planos`}>Planos</Link>
             <Link to={`${caminhoSite('/')}#duvidas`}>Dúvidas</Link>
-            <Link to={caminhoSite('/empresas')}>Para empresas</Link>
             <BotaoModoEscuro />
             <a className="site-topo__entrar" href={`${urlEnterprise()}/entrar`}>
               Entrar
@@ -52,7 +67,7 @@ export function LayoutSite() {
             <p>A vida do seu pet em um lugar só.</p>
           </div>
           <nav aria-label="Rodapé">
-            <Link to={caminhoSite('/empresas')}>Jaguara Enterprise</Link>
+            <Link to={`${caminhoSite('/')}#planos`}>Planos</Link>
             <a href="https://github.com/JaguaraPet/Jaguara_doc/tree/main/docs/08-juridico" target="_blank" rel="noreferrer">
               Termos de uso e privacidade
             </a>
