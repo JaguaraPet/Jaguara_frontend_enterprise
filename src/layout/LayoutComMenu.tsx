@@ -217,7 +217,6 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
                 aria-haspopup="menu"
                 aria-expanded={contaAberta}
                 aria-controls="menu-conta"
-                title={conta?.email}
                 onClick={() => setContaAbertaEm(contaAberta ? null : local.key)}
               >
                 {conta?.nome && <strong>{conta.nome}</strong>}
@@ -228,6 +227,11 @@ export function LayoutComMenu({ area, itens, sairPara, extras, configuracoes }: 
               </button>
               {contaAberta && (
                 <ul className="layout__conta-menu" id="menu-conta" role="menu" aria-label="Sua conta">
+                  {conta?.email && (
+                    <li role="none" className="layout__conta-email">
+                      {conta.email}
+                    </li>
+                  )}
                   {configuracoes && (
                     <li role="none">
                       <Link role="menuitem" to={`${configuracoes}?aba=dados`}>

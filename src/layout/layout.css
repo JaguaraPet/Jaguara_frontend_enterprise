@@ -1105,6 +1105,15 @@ button.layout__pessoa span {
   font: var(--fonte-corpo);
 }
 
+.layout__conta-email {
+  padding: var(--espaco-sm) var(--espaco-md);
+  margin-bottom: var(--espaco-xs);
+  border-bottom: 1px solid var(--cor-cartao-borda);
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
 .layout__conta-menu a:hover,
 .layout__conta-menu a[aria-current='page'] {
   background: var(--cor-cartao);
