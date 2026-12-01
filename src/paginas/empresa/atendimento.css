@@ -126,3 +126,262 @@
 .atendimento__saude > .botao {
   align-self: flex-start;
 }
+
+/* Janela do atendimento: ficha do pet no topo, atalhos de procedimentos e revisão. */
+.atendimento .atendimento__formulario {
+  max-width: none;
+}
+
+.atendimento__ficha {
+  display: flex;
+  gap: var(--espaco-md);
+  align-items: flex-start;
+  padding: var(--espaco-md);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 12px;
+  background: var(--cor-cartao);
+}
+
+.atendimento__foto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cor-destaque-fundo);
+  color: var(--cor-secundaria);
+}
+
+.atendimento__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atendimento__ficha-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.atendimento__ficha-texto .atendimento__contexto {
+  margin: 0;
+  color: var(--cor-texto);
+}
+
+.atendimento__ficha-linha {
+  margin: 0;
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.atendimento__selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs, 4px) var(--espaco-sm);
+  margin-top: var(--espaco-xs, 4px);
+}
+
+.atendimento__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--espaco-sm);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.atendimento__selo--ok {
+  border-color: var(--cor-sucesso);
+  background: var(--cor-suave-sucesso);
+  color: var(--cor-texto);
+}
+
+.atendimento__quando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-sm);
+}
+
+.atendimento__bloco {
+  display: grid;
+  gap: var(--espaco-sm);
+}
+
+.atendimento__rotulo {
+  font-weight: 600;
+}
+
+/* Procedimentos comuns: fichas que marcam e desmarcam. */
+.atendimento__fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-sm);
+}
+
+.atendimento__fichas button,
+.atendimento__atalhos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 var(--espaco-md);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: var(--fonte-legenda);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.atendimento__fichas button:hover,
+.atendimento__atalhos button:hover {
+  border-color: var(--cor-secundaria);
+}
+
+.atendimento__fichas button[aria-pressed='true'],
+.atendimento__atalhos button[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+
+.atendimento__fichas button:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 2px;
+}
+
+.atendimento__opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  font-weight: 600;
+}
+
+.atendimento__saude legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Itens cobrados: nome e preço, quantidade com − e +, subtotal. */
+.atendimento__item {
+  padding-bottom: var(--espaco-md);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.atendimento__item-nome {
+  display: grid;
+  flex: 1 1 180px;
+  align-self: center;
+}
+
+.atendimento__item-nome span {
+  font: var(--fonte-legenda);
+  color: var(--cor-texto-secundario);
+}
+
+.atendimento__quantidade {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.atendimento__quantidade .campo {
+  width: 96px;
+}
+
+.atendimento__quantidade > button {
+  width: 40px;
+  height: 44px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-padrao);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.atendimento__quantidade > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.atendimento__subtotal {
+  align-self: center;
+  min-width: 96px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Revisão antes de finalizar: três blocos, do registro à conta. */
+.atendimento__revisao {
+  display: grid;
+  gap: var(--espaco-md);
+}
+
+.atendimento__revisao section,
+.atendimento__finalizado {
+  padding: var(--espaco-md) var(--espaco-lg);
+  border: 1px solid var(--cor-cartao-borda);
+  border-radius: 12px;
+  background: var(--cor-cartao);
+}
+
+.atendimento__revisao h3,
+.atendimento__subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--espaco-sm);
+  font-size: 1rem;
+}
+
+.atendimento__revisao ul,
+.atendimento__levado {
+  margin: 0;
+  padding-left: var(--espaco-lg);
+}
+
+.atendimento__levado {
+  list-style: none;
+  padding-left: 0;
+}
+
+.atendimento__levado li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.atendimento__finalizado {
+  display: grid;
+  gap: var(--espaco-md);
+}
+
+.atendimento__finalizado h2 {
+  margin: 0;
+}
+
+.atendimento__finalizado-topo {
+  display: flex;
+  gap: var(--espaco-md);
+  align-items: center;
+  color: var(--cor-sucesso);
+}
+
+.atendimento__finalizado-topo h2 {
+  color: var(--cor-texto);
+}
+
+.atendimento__quebra {
+  white-space: pre-line;
+}

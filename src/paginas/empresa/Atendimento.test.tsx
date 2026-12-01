@@ -95,7 +95,7 @@ describe('UC-23 · Registrar atendimento na web', () => {
       }),
     );
     abrir();
-    expect(await screen.findByText('Thor · Consulta')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Atendimento · Thor' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Procedimentos realizados'), 'Exame físico e vacina');
     // O registro vai em etapas: segue até a cobrança.
     while (!screen.queryByLabelText('Serviço extra')) {
@@ -105,6 +105,12 @@ describe('UC-23 · Registrar atendimento na web', () => {
     await screen.findByRole('option', { name: /Vacina V10/ });
     await userEvent.selectOptions(screen.getByLabelText('Serviço extra'), 's2');
     await userEvent.click(screen.getByRole('button', { name: 'Incluir' }));
+    expect(screen.getByText(/Total estimado/)).toHaveTextContent('240,00');
+    // Revisão antes de finalizar: o registro, a carteira e a conta.
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Revisão');
+    expect(screen.getByText('Exame físico e vacina')).toBeInTheDocument();
+    expect(screen.getByText(/1× Vacina V10/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Registrar atendimento' }));
     expect(await screen.findByText('Atendimento registrado')).toBeInTheDocument();
     expect(enviado).toEqual({
@@ -230,5 +236,63 @@ describe('UC-23 · Registrar atendimento na web', () => {
     expect(await screen.findByText('Atendimento alterado')).toBeInTheDocument();
     expect(enviado).toMatchObject({ procedimentosRealizados: 'Banho e tosa', justificativa: 'Tosa feita e esquecida no registro' });
     expect(screen.getByText('Banho e tosa')).toBeInTheDocument();
+  });
+
+  it('deve escrever os procedimentos comuns com um toque e tirar com outro', async () => {
+    entrar();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/servicos')) return json(servicos);
+        if (/\/agendamentos\/[^/]+$/.test(caminho)) return json(detalhe);
+        return json({ title: 'Não encontrado' }, 404);
+      }),
+    );
+    abrir();
+    const banho = await screen.findByRole('button', { name: 'Banho', pressed: false });
+    await userEvent.click(banho);
+    await userEvent.click(screen.getByRole('button', { name: 'Corte de unhas' }));
+    expect(screen.getByLabelText('Procedimentos realizados')).toHaveValue('Banho\nCorte de unhas');
+    await userEvent.click(screen.getByRole('button', { name: 'Banho', pressed: true }));
+    expect(screen.getByLabelText('Procedimentos realizados')).toHaveValue('Corte de unhas');
+  });
+
+  it('deve levar a vacina aplicada na consulta à carteira e mostrar na revisão', async () => {
+    entrar();
+    let vacina: Record<string, unknown> = {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (entrada: Request) => {
+        const caminho = new URL(entrada.url).pathname;
+        if (caminho.endsWith('/servicos')) return json(servicos);
+        if (/\/agendamentos\/[^/]+$/.test(caminho)) {
+          return json({ ...detalhe, categoria: 'CONSULTA', servicoNome: 'Consulta', podeRegistrarSaude: true, alergias: ['Dipirona (grave)'] });
+        }
+        if (caminho.endsWith('/vacinacoes')) {
+          vacina = JSON.parse(await entrada.text()) as Record<string, unknown>;
+          return json({ id: 'v1' }, 201);
+        }
+        if (entrada.method === 'POST') {
+          return json({ id: 'at1', status: 'FINALIZADO', procedimentosRealizados: 'Exame físico', total: 150, finalizadoEm: '2026-11-22T14:00:00Z', itens: [{ servicoId: 's1', quantidade: 1, valorUnitario: 150 }] }, 201);
+        }
+        return json({ title: 'Não encontrado' }, 404);
+      }),
+    );
+    abrir();
+    expect(await screen.findByText(/Alergias e restrições: Dipirona \(grave\)/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Exame físico' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await userEvent.click(screen.getByLabelText('Também apliquei uma vacina'));
+    await userEvent.type(screen.getByLabelText('Vacina'), 'V10');
+    await userEvent.type(screen.getByLabelText('Lote'), 'L123');
+    await userEvent.click(screen.getByRole('button', { name: 'Em 1 ano' }));
+    while (!screen.queryByRole('button', { name: 'Registrar atendimento' })) {
+      await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    }
+    expect(screen.getByText(/Vacina V10, lote L123, próxima dose em/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar atendimento' }));
+    expect(await screen.findByText('Foi para o app do tutor')).toBeInTheDocument();
+    expect(vacina).toMatchObject({ nomeVacina: 'V10', lote: 'L123', dataProximaDose: expect.any(String) });
   });
 });

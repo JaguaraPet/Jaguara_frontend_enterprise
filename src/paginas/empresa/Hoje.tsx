@@ -304,7 +304,7 @@ export function Hoje() {
                         {s.rotulo}
                       </span>
                       {item.status === 'AGENDADO' && (
-                        <Link className="hoje-item__acao" to={`/agenda/${item.id}/atendimento`}>
+                        <Link className="hoje-item__acao" to={`/agenda/${item.id}/atendimento`} state={{ voltar: '/' }}>
                           Registrar
                         </Link>
                       )}
