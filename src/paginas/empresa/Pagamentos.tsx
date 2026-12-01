@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { api } from '../../api/cliente';
 import type { components } from '../../api/esquema';
 import { Abas } from '../../componentes/Abas';
@@ -16,6 +16,7 @@ import type { AlvoConta, Conta } from './contas';
 import { RecebimentoDireto } from './RecebimentoDireto';
 import { RecebimentoNoLocal } from './RecebimentoNoLocal';
 import { RespostaReembolso } from './RespostaReembolso';
+import { useAtualizarSozinho } from '../../tempo-real/useAtualizarSozinho';
 
 type Pagamento = components['schemas']['PagamentoDetalhado'];
 type Status = '' | 'ACEITO' | 'PENDENTE' | 'RECUSADO' | 'CANCELADO';
@@ -57,6 +58,9 @@ export function Pagamentos() {
   const [contas, setContas] = useState<Conta[] | null>(null);
   const [erro, setErro] = useState(false);
   const [versao, setVersao] = useState(0);
+  // Pagamento feito pelo app aparece sem F5.
+  useAtualizarSozinho(() => setVersao((v) => v + 1));
+  const filtroAnterior = useRef('');
   const [aviso, setAviso] = useState<string | null>(null);
   const [recebendo, setRecebendo] = useState<{ alvo: AlvoConta; descricao: string; saldo: number } | null>(null);
   const [reembolsoDe, setReembolsoDe] = useState<Pagamento | null>(null);
@@ -65,7 +69,10 @@ export function Pagamentos() {
   useEffect(() => {
     if (aba === 'receber') return;
     let ativo = true;
-    setLista(null);
+    // "Carregando" só quando muda o filtro; a atualização automática troca a lista sem piscar.
+    const filtro = [aba, status, de, ate].join('|');
+    if (filtro !== filtroAnterior.current) setLista(null);
+    filtroAnterior.current = filtro;
     void api
       .GET('/pagamentos', {
         params: {

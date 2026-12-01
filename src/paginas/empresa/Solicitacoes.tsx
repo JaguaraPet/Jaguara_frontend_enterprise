@@ -16,6 +16,7 @@ import '../admin/admin.css';
 import '../admin/logs.css';
 import './indicadores.css';
 import './solicitacoes.css';
+import { useAtualizarSozinho } from '../../tempo-real/useAtualizarSozinho';
 
 type Solicitacao = components['schemas']['Solicitacao'];
 type Status = components['schemas']['StatusSolicitacao'];
@@ -613,6 +614,8 @@ export function Solicitacoes() {
   const [servicos, setServicos] = useState<ServicoOpcao[]>([]);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [versao, setVersao] = useState(0);
+  // Pedido novo do app aparece sem F5.
+  useAtualizarSozinho(() => setVersao((v) => v + 1));
 
   useEffect(() => {
     if (!empresaId) return;

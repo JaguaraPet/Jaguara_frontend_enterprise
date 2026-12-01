@@ -14,6 +14,7 @@ import './agenda.css';
 import './atendimento.css';
 import { Icone } from '../../componentes/Icone';
 import type { NomeIcone } from '../../componentes';
+import { useAtualizarSozinho } from '../../tempo-real/useAtualizarSozinho';
 
 type Agendamento = AgendamentoDaAgenda;
 type Solicitacao = components['schemas']['Solicitacao'];
@@ -84,6 +85,8 @@ export function Agenda({ hoje: hojeTeste }: { hoje?: Date }) {
   const [aberto, setAberto] = useState<Agendamento | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
+  // Pedido e agendamento novos do app aparecem sem F5.
+  useAtualizarSozinho(() => setVersao((v) => v + 1));
 
   // Opções dos filtros: só as que o perfil pode ver.
   useEffect(() => {

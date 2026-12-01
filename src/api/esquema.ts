@@ -4070,7 +4070,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Notificações do usuário, enviadas e agendadas (UC-31) */
+        /**
+         * Notificações do usuário, enviadas e agendadas (UC-31)
+         * @description Primeiro os avisos recebidos nos últimos 30 dias, do mais novo para o mais antigo (até 100), depois os próximos lembretes, do mais perto para o mais longe (até 30). Avisos com mais de 30 dias saem da lista e são apagados pela limpeza diária do worker.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4080,7 +4083,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description As 50 mais recentes. */
+                /** @description Avisos recebidos e, depois deles, os próximos lembretes. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4166,6 +4169,92 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notificacoes/lidas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar os avisos já lidos (UC-31)
+         * @description Limpa da lista os avisos recebidos que a pessoa já abriu. Os lembretes programados ficam.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description O número do sino e quantos avisos saíram. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            total: number;
+                            apagadas: number;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notificacoes/{notificacaoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificacaoId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar um aviso recebido (UC-31)
+         * @description Só o dono e só aviso já recebido; lembrete ainda programado não sai por aqui (responde 404).
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    notificacaoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Quantos avisos continuam não lidos. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TotalNaoLidas"];
+                    };
+                };
+                404: components["responses"]["NaoEncontrado"];
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -13202,7 +13291,10 @@ export interface components {
             id?: string;
             /** @enum {string} */
             status?: "ATIVO" | "REVOGADO" | "EXPIRADO";
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description Só na criação de um compartilhamento por e-mail: a página da ficha para quem recebe. Com empresa não há link (ela vê o pet dentro do sistema).
+             */
             link?: string;
         };
         VacinacaoEntrada: {

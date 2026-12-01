@@ -14,6 +14,7 @@ import './vendas.css';
 import { reais, SITUACAO_CONTA } from './contas';
 import type { Produto } from './itensCatalogo';
 import { RecebimentoNoLocal } from './RecebimentoNoLocal';
+import { useAtualizarSozinho } from '../../tempo-real/useAtualizarSozinho';
 
 type Pedido = components['schemas']['Pedido'];
 type Status = Pedido['status'];
@@ -41,6 +42,8 @@ export function Vendas() {
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
   const [busca, setBusca] = useState('');
   const [versao, setVersao] = useState(0);
+  // Reserva nova do app aparece sem F5.
+  useAtualizarSozinho(() => setVersao((v) => v + 1));
   const [aviso, setAviso] = useState<{ tipo: 'sucesso' | 'erro'; titulo: string } | null>(null);
   const [cancelando, setCancelando] = useState<Pedido | null>(null);
   const [motivo, setMotivo] = useState('');
