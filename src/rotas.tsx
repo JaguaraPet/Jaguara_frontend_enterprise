@@ -94,9 +94,12 @@ export const rotas: RouteObject[] = [
       {
         path: 'agenda',
         element: <ListaComJanela><Agenda /></ListaComJanela>,
-        children: [{ path: 'novo', element: <EmJanela voltar="/agenda" rotulo="Novo agendamento"><NovoAgendamento /></EmJanela> }],
+        children: [
+          { path: 'novo', element: <EmJanela voltar="/agenda" rotulo="Novo agendamento"><NovoAgendamento /></EmJanela> },
+          // O registro do atendimento também abre em janela, por cima da agenda.
+          { path: ':agendamentoId/atendimento', element: <EmJanela voltar="/agenda" rotulo="Atendimento"><RegistrarAtendimento /></EmJanela> },
+        ],
       },
-      { path: 'agenda/:agendamentoId/atendimento', element: <RegistrarAtendimento /> },
       { path: 'solicitacoes', element: <Solicitacoes /> },
       { path: 'vendas', element: <Vendas /> },
       { path: 'horarios', element: <Horarios /> },

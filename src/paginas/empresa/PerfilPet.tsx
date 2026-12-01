@@ -628,7 +628,7 @@ export function PerfilPet() {
                         <td data-rotulo="Descrição" className="perfil__descricao">
                           {/* Atendimento desta empresa: abre o registro do atendimento. */}
                           {i.agendamentoId ? (
-                            <Link to={`/agenda/${i.agendamentoId}/atendimento`} className="perfil__link-atendimento">
+                            <Link to={`/agenda/${i.agendamentoId}/atendimento`} state={{ voltar: `/pets/${petId}` }} className="perfil__link-atendimento">
                               {i.titulo}
                             </Link>
                           ) : (
