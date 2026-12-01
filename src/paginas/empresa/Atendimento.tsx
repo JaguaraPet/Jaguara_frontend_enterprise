@@ -284,7 +284,7 @@ export function RegistrarAtendimento() {
     if (pesoKg !== undefined && !pesoInvalido) lista.push(`Peso de ${peso.trim()} kg na curva de peso`);
     if (comVacina && vacina.nome.trim()) {
       lista.push(
-        `Vacina ${vacina.nome.trim()}${vacina.lote.trim() ? `, lote ${vacina.lote.trim()}` : ''}${vacina.proximaDose ? `, próxima dose em ${dataCurta(vacina.proximaDose)} com lembrete` : ''}`,
+        `${/^vacina/i.test(vacina.nome.trim()) ? '' : 'Vacina '}${vacina.nome.trim()}${vacina.lote.trim() ? `, lote ${vacina.lote.trim()}` : ''}${vacina.proximaDose ? `, próxima dose em ${dataCurta(vacina.proximaDose)} com lembrete` : ''}`,
       );
     }
     if (categoria === 'EXAME' && exame.tipo.trim()) lista.push(`Exame ${exame.tipo.trim()}${exame.resultado.trim() ? ' com o resultado' : ''}`);
