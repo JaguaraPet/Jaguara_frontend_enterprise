@@ -10,6 +10,7 @@ import { Abas } from '../../componentes/Abas';
 import { useUsuario } from '../../sessao/useUsuario';
 import { mensagemDoErro } from '../admin/erros';
 import './hoje.css';
+import { useAtualizarSozinho } from '../../tempo-real/useAtualizarSozinho';
 
 type Resumo = components['schemas']['ResumoDoDia'];
 type ItemAgenda = Resumo['agenda'][number];
@@ -167,6 +168,8 @@ export function Hoje() {
 
   const empresaId = usuario?.empresaId;
   const [versao, setVersao] = useState(0);
+  // Pedido, pagamento e confirmação do app aparecem sem F5.
+  useAtualizarSozinho(() => setVersao((v) => v + 1));
   const carregar = () => setVersao((v) => v + 1);
 
   useEffect(() => {
