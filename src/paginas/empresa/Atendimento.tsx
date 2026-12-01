@@ -586,7 +586,7 @@ export function RegistrarAtendimento() {
 
                 <div className="atendimento__bloco">
                   <span className="atendimento__rotulo" id="atalhos-procedimentos">
-                    Mais comuns em {servicoNome?.toLowerCase() ?? 'atendimentos'}
+                    Mais comuns neste atendimento
                   </span>
                   <div className="atendimento__fichas" role="group" aria-labelledby="atalhos-procedimentos">
                     {PROCEDIMENTOS[categoria].map((p) => {
