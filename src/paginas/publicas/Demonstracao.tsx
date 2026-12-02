@@ -82,7 +82,7 @@ export function Demonstracao() {
           <ul className="demonstracao__lista">
             <li>Veja o dia dos pets na tela Hoje: remédios, passeios e lembretes.</li>
             <li>Abra a carteira de vacinas e veja qual está atrasada e qual vence logo.</li>
-            <li>Acompanhe o diário do Bento no hotel e a reserva de ração no pet shop.</li>
+            <li>Acompanhe o diário do Messi no hotel e a reserva de ração no pet shop.</li>
             <li>Peça um agendamento e converse com cada lugar pelo app.</li>
           </ul>
         ) : (

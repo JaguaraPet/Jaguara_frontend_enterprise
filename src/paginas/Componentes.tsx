@@ -38,7 +38,7 @@ export function Componentes() {
       <h2>Cartões</h2>
       <div className="catalogo__grade">
         <Cartao titulo="Agenda de hoje" subtitulo="12 atendimentos">
-          <p>Próximo: Thor, consulta às 14h.</p>
+          <p>Próximo: Julieta, consulta às 14h.</p>
         </Cartao>
         <Cartao titulo="Solicitações" subtitulo="3 aguardando resposta" />
       </div>

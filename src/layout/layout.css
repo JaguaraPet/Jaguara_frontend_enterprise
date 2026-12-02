@@ -349,16 +349,19 @@
   border-bottom: 0;
 }
 
+.layout__marca {
+  font-family: var(--fonte-familia-marca);
+  font-weight: var(--peso-marca);
+}
+
 .layout__marca::before {
   content: '';
   display: inline-block;
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   margin-right: var(--espaco-sm);
   vertical-align: -2px;
-  color: var(--cor-destaque);
-  background: currentColor;
-  mask: var(--icone-pata) center / contain no-repeat;
+  background: var(--logo-onca) center / contain no-repeat;
 }
 
 .layout__menu {
@@ -518,11 +521,10 @@
   .layout__marca::before {
     position: absolute;
     inset: 0;
-    width: 22px;
-    height: 22px;
+    width: 30px;
+    height: 30px;
     margin: auto;
     vertical-align: 0;
-    color: var(--cor-sobre-primaria);
   }
 
   /* Com a logo da clínica, ela faz o papel da marca. */

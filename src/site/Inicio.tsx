@@ -7,18 +7,18 @@ import { precoDoSite, precoPorUsuario, usePrecosAtuais } from './planos';
 import './inicio.css';
 
 const PETS = [
-  ['bento', 'Bento', 'Lulu da Pomerânia', 'um lulu da pomerânia preto, sorrindo'],
-  ['luna-oculos', 'Luna', 'Gata, de óculos', 'uma gata cinza de pelo longo, de óculos redondos'],
-  ['nina', 'Nina', 'Pit Bull', 'uma cachorra caramelo e branca, de língua de fora'],
-  ['kiwi', 'Kiwi', 'Calopsita', 'uma calopsita na gaiola'],
-  ['dona-lenta', 'Dona Lenta', 'Jabuti-piranga', 'um jabuti na terra'],
-  ['simba-no-pc', 'Simba', 'Gato, home office', 'um gato rajado deitado ao lado do mouse'],
-  ['thor', 'Thor', 'Labrador', 'um cachorro preto de peito branco'],
-  ['mel', 'Mel', 'Shih Tzu', 'uma shih tzu dourada deitada'],
+  ['bento', 'Messi', 'Lulu da Pomerânia', 'um lulu da pomerânia preto, sorrindo'],
+  ['luna-oculos', 'Afrodite', 'Persa, de óculos', 'uma gata persa cinza de pelo longo, de óculos redondos'],
+  ['nina', 'Pandora', 'Pit Bull', 'uma cachorra caramelo e branca, de língua de fora'],
+  ['kiwi', 'Doce', 'Calopsita', 'uma calopsita na gaiola'],
+  ['dona-lenta', 'Jabuti', 'Jabuti-piranga', 'um jabuti na terra'],
+  ['simba-no-pc', 'Mimi', 'Gata, home office', 'uma gata rajada deitada ao lado do mouse'],
+  ['thor', 'Julieta', 'Sem raça definida', 'uma cachorra preta de peito branco'],
+  ['mel', 'Lili', 'Yorkshire', 'uma yorkshire dourada deitada'],
   ['bolota', 'Bolota', 'Axolote', 'um axolote no aquário'],
-  ['fred', 'Fred', 'Dachshund', 'um dachshund filhote preto e marrom'],
-  ['pipoca', 'Pipoca', 'Sem raça definida', 'um filhote caramelo de camiseta branca'],
-  ['pipoca-irmaos', 'Pipoca e irmãos', 'Filhotes', 'três filhotes no colo'],
+  ['fred', 'Lilica', 'Dachshund', 'uma dachshund preta e marrom'],
+  ['pipoca', 'Jorginho', 'Sem raça definida', 'um cachorro caramelo de camiseta branca'],
+  ['pipoca-irmaos', 'Jorginho e irmãos', 'Filhotes', 'três filhotes no colo'],
 ] as const;
 
 const TELAS = [
