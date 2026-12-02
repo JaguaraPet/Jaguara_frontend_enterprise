@@ -171,7 +171,7 @@
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
   gap: var(--espaco-xl);
-  align-items: start;
+  align-items: stretch;
 }
 
 .hoje__lateral {
@@ -538,7 +538,9 @@
     min-height: 0;
   }
 
-  .hoje-painel:not([hidden]) {
+  /* Só quando as colunas ocupam a tela: sem nada no dia, o painel com base 0 encolhia e o texto
+     de "nenhum pedido" vazava para fora do cartão. */
+  .hoje__colunas.preenche .hoje-painel:not([hidden]) {
     flex: 1 1 0;
   }
 
