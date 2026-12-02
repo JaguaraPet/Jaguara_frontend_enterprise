@@ -47,8 +47,8 @@
   --fonte-familia: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-familia-titulo: 'Bricolage Grotesque', var(--fonte-familia);
   /* Fonte do nome Jaguara ao lado da onça (a marca). */
-  --fonte-familia-marca: var(--fonte-familia-titulo);
-  --peso-marca: 800;
+  --fonte-familia-marca: 'Fraunces', Georgia, serif;
+  --peso-marca: 900;
   /* A onça desenhada à mão, logo do Jaguara. */
   --logo-onca: url('/onca.webp');
   --fonte-titulo-1: 800 30px / 36px var(--fonte-familia-titulo);
