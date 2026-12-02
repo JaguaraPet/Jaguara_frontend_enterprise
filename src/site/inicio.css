@@ -194,7 +194,8 @@
   top: -80px;
   width: 560px;
   height: 600px;
-  background: var(--logo-onca) center / contain no-repeat;
+  /* Versão grande da onça (a logo de 234 px borra esticada), com o queixo sumindo aos poucos. */
+  background: url('/site/onca-fundo.webp') center / contain no-repeat;
   opacity: 0.2;
   transform: rotate(-6deg);
   pointer-events: none;
