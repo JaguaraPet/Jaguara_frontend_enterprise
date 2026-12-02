@@ -260,7 +260,7 @@ export function Inicio() {
               <span className="ini-celular__status" aria-hidden="true">
                 <span>9:41</span>
               </span>
-              <img src="/site/app-inicio.webp" width={600} height={1298} alt="Início do app do tutor: aniversário do Bento, rotina do dia e a barra de navegação." />
+              <img src="/site/app-inicio.webp" width={600} height={1298} alt="Início do app do tutor: pagamentos pendentes, aniversário da Bolota, rotina do dia e a barra de navegação." />
             </div>
           </div>
         </div>
