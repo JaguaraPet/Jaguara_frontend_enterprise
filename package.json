@@ -50,6 +50,7 @@
   "overrides": {
     "openapi-typescript": {
       "typescript": "$typescript"
-    }
+    },
+    "ws": "8.23.0"
   }
 }
