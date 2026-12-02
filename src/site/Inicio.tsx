@@ -18,7 +18,7 @@ const PETS = [
   ['bolota', 'Bolota', 'Axolote', 'um axolote no aquário'],
   ['fred', 'Lilica', 'Dachshund', 'uma dachshund preta e marrom'],
   ['pipoca', 'Jorginho', 'Sem raça definida', 'um cachorro caramelo de camiseta branca'],
-  ['pipoca-irmaos', 'Jorginho e irmãos', 'Filhotes', 'três filhotes no colo'],
+  ['pipoca-irmaos', 'Paulinho e irmãos', 'Filhotes', 'três filhotes no colo'],
 ] as const;
 
 const TELAS = [
