@@ -67,9 +67,19 @@
   text-decoration: none;
 }
 
+.site-marca {
+  font-family: var(--fonte-familia-marca);
+  font-weight: var(--peso-marca);
+}
+
 .site-marca__icone {
-  display: inline-flex;
-  font-size: 22px;
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.site-marca--rodape .site-marca__icone {
+  height: 34px;
 }
 
 .site-topo__nav {

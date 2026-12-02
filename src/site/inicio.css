@@ -867,6 +867,7 @@
 .ini-depoimentos__grade {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: 18px;
 }
 
@@ -896,6 +897,27 @@
   height: 46px;
   border-radius: 50%;
   object-fit: cover;
+}
+
+.ini-depoimento__inicial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font: 800 1.2rem var(--fonte-familia-titulo);
+}
+
+/* O depoimento em destaque ocupa a linha inteira, com a frase maior. */
+.ini-depoimento--destaque {
+  grid-column: 1 / -1;
+}
+
+.ini-depoimento--destaque blockquote {
+  font-size: 1.4rem;
 }
 
 .ini-depoimento figcaption b {

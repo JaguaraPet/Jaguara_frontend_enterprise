@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
+    "@fontsource/fraunces": "5.3.0",
     "@fontsource/inter": "5.3.0",
     "openapi-fetch": "0.17.0",
     "qrcode": "1.5.4",
@@ -49,6 +50,7 @@
   "overrides": {
     "openapi-typescript": {
       "typescript": "$typescript"
-    }
+    },
+    "ws": "8.23.0"
   }
 }

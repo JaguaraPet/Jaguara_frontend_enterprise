@@ -41,9 +41,7 @@ export function LayoutSite() {
       <header className="site-topo">
         <div className="site-topo__conteudo">
           <Link to={caminhoSite('/')} className="site-marca" aria-label="Jaguara, página inicial">
-            <span className="site-marca__icone" aria-hidden="true">
-              <Icone nome="paw" />
-            </span>
+            <img className="site-marca__icone" src="/onca.webp" alt="" width={40} height={44} />
             Jaguara
           </Link>
           <nav aria-label="Principal" className="site-topo__nav">
@@ -64,7 +62,7 @@ export function LayoutSite() {
         <div className="site-rodape__conteudo">
           <div>
             <p className="site-marca site-marca--rodape">
-              <Icone nome="paw" /> Jaguara
+              <img className="site-marca__icone" src="/onca.webp" alt="" width={34} height={37} /> Jaguara
             </p>
             <p>A vida do seu pet em um lugar só.</p>
           </div>
