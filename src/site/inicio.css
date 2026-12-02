@@ -175,9 +175,29 @@
   font-weight: 700;
 }
 
+.ini-heroi {
+  overflow-x: clip;
+}
+
 .ini-heroi__telas {
   position: relative;
+  isolation: isolate;
   padding-bottom: 40px;
+}
+
+/* A onça da marca, grande e suave, atrás das telas (marca d'água). */
+.ini-heroi__telas::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -60px;
+  top: -80px;
+  width: 560px;
+  height: 600px;
+  background: var(--logo-onca) center / contain no-repeat;
+  opacity: 0.2;
+  transform: rotate(-6deg);
+  pointer-events: none;
 }
 
 .ini-navegador {
@@ -273,6 +293,13 @@
 
   .ini-celular {
     right: 0;
+  }
+
+  .ini-heroi__telas::before {
+    right: -20px;
+    top: -50px;
+    width: min(420px, 90vw);
+    height: min(450px, 96vw);
   }
 }
 
