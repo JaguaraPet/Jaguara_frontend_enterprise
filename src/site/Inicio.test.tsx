@@ -55,4 +55,17 @@ describe('Site · página inicial', () => {
     within(carrossel).getByRole('button', { name: 'Conversa com o tutor sem sair do sistema' }).click();
     expect(await within(carrossel).findByText('app.jaguarapet.com.br/chat')).toBeInTheDocument();
   });
+
+  it('mostra os depoimentos dos tutores com a Aisla em destaque', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 503 })));
+    render(
+      <MemoryRouter>
+        <Inicio />
+      </MemoryRouter>,
+    );
+    const secao = screen.getByRole('region', { name: 'Quem já usa' });
+    const destaque = within(secao).getByText('Aisla Munakata').closest('figure')!;
+    expect(destaque).toHaveClass('ini-depoimento--destaque');
+    expect(within(secao).getAllByRole('figure')).toHaveLength(4);
+  });
 });

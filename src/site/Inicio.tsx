@@ -77,7 +77,35 @@ const PERGUNTAS = [
  * Depoimentos reais (com a autorização de cada pessoa), por exemplo das respostas do formulário
  * "Dar minha opinião" da demonstração. A seção só aparece quando houver algum.
  */
-const DEPOIMENTOS: { frase: string; nome: string; detalhe: string; foto: string }[] = [];
+/**
+ * Depoimentos do formulário de opinião dos tutores (30/11/2026). Todos autorizaram citar o
+ * comentário com o nome. O primeiro fica em destaque.
+ */
+const DEPOIMENTOS: { frase: string; nome: string; detalhe: string; foto?: string; destaque?: boolean }[] = [
+  {
+    frase:
+      'A facilidade de ter todas as informações e até fotos em um lugar só, acompanhar a rotina, que o veterinário sempre pergunta e a gente não lembra mais. E a estética é incrível.',
+    nome: 'Aisla Munakata',
+    detalhe: 'Tutora de 12 pets · nota 10 para recomendar',
+    destaque: true,
+  },
+  {
+    frase:
+      'O que mais gostei foi poder organizar a rotina do meu cachorro de um jeito fácil e prático. E ainda tem a Pantera, a assistente virtual, que ajuda bastante na hora de tirar dúvidas sobre os cuidados com ele.',
+    nome: 'Sophia',
+    detalhe: 'Tutora do Bob',
+  },
+  {
+    frase: 'A parte de hospedagem e creche, porque é sempre muito difícil encontrar isso quando a gente viaja.',
+    nome: 'Barreto',
+    detalhe: 'Tutor do Paçoca Antônio',
+  },
+  {
+    frase: 'A facilidade e a praticidade para resolver assuntos importantes para a minha cachorra.',
+    nome: 'Gustavo',
+    detalhe: 'Tutor da July',
+  },
+];
 
 /** Leva à seção "Baixe o app", com os botões do Android e do iPhone (com a rolagem suave do site). */
 function BotaoApp({ children, classe }: { children: ReactNode; classe: string }) {
@@ -446,10 +474,16 @@ export function Inicio() {
             <h2 id="titulo-depoimentos">Quem já usa</h2>
             <div className="ini-depoimentos__grade">
               {DEPOIMENTOS.map((d) => (
-                <figure key={d.nome} className="ini-depoimento ini-cartao">
+                <figure key={d.nome} className={`ini-depoimento ini-cartao${d.destaque ? ' ini-depoimento--destaque' : ''}`}>
                   <blockquote>{d.frase}</blockquote>
                   <figcaption>
-                    <img src={d.foto} alt="" loading="lazy" />
+                    {d.foto ? (
+                      <img src={d.foto} alt="" loading="lazy" />
+                    ) : (
+                      <span className="ini-depoimento__inicial" aria-hidden="true">
+                        {d.nome[0]}
+                      </span>
+                    )}
                     <span>
                       <b>{d.nome}</b>
                       {d.detalhe}
